@@ -5,22 +5,6 @@
 
 ---
 
-## Fase 1: Agent Core (registro, heartbeat, comunicacion)
-
-### HIST-010: Almacenamiento local seguro de credenciales del agent
-- **Como** agent **quiero** almacenar mis credenciales de forma cifrada localmente **para** que no sean accesibles en texto plano
-- **Acceptance Criteria:**
-  - [ ] API key y agent_id cifrados en disco con clave derivada del sistema
-  - [ ] Fichero de credenciales con permisos restrictivos (600)
-  - [ ] Si fichero corrupto, agent intenta re-registrarse
-  - [ ] No se loguean credenciales en ningun nivel de log
-- **Edge cases:** Disco lleno al escribir credenciales; cambio de permisos por otro proceso; migracion de credenciales entre versiones
-- **Riesgo tecnico:** AWX ha tenido CVEs por loguear credenciales en texto plano
-- **Tamano:** S
-- **Depende de:** HIST-007
-
----
-
 ## Fase 2: Cloud API (API, Service Bus, PostgreSQL)
 
 ### HIST-011: Esquema de base de datos PostgreSQL inicial
