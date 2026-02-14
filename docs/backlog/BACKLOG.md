@@ -7,17 +7,6 @@
 
 ## Fase 0: Fundacion (monorepo, shared types, CI basico)
 
-### HIST-003: Configurar CI basico con GitHub Actions
-- **Como** desarrollador **quiero** CI que ejecute lint, typecheck y tests en cada PR **para** mantener la calidad del codigo
-- **Acceptance Criteria:**
-  - [ ] Pipeline ejecuta: install, lint, typecheck, test para los 4 packages
-  - [ ] Pipeline falla si alguno de los pasos falla
-  - [ ] Cache de node_modules y pnpm store entre ejecuciones
-  - [ ] Tiempo de ejecucion < 3 minutos para pipeline vacio
-- **Edge cases:** Cache invalidation cuando cambian lockfiles
-- **Tamano:** S
-- **Depende de:** HIST-001
-
 ### HIST-004: Configurar variables de entorno y secretos
 - **Como** desarrollador **quiero** un sistema de configuracion por entorno **para** manejar secretos y settings sin hardcodear valores
 - **Acceptance Criteria:**
