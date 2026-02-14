@@ -7,18 +7,6 @@
 
 ## Fase 0: Fundacion (monorepo, shared types, CI basico)
 
-### HIST-002: Definir tipos compartidos en shared package
-- **Como** desarrollador **quiero** tipos TypeScript compartidos **para** tener contratos tipados entre agent y cloud-api
-- **Acceptance Criteria:**
-  - [ ] Tipos para: AgentStatus, HeartbeatPayload, CommandPayload, MetricPayload, ApprovalRequest
-  - [ ] Enums para estados del agent: online, offline, busy, error, maintenance, pending
-  - [ ] Tipos exportados y consumibles desde agent y cloud-api
-  - [ ] Tests de compilacion que validen que los tipos son consistentes
-- **Edge cases:** Versionado de tipos cuando agent y cloud-api se despliegan en momentos distintos
-- **Riesgo tecnico:** Breaking changes en tipos compartidos rompen agent y cloud-api simultaneamente
-- **Tamano:** S
-- **Depende de:** HIST-001
-
 ### HIST-003: Configurar CI basico con GitHub Actions
 - **Como** desarrollador **quiero** CI que ejecute lint, typecheck y tests en cada PR **para** mantener la calidad del codigo
 - **Acceptance Criteria:**
