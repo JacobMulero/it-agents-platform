@@ -7,19 +7,6 @@
 
 ## Fase 1: Agent Core (registro, heartbeat, comunicacion)
 
-### HIST-008: Heartbeat del agent
-- **Como** agent **quiero** enviar heartbeats periodicos al cloud **para** que el cloud sepa que estoy activo
-- **Acceptance Criteria:**
-  - [ ] Agent envia heartbeat cada 30 segundos via Service Bus
-  - [ ] Heartbeat incluye: agent_id, timestamp, metricas basicas (CPU, memoria, uptime)
-  - [ ] Cloud actualiza TTL del agent (60s) al recibir heartbeat
-  - [ ] Si TTL expira sin heartbeat, cloud marca agent como offline
-  - [ ] Transiciones de estado se persisten en BD con timestamp
-- **Edge cases:** Clock skew entre agent y cloud; heartbeat llega justo despues de TTL expiration; Service Bus delay causa falsos offline
-- **Riesgo tecnico:** FleetDM anade buffer de 60s extra para evitar flapping online/offline innecesario
-- **Tamano:** M
-- **Depende de:** HIST-007
-
 ### HIST-009: Reconexion del agent tras desconexion
 - **Como** agent **quiero** reconectarme automaticamente cuando pierdo conexion **para** retomar operaciones sin intervencion manual
 - **Acceptance Criteria:**
