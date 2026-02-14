@@ -7,19 +7,6 @@
 
 ## Fase 1: Agent Core (registro, heartbeat, comunicacion)
 
-### HIST-005: Conexion del agent a Azure Service Bus
-- **Como** agent **quiero** conectarme a Azure Service Bus **para** comunicarme con el cloud de forma bidireccional
-- **Acceptance Criteria:**
-  - [ ] Agent se conecta a Service Bus usando connection string de config
-  - [ ] Agent puede enviar mensajes a un topic
-  - [ ] Agent puede recibir mensajes de una subscription
-  - [ ] Reconexion automatica con exponential backoff (1s, 2s, 4s... max 60s)
-  - [ ] Logs de conexion/desconexion/reconexion
-- **Edge cases:** Service Bus no disponible al arrancar; credenciales expiradas; network partition intermitente
-- **Riesgo tecnico:** La libreria @azure/service-bus puede tener memory leaks en reconexiones rapidas (reportado en AWX con conexiones similares)
-- **Tamano:** M
-- **Depende de:** HIST-002, HIST-004
-
 ### HIST-006: Generacion de device fingerprint
 - **Como** agent **quiero** generar un fingerprint unico del dispositivo **para** identificarme de forma persistente ante el cloud
 - **Acceptance Criteria:**
