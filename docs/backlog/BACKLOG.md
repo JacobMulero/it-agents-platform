@@ -5,21 +5,6 @@
 
 ---
 
-## Fase 0: Fundacion (monorepo, shared types, CI basico)
-
-### HIST-004: Configurar variables de entorno y secretos
-- **Como** desarrollador **quiero** un sistema de configuracion por entorno **para** manejar secretos y settings sin hardcodear valores
-- **Acceptance Criteria:**
-  - [ ] Fichero `.env.example` con todas las variables necesarias documentadas
-  - [ ] Validacion de variables de entorno al arrancar cada servicio (fail-fast si faltan)
-  - [ ] Tipos TypeScript para la configuracion de cada package
-  - [ ] `.env` en .gitignore
-- **Edge cases:** Variables con valores vacios vs no definidas; caracteres especiales en valores
-- **Tamano:** S
-- **Depende de:** HIST-001
-
----
-
 ## Fase 1: Agent Core (registro, heartbeat, comunicacion)
 
 ### HIST-005: Conexion del agent a Azure Service Bus
