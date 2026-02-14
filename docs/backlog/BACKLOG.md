@@ -7,18 +7,6 @@
 
 ## Fase 1: Agent Core (registro, heartbeat, comunicacion)
 
-### HIST-006: Generacion de device fingerprint
-- **Como** agent **quiero** generar un fingerprint unico del dispositivo **para** identificarme de forma persistente ante el cloud
-- **Acceptance Criteria:**
-  - [ ] Fingerprint generado a partir de: hardware ID, hostname, OS info
-  - [ ] Fingerprint es determinista (misma maquina = mismo fingerprint)
-  - [ ] Fingerprint se almacena localmente para reutilizacion
-  - [ ] Funciona en Linux, macOS y Windows
-- **Edge cases:** VM clonadas con mismo hardware ID; cambio de hostname; contenedores Docker con hardware IDs identicos; maquinas sin ID de hardware accesible
-- **Riesgo tecnico:** En SaltStack, fingerprints duplicados causan conflictos de registro silenciosos
-- **Tamano:** S
-- **Depende de:** HIST-001
-
 ### HIST-007: Registro del agent en el cloud
 - **Como** agent **quiero** registrarme en el cloud la primera vez que arranco **para** obtener un ID, API key y configuracion inicial
 - **Acceptance Criteria:**
