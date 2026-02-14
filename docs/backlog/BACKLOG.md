@@ -7,19 +7,6 @@
 
 ## Fase 1: Agent Core (registro, heartbeat, comunicacion)
 
-### HIST-009: Reconexion del agent tras desconexion
-- **Como** agent **quiero** reconectarme automaticamente cuando pierdo conexion **para** retomar operaciones sin intervencion manual
-- **Acceptance Criteria:**
-  - [ ] Reconexion con exponential backoff + jitter aleatorio: 1s, 2s, 4s, 8s, 16s, 32s, cap 60s + random(0-5s)
-  - [ ] Al reconectar: re-autenticacion con api_key
-  - [ ] Al reconectar: envio de full status report
-  - [ ] Al reconectar: solicitar comandos pendientes de la cola
-  - [ ] Al reconectar: reanudar tareas cron pausadas
-  - [ ] Cloud replay de comandos no-acknowledged
-- **Edge cases:** Reconexion durante una desconexion de Service Bus a nivel regional; agent tiene comandos locales en conflicto con cola del cloud; thundering herd: 1000 agents reconectando simultaneamente tras outage regional (mitigar con jitter)
-- **Tamano:** M
-- **Depende de:** HIST-008
-
 ### HIST-010: Almacenamiento local seguro de credenciales del agent
 - **Como** agent **quiero** almacenar mis credenciales de forma cifrada localmente **para** que no sean accesibles en texto plano
 - **Acceptance Criteria:**
