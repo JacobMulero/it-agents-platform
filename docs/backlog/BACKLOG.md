@@ -7,20 +7,6 @@
 
 ## Fase 1: Agent Core (registro, heartbeat, comunicacion)
 
-### HIST-007: Registro del agent en el cloud
-- **Como** agent **quiero** registrarme en el cloud la primera vez que arranco **para** obtener un ID, API key y configuracion inicial
-- **Acceptance Criteria:**
-  - [ ] Agent envia registration request con: fingerprint, OS metadata, version, hostname, registration_token
-  - [ ] Cloud valida el request y crea registro en BD
-  - [ ] Cloud responde con: agent_id (UUID), api_key, tenant_id, config inicial
-  - [ ] Agent almacena credenciales localmente de forma cifrada
-  - [ ] En arranques posteriores, agent se autentica con api_key + fingerprint sin re-registrar
-  - [ ] Si fingerprint ya existe, cloud rechaza registro duplicado con error claro
-- **Edge cases:** Registro concurrente desde misma maquina; fingerprint colision entre maquinas diferentes; cloud no disponible durante primer arranque; credenciales locales corruptas
-- **Riesgo tecnico:** Race condition si agent arranca dos veces rapido (SaltStack tenia este bug)
-- **Tamano:** M
-- **Depende de:** HIST-005, HIST-006
-
 ### HIST-008: Heartbeat del agent
 - **Como** agent **quiero** enviar heartbeats periodicos al cloud **para** que el cloud sepa que estoy activo
 - **Acceptance Criteria:**
