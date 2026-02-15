@@ -12,4 +12,18 @@ export type {
   CommandStatus,
 } from './types/command.js';
 
+export type {
+  MetricPayload,
+  MetricEntry,
+  MetricBatch,
+  MetricType,
+} from './types/metric.js';
+export type {
+  ApprovalRequest,
+  ApprovalDecision,
+  ApprovalStatus,
+  ApprovalPolicy,
+  RiskLevel,
+} from './types/approval.js';
+
 export { AgentStatusEnum } from './enums/agent-status.js';
