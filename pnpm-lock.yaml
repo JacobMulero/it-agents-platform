@@ -58,6 +58,9 @@ importers:
 
   packages/cloud-api:
     dependencies:
+      '@azure/service-bus':
+        specifier: ^7.9.5
+        version: 7.9.5
       '@it-agents/shared':
         specifier: workspace:*
         version: link:../shared
