@@ -1,0 +1,14 @@
+import 'express';
+
+declare module 'express' {
+  interface Request {
+    auth?: {
+      oid: string;
+      tid: string;
+      email: string;
+    };
+    tenantId?: string;
+    userId?: string;
+    requestId?: string;
+  }
+}
