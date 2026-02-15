@@ -35,7 +35,7 @@
 | [HIST-013](./HIST-013-procesamiento-registro-agents.md) | Cloud: procesamiento de registro de agents | M | 5 | Done |
 | [HIST-014](./HIST-014-procesamiento-heartbeats.md) | Cloud: procesamiento de heartbeats | M | 5 | Done |
 | [HIST-015](./HIST-015-service-bus-topics.md) | Configuracion de Azure Service Bus topics y subscriptions | M | 5 | Done |
-| [HIST-052](./HIST-052-registration-tokens.md) | Generacion de registration tokens para agents | S | 3 | In Progress (T1 done) |
+| [HIST-052](./HIST-052-registration-tokens.md) | Generacion de registration tokens para agents | S | 3 | Done |
 
 ## Fase 3: Ejecucion de prompts y tareas IA (7 HUs - 41 SP)
 
@@ -107,14 +107,14 @@
 |------|-----|----|-------------|----------------|
 | 0 - Fundacion | 4 | 12 | 4 | 12 |
 | 1 - Agent Core | 6 | 26 | 6 | 26 |
-| 2 - Cloud API | 6 | 28 | 5 (+1 parcial) | 25 |
+| 2 - Cloud API | 6 | 28 | 6 | 28 |
 | 3 - Ejecucion de prompts IA | 7 | 41 | 4 | 23 |
 | 4 - Monitoreo y metricas IA | 3 | 24 | 0 | 0 |
 | 5 - Dashboard MVP | 7 | 38 | 0 | 0 |
 | 6 - Human-in-the-loop | 5 | 26 | 0 | 0 |
 | 7 - Diagnostico IA | 4 | 24 | 0 | 0 |
 | 8 - Polish y produccion | 6 | 48 | 0 | 0 |
-| **Total** | **48** | **267** | **19** (+1 parcial) | **86** (32%) |
+| **Total** | **48** | **267** | **20** | **89** (33%) |
 
 ---
 

@@ -22,3 +22,13 @@ export type {
   ApprovalPolicy,
   RiskLevel,
 } from './approval.js';
+export type {
+  TaskMode,
+  TaskModel,
+  TaskSchedule,
+  RetryPolicy,
+  ScheduledTask,
+  TaskResultFinding,
+  TaskResult,
+  TaskScheduleFile,
+} from './task.js';
