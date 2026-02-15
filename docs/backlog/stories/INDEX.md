@@ -45,7 +45,7 @@
 | [HIST-017](./HIST-017-ejecucion-comandos-agent.md) | Agent: recepcion y ejecucion de comandos | L | 8 | Done |
 | [HIST-018](./HIST-018-recepcion-resultados-cloud.md) | Cloud: recepcion de resultados de comandos | M | 5 | Done |
 | [HIST-019](./HIST-019-api-enviar-comandos.md) | API para enviar comandos a agents | M | 5 | Done |
-| [HIST-020](./HIST-020-tareas-cron-agent.md) | Sistema de tareas programadas (prompts IA) en el agent | L | 8 | Pendiente (reescrita v2) |
+| [HIST-020](./HIST-020-tareas-cron-agent.md) | Sistema de tareas programadas (prompts IA) en el agent | L | 8 | Done |
 | [HIST-021](./HIST-021-api-crud-tareas-programadas.md) | API CRUD para tareas programadas | M | 5 | Pendiente |
 | [HIST-022](./HIST-022-plantillas-comandos.md) | Plantillas de prompts IA (prompt templates) | M | 5 | Pendiente (reescrita v2) |
 
@@ -108,13 +108,13 @@
 | 0 - Fundacion | 4 | 12 | 4 | 12 |
 | 1 - Agent Core | 6 | 26 | 6 | 26 |
 | 2 - Cloud API | 6 | 28 | 6 | 28 |
-| 3 - Ejecucion de prompts IA | 7 | 41 | 4 | 23 |
+| 3 - Ejecucion de prompts IA | 7 | 41 | 5 | 31 |
 | 4 - Monitoreo y metricas IA | 3 | 24 | 0 | 0 |
 | 5 - Dashboard MVP | 7 | 38 | 0 | 0 |
 | 6 - Human-in-the-loop | 5 | 26 | 0 | 0 |
 | 7 - Diagnostico IA | 4 | 24 | 0 | 0 |
 | 8 - Polish y produccion | 6 | 48 | 0 | 0 |
-| **Total** | **48** | **267** | **20** | **89** (33%) |
+| **Total** | **48** | **267** | **21** | **97** (36%) |
 
 ---
 
