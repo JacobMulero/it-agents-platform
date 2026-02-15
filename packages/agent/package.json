@@ -14,7 +14,9 @@
     "format:check": "prettier --check src/"
   },
   "dependencies": {
-    "@it-agents/shared": "workspace:*"
+    "@it-agents/shared": "workspace:*",
+    "dotenv": "^17.3.1",
+    "zod": "^4.3.6"
   },
   "devDependencies": {
     "typescript": "^5.8.0",

@@ -27,3 +27,5 @@ export type {
 } from './types/approval.js';
 
 export { AgentStatusEnum } from './enums/agent-status.js';
+
+export { validateEnv } from './config/env-validator.js';
