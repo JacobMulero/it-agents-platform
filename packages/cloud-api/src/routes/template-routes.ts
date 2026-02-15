@@ -5,8 +5,9 @@ import {
   listTemplates,
   updateTemplate,
   deleteTemplate,
+  executeTemplate,
 } from '../services/prompt-template-service.js';
-import type { PromptTemplateServiceDeps } from '../services/prompt-template-service.js';
+import type { PromptTemplateServiceDeps, ExecuteTemplateServiceDeps } from '../services/prompt-template-service.js';
 
 const VALID_MODES = ['prompt', 'strict'] as const;
 
@@ -15,6 +16,8 @@ const ERROR_STATUS_MAP: Record<string, number> = {
   DUPLICATE_NAME: 409,
   SYSTEM_TEMPLATE: 403,
   INVALID_TEMPLATE: 400,
+  PROMPT_INJECTION: 400,
+  INVALID_PARAMETERS: 400,
 };
 
 interface CreateTemplateBody {
@@ -185,6 +188,53 @@ export function createTemplatesRouter(serviceDeps: PromptTemplateServiceDeps): R
     } catch (error) {
       console.error('[templates] Error deleting template:', error);
       res.status(500).json({ error: { code: 'INTERNAL_ERROR', message: 'Failed to delete template' } });
+    }
+  });
+
+  // POST /templates/:id/execute - execute template
+  router.post('/templates/:id/execute', async (req: Request, res: Response) => {
+    const tenantId = req.tenantId;
+    if (!tenantId) {
+      res.status(403).json({ error: { code: 'FORBIDDEN', message: 'No tenant context' } });
+      return;
+    }
+
+    const { agent_id, agent_ids, parameters } = req.body;
+
+    if (!agent_id && (!Array.isArray(agent_ids) || agent_ids.length === 0)) {
+      res.status(400).json({ error: { code: 'VALIDATION_ERROR', message: 'agent_id or agent_ids is required' } });
+      return;
+    }
+
+    try {
+      const executeDeps: ExecuteTemplateServiceDeps = {
+        ...serviceDeps,
+        publishToServiceBus: (serviceDeps as ExecuteTemplateServiceDeps).publishToServiceBus
+          ?? (async () => {}),
+      };
+
+      const result = await executeTemplate(executeDeps, {
+        templateId: req.params.id as string,
+        tenantId,
+        agentId: agent_id,
+        agentIds: agent_ids,
+        parameters: parameters ?? {},
+      });
+
+      if (result.error) {
+        const status = ERROR_STATUS_MAP[result.error] ?? 400;
+        res.status(status).json({ error: { code: result.error, message: result.message } });
+        return;
+      }
+
+      if (result.commandIds) {
+        res.status(201).json({ data: { command_ids: result.commandIds } });
+      } else {
+        res.status(201).json({ data: { command_id: result.commandId } });
+      }
+    } catch (error) {
+      console.error('[templates] Error executing template:', error);
+      res.status(500).json({ error: { code: 'INTERNAL_ERROR', message: 'Failed to execute template' } });
     }
   });
 

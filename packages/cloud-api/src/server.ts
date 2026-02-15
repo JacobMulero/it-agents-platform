@@ -7,8 +7,10 @@ import { createAgentsRouter } from './routes/agents.js';
 import { createRegistrationTokensRouter } from './routes/registration-tokens.js';
 import { createCommandsRouter } from './routes/commands.js';
 import { createTasksRouter } from './routes/task-routes.js';
+import { createTemplatesRouter } from './routes/template-routes.js';
 import type { CommandQueueDeps } from './services/command-queue-service.js';
 import type { ScheduledTaskServiceDeps } from './services/scheduled-task-service.js';
+import type { ExecuteTemplateServiceDeps } from './services/prompt-template-service.js';
 
 export interface AppDeps {
   publishToServiceBus: (topicName: string, message: Record<string, unknown>) => Promise<void>;
@@ -52,6 +54,13 @@ export function createApp(pool?: pg.Pool, deps?: AppDeps): express.Application {
     app.use(createRegistrationTokensRouter(pool));
     app.use(createCommandsRouter(pool, queueDeps));
     app.use(createTasksRouter(taskServiceDeps));
+
+    const templateServiceDeps: ExecuteTemplateServiceDeps = {
+      pool,
+      publishToServiceBus: deps.publishToServiceBus,
+      logger: deps.logger as ExecuteTemplateServiceDeps['logger'],
+    };
+    app.use(createTemplatesRouter(templateServiceDeps));
   }
 
   // Error handler

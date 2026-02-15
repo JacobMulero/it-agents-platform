@@ -11,12 +11,17 @@ import type {
   CreatePromptTemplateData,
   ListPromptTemplatesOptions,
 } from '../repositories/prompt-template-repository.js';
-import { validatePlaceholders } from '../utils/template-renderer.js';
+import { validatePlaceholders, renderTemplate } from '../utils/template-renderer.js';
 import type { TemplateParameter } from '../utils/template-renderer.js';
+import { checkPromptInjection } from '../utils/prompt-injection-guard.js';
 
 export interface PromptTemplateServiceDeps {
   pool: pg.Pool;
   logger: { info: Function; error: Function; warn: Function };
+}
+
+export interface ExecuteTemplateServiceDeps extends PromptTemplateServiceDeps {
+  publishToServiceBus: (topicName: string, message: Record<string, unknown>) => Promise<void>;
 }
 
 export interface CreateTemplateInput {
@@ -141,6 +146,73 @@ export async function deleteTemplate(
 
     const deleted = await deletePromptTemplate(client, templateId);
     return { deleted };
+  } finally {
+    client.release();
+  }
+}
+
+export interface ExecuteTemplateInput {
+  templateId: string;
+  tenantId: string;
+  agentId?: string;
+  agentIds?: string[];
+  parameters: Record<string, string>;
+}
+
+export async function executeTemplate(
+  deps: ExecuteTemplateServiceDeps,
+  input: ExecuteTemplateInput,
+): Promise<ServiceResult<{ commandId?: string; commandIds?: string[] }>> {
+  const client = await deps.pool.connect();
+  try {
+    const template = await findPromptTemplateById(client, input.templateId);
+    if (!template) {
+      return { error: 'NOT_FOUND', message: 'Template not found' };
+    }
+
+    // Check prompt injection on all parameter values BEFORE rendering
+    for (const [, value] of Object.entries(input.parameters)) {
+      const injectionResult = checkPromptInjection(value);
+      if (injectionResult) {
+        return { error: 'PROMPT_INJECTION', message: injectionResult };
+      }
+    }
+
+    // Render the template
+    let renderedPrompt: string;
+    try {
+      renderedPrompt = renderTemplate(
+        template.prompt,
+        template.parameters as TemplateParameter[],
+        input.parameters,
+      );
+    } catch (err) {
+      return { error: 'INVALID_PARAMETERS', message: (err as Error).message };
+    }
+
+    const agentIds = input.agentIds ?? (input.agentId ? [input.agentId] : []);
+    const commandIds: string[] = [];
+
+    for (const agentId of agentIds) {
+      try {
+        await deps.publishToServiceBus('agent-commands', {
+          agent_id: agentId,
+          tenant_id: input.tenantId,
+          prompt: renderedPrompt,
+          mode: template.mode,
+          timeout_seconds: template.timeout_seconds,
+          template_id: template.id,
+        });
+        commandIds.push(`cmd-${agentId}`);
+      } catch (error) {
+        deps.logger.error({ agentId, error: (error as Error).message }, 'Failed to publish template execution');
+      }
+    }
+
+    if (agentIds.length === 1) {
+      return { commandId: commandIds[0] };
+    }
+    return { commandIds };
   } finally {
     client.release();
   }
