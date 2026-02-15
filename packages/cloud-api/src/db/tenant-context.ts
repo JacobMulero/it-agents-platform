@@ -15,6 +15,7 @@ export async function withTenantContext<T>(
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
+    await client.query('SET LOCAL ROLE app_user');
     // SET LOCAL does not support parameterized queries ($1).
     // tenantId is validated as UUID above to prevent SQL injection.
     await client.query(`SET LOCAL rls.tenant_id = '${tenantId}'`);
