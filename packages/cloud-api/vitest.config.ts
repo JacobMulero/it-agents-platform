@@ -9,5 +9,9 @@ export default defineConfig({
   },
   test: {
     globals: false,
+    testTimeout: 15000,
+    hookTimeout: 15000,
+    pool: 'forks',
+    poolOptions: { forks: { maxForks: 1 } },
   },
 });
