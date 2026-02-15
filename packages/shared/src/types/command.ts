@@ -1,11 +1,13 @@
 /** Possible states for a command */
 export type CommandStatus =
   | 'pending'
+  | 'sent'
   | 'running'
   | 'success'
   | 'failure'
   | 'timeout'
-  | 'expired';
+  | 'expired'
+  | 'cancelled';
 
 /** Command sent from cloud to agent for execution */
 export interface CommandPayload {
