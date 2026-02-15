@@ -1,0 +1,24 @@
+export type {
+  AgentInfo,
+  AgentRegistrationRequest,
+  AgentRegistrationResponse,
+} from './agent.js';
+export type { HeartbeatPayload, HeartbeatMetrics } from './heartbeat.js';
+export type {
+  CommandPayload,
+  CommandResult,
+  CommandStatus,
+} from './command.js';
+export type {
+  MetricPayload,
+  MetricEntry,
+  MetricBatch,
+  MetricType,
+} from './metric.js';
+export type {
+  ApprovalRequest,
+  ApprovalDecision,
+  ApprovalStatus,
+  ApprovalPolicy,
+  RiskLevel,
+} from './approval.js';
