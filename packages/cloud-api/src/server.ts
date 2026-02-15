@@ -1,9 +1,19 @@
 import express from 'express';
+import type pg from 'pg';
 import { requestId } from './middleware/request-id.js';
 import { errorHandler } from './middleware/error-handler.js';
 import { healthRouter } from './routes/health.js';
+import { createAgentsRouter } from './routes/agents.js';
+import { createRegistrationTokensRouter } from './routes/registration-tokens.js';
+import { createCommandsRouter } from './routes/commands.js';
+import type { CommandQueueDeps } from './services/command-queue-service.js';
 
-export function createApp(): express.Application {
+export interface AppDeps {
+  publishToServiceBus: (topicName: string, message: Record<string, unknown>) => Promise<void>;
+  logger: { info: Function; error: Function };
+}
+
+export function createApp(pool?: pg.Pool, deps?: AppDeps): express.Application {
   const app = express();
 
   app.use(express.json());
@@ -11,6 +21,29 @@ export function createApp(): express.Application {
 
   // Public routes (no auth)
   app.use(healthRouter);
+
+  // If pool is provided, mount tenant-aware routes
+  if (pool && deps) {
+    // Dev tenant middleware: inject tenantId from header or use default
+    app.use((req, _res, next) => {
+      const tenantHeader = req.headers['x-tenant-id'] as string | undefined;
+      if (tenantHeader) {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        (req as any).tenantId = tenantHeader;
+      }
+      next();
+    });
+
+    const queueDeps: CommandQueueDeps = {
+      pool,
+      publishToServiceBus: deps.publishToServiceBus,
+      logger: deps.logger,
+    };
+
+    app.use(createAgentsRouter(pool));
+    app.use(createRegistrationTokensRouter(pool));
+    app.use(createCommandsRouter(pool, queueDeps));
+  }
 
   // Error handler
   app.use(errorHandler);

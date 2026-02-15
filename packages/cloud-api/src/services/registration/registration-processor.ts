@@ -27,7 +27,7 @@ export interface RegistrationMessage {
 
 export interface ProcessorDeps {
   pool: pg.Pool;
-  sendResponse: (tenantId: string, payload: unknown) => Promise<void>;
+  sendResponse: (tenantId: string, payload: unknown, correlationId?: string) => Promise<void>;
   logger: { info: Function; error: Function };
 }
 
@@ -38,6 +38,7 @@ export type ProcessResult =
 export async function processRegistration(
   msg: RegistrationMessage,
   deps: ProcessorDeps,
+  correlationId?: string,
 ): Promise<ProcessResult> {
   const { pool, sendResponse, logger } = deps;
 
@@ -54,7 +55,7 @@ export async function processRegistration(
   if (!tokenResult.valid) {
     const error = { success: false as const, reason: tokenResult.reason, message: tokenResult.message };
     logger.info({ reason: tokenResult.reason }, 'Registration rejected');
-    await sendResponse('', { error: tokenResult.reason, message: tokenResult.message });
+    await sendResponse('', { error: tokenResult.reason, message: tokenResult.message }, correlationId);
     return error;
   }
 
@@ -72,7 +73,7 @@ export async function processRegistration(
         agent_id: existingAgent.id,
         tenant_id: existingAgent.tenant_id,
         name: msg.requested_name ?? msg.hostname,
-      });
+      }, correlationId);
       return { success: true as const, agent_id: existingAgent.id, tenant_id: tenantId };
     }
 
@@ -82,7 +83,7 @@ export async function processRegistration(
     const limitsResult = validateTenantLimits(agentCount, tenant!.max_agents);
     if (!limitsResult.valid) {
       logger.info({ reason: limitsResult.reason, tenantId }, 'Registration rejected');
-      await sendResponse(tenantId, { error: limitsResult.reason, message: limitsResult.message });
+      await sendResponse(tenantId, { error: limitsResult.reason, message: limitsResult.message }, correlationId);
       return { success: false as const, reason: limitsResult.reason, message: limitsResult.message };
     }
 
@@ -113,7 +114,7 @@ export async function processRegistration(
       api_key: apiKey.plain,
       tenant_id: tenantId,
       name: agentName,
-    });
+    }, correlationId);
 
     return { success: true as const, agent_id: agent.id, tenant_id: tenantId };
   });
@@ -132,8 +133,9 @@ export function startRegistrationListener(deps: ListenerDeps): { close: () => Pr
   receiver.subscribe({
     processMessage: async (message: ServiceBusReceivedMessage) => {
       const body = message.body as RegistrationMessage;
+      const correlationId = message.correlationId as string | undefined;
       try {
-        const result = await processRegistration(body, deps);
+        const result = await processRegistration(body, deps, correlationId);
         // Always complete: validation errors are terminal, not retryable
         await receiver.completeMessage(message);
         if (!result.success) {

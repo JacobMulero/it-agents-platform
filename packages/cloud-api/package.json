@@ -5,6 +5,8 @@
   "type": "module",
   "main": "./src/index.ts",
   "scripts": {
+    "dev": "tsx --watch src/main.ts",
+    "start": "tsx src/main.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --passWithNoTests",
     "test:watch": "vitest",
@@ -30,6 +32,7 @@
     "@types/pg": "^8.16.0",
     "@types/supertest": "^6.0.3",
     "supertest": "^7.2.2",
+    "tsx": "^4.21.0",
     "typescript": "^5.8.0",
     "vitest": "^3.0.0"
   }

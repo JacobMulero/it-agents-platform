@@ -52,7 +52,7 @@ describe('provisioner', () => {
         ['agent-heartbeat', ['cloud-heartbeat-handler']],
         ['agent-commands', ['agent-commands-handler']],
         ['agent-metrics', ['cloud-metrics-handler']],
-        ['agent-responses', ['cloud-response-handler']],
+        ['agent-responses', ['cloud-response-handler', 'agent-response-handler']],
       ]),
     });
 
@@ -77,8 +77,8 @@ describe('provisioner', () => {
 
     // 4 missing topics should be created
     expect(mockAdmin.createTopic).toHaveBeenCalledTimes(4);
-    // All 5 subscriptions should be created (registration sub is missing)
-    expect(mockAdmin.createSubscription).toHaveBeenCalledTimes(5);
+    // All 6 subscriptions should be created (registration sub is missing + agent-response-handler)
+    expect(mockAdmin.createSubscription).toHaveBeenCalledTimes(6);
   });
 
   it('should continue provisioning if one topic fails', async () => {

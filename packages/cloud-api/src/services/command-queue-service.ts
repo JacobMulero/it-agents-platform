@@ -57,12 +57,12 @@ export async function enqueueCommand(
     // Publish to Service Bus (after commit - at-least-once delivery)
     try {
       await publishToServiceBus('agent-commands', {
-        command_id: command.id,
+        id: command.id,
         agent_id: command.agent_id,
         tenant_id: command.tenant_id,
         command: command.command,
         timeout_seconds: command.timeout_seconds,
-        idempotency_key: command.idempotency_key,
+        created_at: command.created_at,
       });
     } catch (error) {
       logger.error({ commandId: command.id, error: (error as Error).message }, 'Failed to publish command to Service Bus');

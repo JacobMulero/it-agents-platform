@@ -38,9 +38,9 @@ export async function createCommand(
 
   const { rows } = await client.query<CommandRow>(
     `INSERT INTO commands (agent_id, tenant_id, command, timeout_seconds, ttl_seconds, idempotency_key, expires_at)
-     VALUES ($1, $2, $3, $4, $5, $6, NOW() + make_interval(secs => $5))
+     VALUES ($1, $2, $3, $4, $5, $6, NOW() + make_interval(secs => $7))
      RETURNING *`,
-    [data.agent_id, data.tenant_id, data.command, timeout, ttl, data.idempotency_key ?? null],
+    [data.agent_id, data.tenant_id, data.command, timeout, ttl, data.idempotency_key ?? null, ttl],
   );
   return rows[0];
 }

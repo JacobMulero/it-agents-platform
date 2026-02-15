@@ -68,7 +68,7 @@ describe('command-queue-service', () => {
       expect(result.created).toBe(true);
       expect(result.command).toEqual(baseRow);
       expect(deps.publishToServiceBus).toHaveBeenCalledWith('agent-commands', expect.objectContaining({
-        command_id: 'cmd-1',
+        id: 'cmd-1',
         agent_id: 'agent-1',
         command: 'hostname',
       }));

@@ -123,6 +123,7 @@ describe('processRegistration', () => {
         tenant_id: TENANT_ID,
         name: 'srv-01',
       }),
+      undefined,
     );
   });
 

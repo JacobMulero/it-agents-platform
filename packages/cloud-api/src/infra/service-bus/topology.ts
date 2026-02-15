@@ -62,6 +62,7 @@ export const TOPOLOGY: readonly TopicDefinition[] = [
     defaultMessageTtlMs: TTL_RESPONSES_MS,
     subscriptions: [
       { subscriptionName: SUB_RESPONSES_HANDLER, maxDeliveryCount: 5 },
+      { subscriptionName: 'agent-response-handler', maxDeliveryCount: 5 },
     ],
   },
 ];
