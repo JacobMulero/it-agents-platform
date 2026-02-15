@@ -12,3 +12,10 @@ export type {
   AgentRow,
   ValidationResult,
 } from './registration-validator.js';
+export { processRegistration, startRegistrationListener } from './registration-processor.js';
+export type {
+  RegistrationMessage,
+  ProcessorDeps,
+  ProcessResult,
+  ListenerDeps,
+} from './registration-processor.js';
