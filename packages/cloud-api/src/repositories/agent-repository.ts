@@ -57,7 +57,7 @@ export async function updateHeartbeat(
   client: pg.PoolClient,
   agentId: string,
   timestamp: string,
-  metrics: Record<string, unknown>,
+  _metrics: Record<string, unknown>,
 ): Promise<HeartbeatAgentRow | null> {
   const { rows } = await client.query<HeartbeatAgentRow>(
     `UPDATE agents
