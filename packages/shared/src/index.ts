@@ -25,6 +25,16 @@ export type {
   ApprovalPolicy,
   RiskLevel,
 } from './types/approval.js';
+export type {
+  TaskMode,
+  TaskModel,
+  TaskSchedule,
+  RetryPolicy,
+  ScheduledTask,
+  TaskResultFinding,
+  TaskResult,
+  TaskScheduleFile,
+} from './types/task.js';
 
 export { AgentStatusEnum } from './enums/agent-status.js';
 
