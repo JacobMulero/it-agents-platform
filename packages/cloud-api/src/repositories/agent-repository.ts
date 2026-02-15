@@ -46,3 +46,58 @@ export async function countAgentsByTenant(
   );
   return parseInt(rows[0].count, 10);
 }
+
+export interface HeartbeatAgentRow {
+  id: string;
+  tenant_id: string;
+  status: string;
+}
+
+export async function updateHeartbeat(
+  client: pg.PoolClient,
+  agentId: string,
+  timestamp: string,
+  metrics: Record<string, unknown>,
+): Promise<HeartbeatAgentRow | null> {
+  const { rows } = await client.query<HeartbeatAgentRow>(
+    `UPDATE agents
+     SET last_heartbeat_at = GREATEST($2::timestamptz, last_heartbeat_at),
+         status = CASE WHEN status = 'maintenance' THEN status ELSE 'online' END,
+         updated_at = NOW()
+     WHERE id = $1
+     RETURNING id, tenant_id, status`,
+    [agentId, timestamp],
+  );
+  return rows[0] ?? null;
+}
+
+export interface ExpiredAgentRow {
+  id: string;
+  tenant_id: string;
+  status: string;
+}
+
+export async function findExpiredAgents(
+  client: pg.PoolClient,
+  ttlSeconds: number,
+): Promise<ExpiredAgentRow[]> {
+  const { rows } = await client.query<ExpiredAgentRow>(
+    `SELECT id, tenant_id, status FROM agents
+     WHERE status IN ('online', 'busy')
+       AND last_heartbeat_at < NOW() - make_interval(secs => $1)`,
+    [ttlSeconds],
+  );
+  return rows;
+}
+
+export async function markAgentOffline(
+  client: pg.PoolClient,
+  agentId: string,
+): Promise<boolean> {
+  const { rowCount } = await client.query(
+    `UPDATE agents SET status = 'offline', updated_at = NOW()
+     WHERE id = $1 AND status IN ('online', 'busy')`,
+    [agentId],
+  );
+  return (rowCount ?? 0) > 0;
+}
