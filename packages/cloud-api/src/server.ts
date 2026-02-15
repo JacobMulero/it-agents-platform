@@ -6,7 +6,9 @@ import { healthRouter } from './routes/health.js';
 import { createAgentsRouter } from './routes/agents.js';
 import { createRegistrationTokensRouter } from './routes/registration-tokens.js';
 import { createCommandsRouter } from './routes/commands.js';
+import { createTasksRouter } from './routes/task-routes.js';
 import type { CommandQueueDeps } from './services/command-queue-service.js';
+import type { ScheduledTaskServiceDeps } from './services/scheduled-task-service.js';
 
 export interface AppDeps {
   publishToServiceBus: (topicName: string, message: Record<string, unknown>) => Promise<void>;
@@ -40,9 +42,16 @@ export function createApp(pool?: pg.Pool, deps?: AppDeps): express.Application {
       logger: deps.logger,
     };
 
+    const taskServiceDeps: ScheduledTaskServiceDeps = {
+      pool,
+      publishToServiceBus: deps.publishToServiceBus,
+      logger: deps.logger as ScheduledTaskServiceDeps['logger'],
+    };
+
     app.use(createAgentsRouter(pool));
     app.use(createRegistrationTokensRouter(pool));
     app.use(createCommandsRouter(pool, queueDeps));
+    app.use(createTasksRouter(taskServiceDeps));
   }
 
   // Error handler

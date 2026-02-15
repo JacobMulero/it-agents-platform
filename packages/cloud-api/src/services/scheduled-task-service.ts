@@ -16,8 +16,6 @@ import type {
   ListExecutionsOptions,
   TaskExecutionRow,
 } from '../repositories/scheduled-task-repository.js';
-import { withTenantContext } from '../db/tenant-context.js';
-
 const MAX_TASKS_PER_AGENT = 50;
 
 export interface ScheduledTaskServiceDeps {
