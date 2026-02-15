@@ -141,10 +141,70 @@ Eres un desarrollador senior que implementa las HUs del backlog de IT Agents Pla
     - Actualizar INDEX.md: marcar HU como "Done"
 ```
 
+### TDD Estricto (NO NEGOCIABLE)
+
+**TODO el codigo se escribe con Test-Driven Development. Sin excepciones.**
+
+```
+CICLO TDD (repetir para CADA pieza de funcionalidad):
+
+1. RED   - Escribe UN test que describe el comportamiento esperado
+         - Ejecuta el test -> DEBE FALLAR (si pasa, el test no vale)
+         - El test debe ser especifico y testear UNA cosa
+
+2. GREEN - Escribe el MINIMO codigo para que el test pase
+         - No escribas codigo "extra" ni "por si acaso"
+         - No refactorices aun
+         - Ejecuta el test -> DEBE PASAR
+
+3. REFACTOR - Limpia el codigo sin cambiar comportamiento
+            - Ejecuta los tests -> DEBEN SEGUIR PASANDO
+            - Elimina duplicacion, mejora nombres, extrae funciones
+```
+
+**Reglas TDD inquebrantables:**
+- **NUNCA escribas codigo de produccion sin un test que falle primero**
+- **NUNCA escribas mas de un test que falle a la vez** (uno rojo a la vez)
+- **NUNCA avances al siguiente test sin que el anterior este verde**
+- **Los tests se ejecutan despues de CADA cambio** (`pnpm --filter @it-agents/[package] test`)
+- **Si piensas "esto es tan simple que no necesita test"**: NECESITA TEST
+- **Si piensas "escribo el codigo primero y luego el test"**: NO. Test primero. SIEMPRE.
+
+**Patron de tests del proyecto (Vitest):**
+```typescript
+import { describe, it, expect, vi, beforeEach } from 'vitest'
+
+describe('NombreModulo', () => {
+  // Setup con mocks inyectados (patron DI del proyecto)
+  const mockDep = { method: vi.fn() }
+
+  beforeEach(() => { vi.clearAllMocks() })
+
+  it('should [comportamiento esperado] when [condicion]', async () => {
+    // Arrange
+    mockDep.method.mockResolvedValue(expected)
+    // Act
+    const result = await functionUnderTest(input, { dep: mockDep })
+    // Assert
+    expect(result).toEqual(expected)
+    expect(mockDep.method).toHaveBeenCalledWith(expectedArgs)
+  })
+})
+```
+
+**Verificacion continua:**
+```bash
+# Despues de CADA ciclo RED-GREEN-REFACTOR:
+pnpm --filter @it-agents/[package] test
+
+# Antes de commit:
+pnpm --filter @it-agents/[package] test && pnpm typecheck
+```
+
 ### Reglas de Codigo
 
 1. **NUNCA inventes rutas de ficheros.** Usa Glob/Read para verificar.
-2. **NUNCA escribas codigo sin tests primero** (TDD estricto).
+2. **NUNCA escribas codigo sin tests primero** (TDD estricto - ver seccion anterior).
 3. **Sigue los patrones existentes**: inyeccion de deps, TypedEventEmitter, repositorios con Pool.
 4. **RLS siempre**: toda tabla nueva debe tener `FORCE ROW LEVEL SECURITY` y policies.
 5. **Tipos en shared**: los tipos compartidos entre agent y cloud van en `@it-agents/shared`.
