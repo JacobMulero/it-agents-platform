@@ -15,7 +15,7 @@ Historias movidas aqui por la anti-overengineering checklist:
 - **Plugin system para agents**: no hay demanda concreta aun
 - **Export de audit logs**: compliance puede esperar post-MVP
 - **Dashboards customizables de metricas**: la vista basica es suficiente
-- **Metricas custom con scripts**: los collectors estandar cubren el MVP
+- **Metricas custom con scripts**: reemplazado por custom prompts IA en HIST-023 v2
 - **Alertas compuestas (compound alerts)**: las alertas simples threshold/absence/change son suficientes para MVP
 - **Logs centralizada**: requiere ingesta de logs compleja; los outputs de comandos cubren la necesidad basica de debug
 - **Retencion warm/cold storage** (HIST-026): 7 dias de hot storage suficiente para MVP; la agregacion y archivado puede esperar
@@ -39,3 +39,4 @@ Historias movidas aqui por la anti-overengineering checklist:
 | 9 | Revision final: 47 historias, numeracion con gaps trazables, tamanos por fase verificados, balance correcto | 0 | 0 | - |
 | 10 | Verificacion exhaustiva: 9/9 completion criteria cumplidos. Backlog refinado y listo. | 0 | 0 | - |
 | 11 | Todas las 48 HUs refinadas a ficheros individuales en stories/. BACKLOG.md limpiado. | 0 | 0 | - |
+| 12 | **IA-first rewrite**: Paradigma cambiado - el agente es un daemon IA basado en OpenCode que opera con prompts, no comandos clasicos. 5 HUs reescritas: HIST-020 (tareas cron con prompts), HIST-022 (prompt templates), HIST-023 (metricas hibridas: Node.js nativo + AI prompts), HIST-025 (alertas con auto-analisis IA), HIST-040 (diagnostico IA inteligente). INDEX.md actualizado con estado de progreso (19 HUs completadas, 33%). HIST-039 pasa a ser complementario (el agente ya tiene IA via OpenCode). | 0 | 0 | [OpenCode docs](https://opencode.ai/docs/agents/), [OpenCode CLI](https://opencode.ai/docs/cli/), [OpenCode GitHub](https://github.com/opencode-ai/opencode), [OpenCode InfoQ](https://www.infoq.com/news/2026/02/opencode-coding-agent/) |
