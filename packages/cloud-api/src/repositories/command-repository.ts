@@ -93,6 +93,58 @@ export async function updateCommandStatus(
   return (rowCount ?? 0) > 0;
 }
 
+export interface ListCommandsOptions {
+  agentId: string;
+  status?: CommandStatus;
+  limit?: number;
+  offset?: number;
+}
+
+export async function listCommandsByAgent(
+  client: pg.PoolClient,
+  options: ListCommandsOptions,
+): Promise<{ rows: CommandRow[]; total: number }> {
+  const { agentId, status, limit = 20, offset = 0 } = options;
+
+  const conditions = ['agent_id = $1'];
+  const params: unknown[] = [agentId];
+
+  if (status) {
+    params.push(status);
+    conditions.push(`status = $${params.length}`);
+  }
+
+  const where = conditions.join(' AND ');
+
+  const countResult = await client.query<{ total: number }>(
+    `SELECT COUNT(*)::int AS total FROM commands WHERE ${where}`,
+    params,
+  );
+
+  params.push(limit, offset);
+  const dataResult = await client.query<CommandRow>(
+    `SELECT * FROM commands WHERE ${where} ORDER BY created_at DESC LIMIT $${params.length - 1} OFFSET $${params.length}`,
+    params,
+  );
+
+  return { rows: dataResult.rows, total: countResult.rows[0].total };
+}
+
+export async function cancelCommand(
+  client: pg.PoolClient,
+  commandId: string,
+): Promise<'cancelled' | 'not_found' | 'not_pending'> {
+  const existing = await findCommandById(client, commandId);
+  if (!existing) return 'not_found';
+  if (existing.status !== 'pending') return 'not_pending';
+
+  await client.query(
+    `UPDATE commands SET status = 'cancelled', updated_at = NOW() WHERE id = $1 AND status = 'pending'`,
+    [commandId],
+  );
+  return 'cancelled';
+}
+
 export async function expirePendingCommands(
   client: pg.PoolClient,
 ): Promise<number> {
