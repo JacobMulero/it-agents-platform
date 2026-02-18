@@ -1,0 +1,110 @@
+import type { MetricsBatch, MetricSample } from '@it-agents/shared';
+import type { BatchValidationResult } from './metrics-validator.js';
+import type { MetricRow } from '../../repositories/metrics-repository.js';
+
+export interface IMetricsValidator {
+  validate: (batch: MetricsBatch) => Promise<BatchValidationResult>;
+}
+
+export interface IMetricsRepository {
+  bulkInsert: (tenantId: string, rows: MetricRow[]) => Promise<void>;
+}
+
+export interface IngestionServiceDeps {
+  validator: IMetricsValidator;
+  repository: IMetricsRepository;
+  logger: {
+    info: (msg: string | object, ...args: unknown[]) => void;
+    warn: (msg: string | object, ...args: unknown[]) => void;
+    error: (msg: string | object, ...args: unknown[]) => void;
+  };
+}
+
+export interface IngestionServiceConfig {
+  /** Max batches accepted per agent per window (default: 60) */
+  rateLimitPerAgent?: number;
+  /** Rate limit window in ms (default: 60000 = 1 minute) */
+  rateLimitWindowMs?: number;
+}
+
+function sampleToRow(sample: MetricSample): MetricRow {
+  return {
+    tenant_id: sample.tenant_id,
+    agent_id: sample.agent_id,
+    metric_name: sample.name,
+    metric_value: sample.value,
+    metric_unit: sample.unit,
+    source: sample.source,
+    tags: sample.tags ?? {},
+    anomalies: sample.anomalies ?? [],
+    collected_at: sample.timestamp,
+  };
+}
+
+export class MetricsIngestionService {
+  private readonly maxPerWindow: number;
+  private readonly windowMs: number;
+  /** agent_id -> count of batches accepted in current window */
+  private readonly rateCounts = new Map<string, { count: number; windowStart: number }>();
+
+  constructor(
+    private readonly deps: IngestionServiceDeps,
+    config: IngestionServiceConfig = {},
+  ) {
+    this.maxPerWindow = config.rateLimitPerAgent ?? 60;
+    this.windowMs = config.rateLimitWindowMs ?? 60_000;
+  }
+
+  async ingest(batch: MetricsBatch): Promise<void> {
+    try {
+      // Rate limit check
+      if (!this.checkRateLimit(batch.agent_id)) {
+        this.deps.logger.warn(
+          { agent_id: batch.agent_id },
+          'Rate limit exceeded for agent, dropping batch',
+        );
+        return;
+      }
+
+      const validation = await this.deps.validator.validate(batch);
+      if (!validation.valid) {
+        this.deps.logger.error(
+          { agent_id: batch.agent_id, tenant_id: batch.tenant_id, reason: validation.reason },
+          'Metrics batch validation failed',
+        );
+        return;
+      }
+
+      const rows = batch.samples.map(sampleToRow);
+      await this.deps.repository.bulkInsert(batch.tenant_id, rows);
+
+      this.deps.logger.info(
+        { agent_id: batch.agent_id, count: rows.length },
+        'Metrics batch ingested',
+      );
+    } catch (err) {
+      this.deps.logger.error(
+        { agent_id: batch.agent_id, err },
+        'Unexpected error ingesting metrics batch',
+      );
+    }
+  }
+
+  private checkRateLimit(agentId: string): boolean {
+    const now = Date.now();
+    const entry = this.rateCounts.get(agentId);
+
+    if (!entry || now - entry.windowStart >= this.windowMs) {
+      // New window
+      this.rateCounts.set(agentId, { count: 1, windowStart: now });
+      return true;
+    }
+
+    if (entry.count >= this.maxPerWindow) {
+      return false;
+    }
+
+    entry.count++;
+    return true;
+  }
+}
