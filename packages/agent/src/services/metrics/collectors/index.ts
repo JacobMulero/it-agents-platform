@@ -1,6 +1,8 @@
 import type { CollectorRegistry, IMetricCollector } from '../types.js';
 
 export { BaseCollector } from './base-collector.js';
+export { CpuCollector } from './cpu-collector.js';
+export { MemoryCollector } from './memory-collector.js';
 
 export function createCollectorRegistry(): CollectorRegistry {
   const collectors = new Map<string, IMetricCollector>();
