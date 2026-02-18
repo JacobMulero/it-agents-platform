@@ -1,0 +1,25 @@
+import type { CollectorRegistry, IMetricCollector } from '../types.js';
+
+export { BaseCollector } from './base-collector.js';
+
+export function createCollectorRegistry(): CollectorRegistry {
+  const collectors = new Map<string, IMetricCollector>();
+
+  return {
+    register(id: string, collector: IMetricCollector): void {
+      collectors.set(id, collector);
+    },
+    unregister(id: string): void {
+      collectors.delete(id);
+    },
+    getCollector(id: string): IMetricCollector | undefined {
+      return collectors.get(id);
+    },
+    getEnabled(): IMetricCollector[] {
+      return [...collectors.values()].filter(c => c.enabled);
+    },
+    getAll(): IMetricCollector[] {
+      return [...collectors.values()];
+    },
+  };
+}

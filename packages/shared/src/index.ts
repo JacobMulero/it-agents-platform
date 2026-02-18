@@ -17,6 +17,11 @@ export type {
   MetricEntry,
   MetricBatch,
   MetricType,
+  MetricSource,
+  MetricSample,
+  MetricsBatch,
+  CollectorConfig,
+  CustomCollectorConfig,
 } from './types/metric.js';
 export type {
   ApprovalRequest,
