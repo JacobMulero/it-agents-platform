@@ -54,7 +54,7 @@
 | ID | Historia | Tamano | SP | Estado |
 |----|----------|--------|----|--------|
 | [HIST-023](./HIST-023-recoleccion-metricas-agent.md) | Agent: recoleccion de metricas via prompts IA | L | 8 | Done |
-| [HIST-024](./HIST-024-ingesta-metricas-cloud.md) | Cloud: ingesta y almacenamiento de metricas | L | 8 | Pendiente |
+| [HIST-024](./HIST-024-ingesta-metricas-cloud.md) | Cloud: ingesta y almacenamiento de metricas | L | 8 | Done |
 | [HIST-025](./HIST-025-sistema-alertas.md) | Sistema de alertas con analisis IA | L | 8 | Pendiente (revisada v2) |
 
 ## Fase 5: Dashboard MVP (7 HUs - 38 SP)
@@ -109,12 +109,12 @@
 | 1 - Agent Core | 6 | 26 | 6 | 26 |
 | 2 - Cloud API | 6 | 28 | 6 | 28 |
 | 3 - Ejecucion de prompts IA | 7 | 41 | 7 | 41 |
-| 4 - Monitoreo y metricas IA | 3 | 24 | 1 | 8 |
+| 4 - Monitoreo y metricas IA | 3 | 24 | 2 | 16 |
 | 5 - Dashboard MVP | 7 | 38 | 0 | 0 |
 | 6 - Human-in-the-loop | 5 | 26 | 0 | 0 |
 | 7 - Diagnostico IA | 4 | 24 | 0 | 0 |
 | 8 - Polish y produccion | 6 | 48 | 0 | 0 |
-| **Total** | **48** | **267** | **24** | **115** (43%) |
+| **Total** | **48** | **267** | **25** | **123** (46%) |
 
 ---
 
