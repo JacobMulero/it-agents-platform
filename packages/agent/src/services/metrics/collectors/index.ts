@@ -5,6 +5,7 @@ export { CpuCollector } from './cpu-collector.js';
 export { MemoryCollector } from './memory-collector.js';
 export { AiBatchCollector } from './ai-batch-collector.js';
 export type { IAiBatchCollectorClient, AiBatchCollectorConfig } from './ai-batch-collector.js';
+export { CustomPromptCollector } from './custom-prompt-collector.js';
 
 export function createCollectorRegistry(): CollectorRegistry {
   const collectors = new Map<string, IMetricCollector>();
