@@ -79,6 +79,9 @@ export async function cleanupTenant(
 ): Promise<void> {
   const client = await pool.connect();
   try {
+    await client.query('DELETE FROM task_executions WHERE tenant_id = $1', [tenantId]);
+    await client.query('DELETE FROM scheduled_tasks WHERE tenant_id = $1', [tenantId]);
+    await client.query('DELETE FROM prompt_templates WHERE tenant_id = $1', [tenantId]);
     await client.query('DELETE FROM commands WHERE tenant_id = $1', [tenantId]);
     await client.query('DELETE FROM agent_configurations WHERE tenant_id = $1', [tenantId]);
     await client.query('DELETE FROM agents WHERE tenant_id = $1', [tenantId]);
