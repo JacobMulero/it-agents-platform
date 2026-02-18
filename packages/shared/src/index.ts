@@ -41,6 +41,20 @@ export type {
   TaskScheduleFile,
 } from './types/task.js';
 
+export type {
+  AlertSeverity,
+  AlertStatus,
+  AlertRuleType,
+  ThresholdOperator,
+  ThresholdCondition,
+  AbsenceCondition,
+  ChangeCondition,
+  AlertCondition,
+  AlertRule,
+  CreateAlertRuleInput,
+  Alert,
+} from './types/alert.js';
+
 export { AgentStatusEnum } from './enums/agent-status.js';
 
 export { validateEnv } from './config/env-validator.js';
