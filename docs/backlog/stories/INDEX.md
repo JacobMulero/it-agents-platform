@@ -66,7 +66,7 @@
 | [HIST-029](./HIST-029-websocket-realtime.md) | Conexion WebSocket para updates en tiempo real | M | 5 | Done |
 | [HIST-030](./HIST-030-detalle-agent-metricas.md) | Pagina de detalle de agent con metricas | L | 8 | Done |
 | [HIST-031](./HIST-031-pagina-envio-comandos.md) | Pagina de envio de prompts IA | M | 5 | Done |
-| [HIST-032](./HIST-032-pagina-home-overview.md) | Pagina Home / Overview | M | 5 | Pendiente |
+| [HIST-032](./HIST-032-pagina-home-overview.md) | Pagina Home / Overview | M | 5 | Done |
 | [HIST-033](./HIST-033-gestion-tareas-cron-dashboard.md) | Gestion de tareas programadas en dashboard | M | 5 | Pendiente |
 
 ## Fase 6: Human-in-the-loop (5 HUs - 26 SP)
@@ -110,11 +110,11 @@
 | 2 - Cloud API | 6 | 28 | 6 | 28 |
 | 3 - Ejecucion de prompts IA | 7 | 41 | 7 | 41 |
 | 4 - Monitoreo y metricas IA | 3 | 24 | 3 | 24 |
-| 5 - Dashboard MVP | 7 | 38 | 5 | 28 |
+| 5 - Dashboard MVP | 7 | 38 | 6 | 33 |
 | 6 - Human-in-the-loop | 5 | 26 | 0 | 0 |
 | 7 - Diagnostico IA | 4 | 24 | 0 | 0 |
 | 8 - Polish y produccion | 6 | 48 | 0 | 0 |
-| **Total** | **48** | **267** | **31** | **159** (60%) |
+| **Total** | **48** | **267** | **32** | **164** (61%) |
 
 ---
 
