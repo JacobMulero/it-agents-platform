@@ -61,7 +61,7 @@
 
 | ID | Historia | Tamano | SP | Estado |
 |----|----------|--------|----|--------|
-| [HIST-027](./HIST-027-setup-react-auth.md) | Setup del proyecto React con autenticacion Entra ID | M | 5 | Pendiente |
+| [HIST-027](./HIST-027-setup-react-auth.md) | Setup del proyecto React con autenticacion Entra ID | M | 5 | Done |
 | [HIST-028](./HIST-028-pagina-lista-agents.md) | Pagina de lista de agents | M | 5 | Pendiente |
 | [HIST-029](./HIST-029-websocket-realtime.md) | Conexion WebSocket para updates en tiempo real | M | 5 | Pendiente |
 | [HIST-030](./HIST-030-detalle-agent-metricas.md) | Pagina de detalle de agent con metricas | L | 8 | Pendiente |
@@ -110,11 +110,11 @@
 | 2 - Cloud API | 6 | 28 | 6 | 28 |
 | 3 - Ejecucion de prompts IA | 7 | 41 | 7 | 41 |
 | 4 - Monitoreo y metricas IA | 3 | 24 | 3 | 24 |
-| 5 - Dashboard MVP | 7 | 38 | 0 | 0 |
+| 5 - Dashboard MVP | 7 | 38 | 1 | 5 |
 | 6 - Human-in-the-loop | 5 | 26 | 0 | 0 |
 | 7 - Diagnostico IA | 4 | 24 | 0 | 0 |
 | 8 - Polish y produccion | 6 | 48 | 0 | 0 |
-| **Total** | **48** | **267** | **26** | **131** (49%) |
+| **Total** | **48** | **267** | **27** | **136** (51%) |
 
 ---
 
