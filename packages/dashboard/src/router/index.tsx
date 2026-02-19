@@ -8,6 +8,7 @@ import { AgentDetailPage } from '../pages/agents/AgentDetailPage.js';
 import { CommandsPage } from '../pages/commands/CommandsPage.js';
 import { ScheduledTasksPage } from '../pages/ScheduledTasks/index.js';
 import { ApprovalsPage } from '../pages/approvals/ApprovalsPage.js';
+import { DiagnosticPageWrapper } from '../pages/diagnostics/DiagnosticPageWrapper.js';
 
 export const router = createBrowserRouter([
   {
@@ -28,6 +29,7 @@ export const router = createBrowserRouter([
       { path: 'commands', element: <CommandsPage /> },
       { path: 'tasks', element: <ScheduledTasksPage /> },
       { path: 'approvals', element: <ApprovalsPage /> },
+      { path: 'agents/:id/diagnostics', element: <DiagnosticPageWrapper /> },
     ],
   },
 ]);
