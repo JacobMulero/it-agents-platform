@@ -67,3 +67,5 @@ export type {
 export { AgentStatusEnum } from './enums/agent-status.js';
 
 export { validateEnv } from './config/env-validator.js';
+
+export { wildcardMatch } from './utils/wildcard-match.js';

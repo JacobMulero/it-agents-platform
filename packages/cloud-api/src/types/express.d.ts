@@ -9,6 +9,7 @@ declare module 'express' {
     };
     tenantId?: string;
     userId?: string;
+    userRole?: string;
     requestId?: string;
   }
 }
