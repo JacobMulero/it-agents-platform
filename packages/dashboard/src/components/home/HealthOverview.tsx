@@ -7,29 +7,26 @@ interface HealthOverviewProps {
 
 export function HealthOverview({ healthPercent, cpuAvg, memAvg, diskAvg }: HealthOverviewProps) {
   const hasMetrics = cpuAvg !== null || memAvg !== null || diskAvg !== null;
+  const barColor = healthPercent > 80 ? 'bg-emerald-500' : healthPercent > 50 ? 'bg-amber-500' : 'bg-red-500';
 
   return (
-    <div style={{ border: '1px solid #e5e7eb', borderRadius: 8, padding: 16 }}>
-      <h3 style={{ margin: '0 0 12px' }}>Health Overview</h3>
-      <div style={{ background: '#e5e7eb', borderRadius: 4, height: 20, overflow: 'hidden' }}>
+    <div className="bg-slate-800 border border-slate-700 rounded-lg p-4">
+      <h3 className="text-slate-200 font-semibold mb-3">Health Overview</h3>
+      <div className="bg-slate-700 rounded h-5 overflow-hidden">
         <div
-          style={{
-            width: `${healthPercent}%`,
-            height: '100%',
-            backgroundColor: healthPercent > 80 ? '#22c55e' : healthPercent > 50 ? '#eab308' : '#ef4444',
-            transition: 'width 0.3s',
-          }}
+          className={`h-full transition-all duration-300 ${barColor}`}
+          style={{ width: `${healthPercent}%` }}
         />
       </div>
-      <div style={{ textAlign: 'right', fontSize: 14, marginTop: 4 }}>{healthPercent}% OK</div>
+      <div className="text-right text-sm text-slate-400 mt-1">{healthPercent}% OK</div>
       {hasMetrics ? (
-        <div style={{ display: 'flex', gap: 24, marginTop: 12, color: '#374151' }}>
+        <div className="flex gap-6 mt-3 text-slate-300 text-sm">
           <span>CPU avg: {cpuAvg}%</span>
           <span>Mem avg: {memAvg}%</span>
           <span>Disk avg: {diskAvg}%</span>
         </div>
       ) : (
-        <div style={{ color: '#9ca3af', marginTop: 12 }}>No metric data available</div>
+        <div className="text-slate-500 mt-3 text-sm">No metric data available</div>
       )}
     </div>
   );

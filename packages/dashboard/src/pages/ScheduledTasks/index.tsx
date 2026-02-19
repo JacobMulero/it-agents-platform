@@ -7,10 +7,10 @@ export function ScheduledTasksPage() {
 
   return (
     <div>
-      <h1>Scheduled Tasks</h1>
+      <h1 className="text-2xl font-bold text-slate-100 mb-6">Scheduled Tasks</h1>
       {loading && <LoadingSpinner />}
       {error && (
-        <div role="alert" style={{ color: '#ef4444', padding: 16 }}>
+        <div role="alert" className="text-red-400 bg-red-500/10 border border-red-500/20 rounded-lg p-4">
           Error: {error}
         </div>
       )}

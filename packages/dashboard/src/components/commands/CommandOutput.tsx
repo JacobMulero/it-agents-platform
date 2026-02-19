@@ -9,29 +9,29 @@ interface CommandOutputProps {
   duration?: number;
 }
 
-const STATUS_COLORS: Record<string, string> = {
-  running: '#3b82f6',
-  success: '#22c55e',
-  failure: '#ef4444',
-  timeout: '#eab308',
+const STATUS_CLASSES: Record<string, string> = {
+  running: 'text-blue-400',
+  success: 'text-emerald-400',
+  failure: 'text-red-400',
+  timeout: 'text-amber-400',
 };
 
 export function CommandOutput({ command, agentName, status, output, exitCode, duration }: CommandOutputProps) {
   return (
-    <div style={{ border: '1px solid #e5e7eb', borderRadius: 8, marginTop: 16 }}>
-      <div style={{ padding: '8px 16px', borderBottom: '1px solid #e5e7eb', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+    <div className="border border-slate-700 rounded-lg mt-4 overflow-hidden">
+      <div className="px-4 py-2 border-b border-slate-700 flex justify-between items-center bg-slate-800">
         <span>
-          <strong>{agentName}</strong> &mdash; <code>{command}</code>
+          <strong className="text-slate-300">{agentName}</strong> &mdash; <code className="text-sm text-slate-400">{command}</code>
         </span>
-        <span style={{ color: STATUS_COLORS[status], fontWeight: 600 }}>
+        <span className={`${STATUS_CLASSES[status]} font-semibold text-sm`}>
           {status === 'running' ? 'Executing...' : status}
         </span>
       </div>
       <TerminalViewer content={output} />
       {status !== 'running' && (
-        <div style={{ padding: '4px 16px', fontSize: 12, color: '#6b7280' }}>
+        <div className="px-4 py-1.5 text-xs text-slate-500 border-t border-slate-700/50">
           {exitCode !== undefined && <span>Exit code: {exitCode}</span>}
-          {duration !== undefined && <span style={{ marginLeft: 16 }}>Duration: {duration}ms</span>}
+          {duration !== undefined && <span className="ml-4">Duration: {duration}ms</span>}
         </div>
       )}
     </div>

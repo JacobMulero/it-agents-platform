@@ -28,14 +28,18 @@ export function SettingsPage({ settings, onSave }: SettingsPageProps) {
   const [activeSection, setActiveSection] = useState<Section>('general');
 
   return (
-    <div style={{ display: 'flex', gap: 24 }}>
+    <div className="flex gap-6">
       <nav>
-        <ul style={{ listStyle: 'none', padding: 0 }}>
+        <ul className="space-y-1">
           {SECTIONS.map((s) => (
             <li key={s.key}>
               <button
                 onClick={() => setActiveSection(s.key)}
-                style={{ fontWeight: activeSection === s.key ? 'bold' : 'normal' }}
+                className={`block w-full text-left px-3 py-2 rounded-md text-sm transition-colors ${
+                  activeSection === s.key
+                    ? 'bg-slate-800 text-slate-100 font-medium'
+                    : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/50'
+                }`}
               >
                 {s.label}
               </button>
@@ -44,13 +48,24 @@ export function SettingsPage({ settings, onSave }: SettingsPageProps) {
         </ul>
       </nav>
 
-      <main style={{ flex: 1 }}>
+      <main className="flex-1">
         {activeSection === 'general' && (
           <div>
-            <h2>General</h2>
-            <p><strong>Tenant Name:</strong> {settings.general.name}</p>
-            <p><strong>Tenant ID:</strong> {settings.general.tenant_id}</p>
-            <p><strong>Created:</strong> {settings.general.created_at}</p>
+            <h2 className="text-xl font-bold text-slate-100 mb-4">General</h2>
+            <dl>
+              <div className="mb-2">
+                <dt className="text-slate-400 inline">Tenant Name: </dt>
+                <dd className="text-slate-200 inline">{settings.general.name}</dd>
+              </div>
+              <div className="mb-2">
+                <dt className="text-slate-400 inline">Tenant ID: </dt>
+                <dd className="text-slate-200 inline font-mono">{settings.general.tenant_id}</dd>
+              </div>
+              <div className="mb-2">
+                <dt className="text-slate-400 inline">Created: </dt>
+                <dd className="text-slate-200 inline">{settings.general.created_at}</dd>
+              </div>
+            </dl>
           </div>
         )}
 

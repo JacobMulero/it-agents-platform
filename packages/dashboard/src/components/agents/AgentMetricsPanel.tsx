@@ -24,14 +24,14 @@ const CHARTS: { key: keyof MetricsData; label: string; color: string }[] = [
 export function AgentMetricsPanel({ metrics, range, onRangeChange }: AgentMetricsPanelProps) {
   return (
     <div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-        <h3 style={{ margin: 0 }}>Metrics</h3>
+      <div className="flex justify-between items-center mb-4">
+        <h3 className="text-lg font-semibold text-slate-200">Metrics</h3>
         <TimeRangeSelector value={range} onChange={onRangeChange} />
       </div>
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+      <div className="grid grid-cols-2 gap-4">
         {CHARTS.map(({ key, label, color }) => (
-          <div key={key}>
-            <h4 style={{ margin: '0 0 8px' }}>{label}</h4>
+          <div key={key} className="bg-slate-800 border border-slate-700 rounded-lg p-4">
+            <h4 className="text-sm font-medium text-slate-300 mb-2">{label}</h4>
             <LineChart data={metrics[key]} label={label} color={color} />
           </div>
         ))}

@@ -15,7 +15,7 @@ interface UsersListProps {
 
 export function UsersList({ users, currentUserId, onChangeRole, onDelete }: UsersListProps) {
   if (users.length === 0) {
-    return <div>Invite your team to get started</div>;
+    return <div className="text-slate-500 text-center py-8">Invite your team to get started</div>;
   }
 
   return (
@@ -35,16 +35,17 @@ export function UsersList({ users, currentUserId, onChangeRole, onDelete }: User
             <td>{user.email}</td>
             <td>{user.display_name}</td>
             <td>
-              <span data-testid={`role-badge-${user.id}`}>{user.role}</span>
+              <span data-testid={`role-badge-${user.id}`} className="capitalize">{user.role}</span>
             </td>
             <td>{new Date(user.created_at).toLocaleDateString()}</td>
             <td>
               {user.id !== currentUserId && (
-                <>
+                <div className="flex items-center gap-2">
                   <select
                     aria-label={`Change role for ${user.email}`}
                     value={user.role}
                     onChange={(e) => onChangeRole(user.id, e.target.value)}
+                    className="text-sm py-1"
                   >
                     <option value="admin">admin</option>
                     <option value="operator">operator</option>
@@ -53,10 +54,11 @@ export function UsersList({ users, currentUserId, onChangeRole, onDelete }: User
                   <button
                     aria-label={`Remove ${user.email}`}
                     onClick={() => onDelete(user.id)}
+                    className="text-red-400 hover:text-red-300 text-sm transition-colors"
                   >
                     Remove
                   </button>
-                </>
+                </div>
               )}
             </td>
           </tr>

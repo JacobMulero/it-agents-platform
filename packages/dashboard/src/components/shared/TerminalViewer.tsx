@@ -5,7 +5,7 @@ interface TerminalViewerProps {
 export function TerminalViewer({ content }: TerminalViewerProps) {
   if (!content) {
     return (
-      <div style={{ backgroundColor: '#111827', color: '#9ca3af', padding: 16, borderRadius: 4, fontFamily: 'monospace' }}>
+      <div className="bg-slate-950 text-slate-500 p-4 rounded-lg font-mono text-sm">
         Waiting for output...
       </div>
     );
@@ -15,19 +15,7 @@ export function TerminalViewer({ content }: TerminalViewerProps) {
     <pre
       role="log"
       aria-live="polite"
-      style={{
-        backgroundColor: 'rgb(17, 24, 39)',
-        color: '#e5e7eb',
-        padding: 16,
-        borderRadius: 4,
-        fontFamily: 'monospace',
-        fontSize: 13,
-        overflowY: 'auto',
-        maxHeight: 400,
-        margin: 0,
-        whiteSpace: 'pre-wrap',
-        wordBreak: 'break-word',
-      }}
+      className="bg-slate-950 text-emerald-400 p-4 rounded-lg font-mono text-sm overflow-y-auto max-h-[400px] m-0 whitespace-pre-wrap break-words"
     >
       {content}
     </pre>

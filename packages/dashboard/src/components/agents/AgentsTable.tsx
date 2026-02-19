@@ -24,14 +24,14 @@ export function AgentsTable({ agents, onAgentClick }: AgentsTableProps) {
           <tr
             key={agent.id}
             onClick={() => onAgentClick(agent.id)}
-            style={{ cursor: 'pointer' }}
+            className="cursor-pointer"
           >
             <td><AgentStatusBadge status={agent.status} /></td>
-            <td>{agent.name}</td>
-            <td>{agent.hostname}</td>
+            <td className="font-medium">{agent.name}</td>
+            <td className="font-mono text-sm">{agent.hostname}</td>
             <td>{agent.os}</td>
             <td>{agent.last_heartbeat_at ?? '—'}</td>
-            <td>{agent.version}</td>
+            <td className="font-mono text-sm">{agent.version}</td>
           </tr>
         ))}
       </tbody>

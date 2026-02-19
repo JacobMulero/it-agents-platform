@@ -11,15 +11,15 @@ interface AgentTasksListProps {
 
 export function AgentTasksList({ tasks }: AgentTasksListProps) {
   if (tasks.length === 0) {
-    return <p style={{ color: '#9ca3af' }}>No scheduled tasks</p>;
+    return <p className="text-slate-500 text-sm">No scheduled tasks</p>;
   }
 
   return (
-    <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
+    <ul className="divide-y divide-slate-700/50">
       {tasks.map((task) => (
-        <li key={task.id} style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0', borderBottom: '1px solid #f3f4f6' }}>
-          <span>{task.name}</span>
-          <span style={{ color: '#6b7280', fontSize: 14 }}>{task.schedule}</span>
+        <li key={task.id} className="flex justify-between py-2">
+          <span className="text-slate-300">{task.name}</span>
+          <span className="text-slate-500 text-sm">{task.schedule}</span>
         </li>
       ))}
     </ul>

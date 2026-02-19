@@ -24,11 +24,16 @@ export function UsersPage({ users, currentUserId, onInvite, onChangeRole, onDele
 
   return (
     <div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <h1>
-          Team Members <span>{users.length}</span>
+      <div className="flex justify-between items-center mb-6">
+        <h1 className="text-2xl font-bold text-slate-100">
+          Team Members <span className="text-slate-400 text-lg font-normal ml-2">{users.length}</span>
         </h1>
-        <button onClick={() => setShowInvite(true)}>Invite User</button>
+        <button
+          onClick={() => setShowInvite(true)}
+          className="bg-blue-600 hover:bg-blue-700 text-white rounded-md px-4 py-2 text-sm font-medium transition-colors"
+        >
+          Invite User
+        </button>
       </div>
 
       <UsersList

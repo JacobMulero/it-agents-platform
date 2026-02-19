@@ -28,7 +28,7 @@ export function AgentsListPage() {
 
   return (
     <div>
-      <h1>Agents</h1>
+      <h1 className="text-2xl font-bold text-slate-100 mb-6">Agents</h1>
       <AgentsTable agents={agents} onAgentClick={(id) => navigate(`/agents/${id}`)} />
     </div>
   );

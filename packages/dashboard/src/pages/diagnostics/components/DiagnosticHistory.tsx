@@ -12,11 +12,11 @@ interface DiagnosticHistoryProps {
 
 export function DiagnosticHistory({ diagnostics }: DiagnosticHistoryProps) {
   if (diagnostics.length === 0) {
-    return <p>No hay diagnosticos previos</p>;
+    return <p className="text-slate-500 text-sm">No hay diagnosticos previos</p>;
   }
 
   return (
-    <table className="diagnostic-history">
+    <table>
       <thead>
         <tr>
           <th>Fecha</th>

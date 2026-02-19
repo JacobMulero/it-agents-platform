@@ -34,7 +34,7 @@ export function CommandsPage() {
 
   return (
     <div>
-      <h1>Commands</h1>
+      <h1 className="text-2xl font-bold text-slate-100 mb-6">Commands</h1>
       <CommandForm
         agents={agents}
         selectedAgents={selectedAgents}
@@ -52,8 +52,8 @@ export function CommandsPage() {
           duration={cmd.duration}
         />
       ))}
-      <div style={{ marginTop: 24 }}>
-        <h2>History</h2>
+      <div className="mt-6">
+        <h2 className="text-lg font-semibold text-slate-200 mb-3">History</h2>
         <CommandHistory commands={history} />
       </div>
     </div>

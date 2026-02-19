@@ -18,9 +18,9 @@ interface ScheduledTaskDetailProps {
   onBack: () => void;
 }
 
-const STATUS_COLORS: Record<string, string> = {
-  success: '#22c55e',
-  failure: '#ef4444',
+const STATUS_CLASSES: Record<string, string> = {
+  success: 'text-emerald-400',
+  failure: 'text-red-400',
 };
 
 function formatDuration(ms: number): string {
@@ -47,80 +47,111 @@ export function ScheduledTaskDetail({ task, executions, onPause, onResume, onDel
 
   return (
     <div>
-      <button onClick={onBack} style={{ marginBottom: 16 }}>&larr; Back</button>
+      <button onClick={onBack} className="text-sm text-slate-400 hover:text-slate-200 mb-4 inline-block transition-colors">
+        &larr; Back
+      </button>
 
-      <h2>{task.name}</h2>
+      <h2 className="text-xl font-bold text-slate-100 mb-4">{task.name}</h2>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginBottom: 24 }}>
+      <div className="grid grid-cols-2 gap-4 mb-6 bg-slate-800 border border-slate-700 rounded-lg p-4">
         <div>
-          <strong>Agent:</strong> {task.agent_name}
+          <span className="text-slate-400 text-sm">Agent:</span>
+          <span className="text-slate-200 ml-1">{task.agent_name}</span>
         </div>
         <div>
-          <strong>Schedule:</strong> {formatSchedule(task.schedule)}
+          <span className="text-slate-400 text-sm">Schedule:</span>
+          <span className="text-slate-200 ml-1">{formatSchedule(task.schedule)}</span>
         </div>
         <div>
-          <strong>Mode:</strong> {task.mode}
+          <span className="text-slate-400 text-sm">Mode:</span>
+          <span className="text-slate-200 ml-1">{task.mode}</span>
         </div>
         <div>
-          <strong>Model:</strong> {task.model}
+          <span className="text-slate-400 text-sm">Model:</span>
+          <span className="text-slate-200 ml-1">{task.model}</span>
         </div>
         <div>
-          <strong>Timeout:</strong> {task.timeout_seconds}s
+          <span className="text-slate-400 text-sm">Timeout:</span>
+          <span className="text-slate-200 ml-1">{task.timeout_seconds}s</span>
         </div>
         <div>
-          <strong>Total runs:</strong> {task.total_runs}
+          <span className="text-slate-400 text-sm">Total runs:</span>
+          <span className="text-slate-200 ml-1">{task.total_runs}</span>
         </div>
         <div>
-          <strong>Status:</strong> {task.enabled ? 'Active' : 'Paused'}
+          <span className="text-slate-400 text-sm">Status:</span>
+          <span className="text-slate-200 ml-1">{task.enabled ? 'Active' : 'Paused'}</span>
         </div>
         <div>
-          <strong>Last result:</strong>{' '}
-          {task.last_status ? (
-            <span style={{ color: STATUS_COLORS[task.last_status] }}>{task.last_status}</span>
-          ) : (
-            '—'
-          )}
+          <span className="text-slate-400 text-sm">Last result:</span>
+          <span className="ml-1">
+            {task.last_status ? (
+              <span className={STATUS_CLASSES[task.last_status]}>{task.last_status}</span>
+            ) : (
+              <span className="text-slate-200">&mdash;</span>
+            )}
+          </span>
         </div>
       </div>
 
-      <div style={{ marginBottom: 16 }}>
-        <strong>Prompt:</strong>
-        <pre style={{ background: '#f9fafb', padding: 12, borderRadius: 4, whiteSpace: 'pre-wrap' }}>{task.prompt}</pre>
+      <div className="mb-6">
+        <span className="text-slate-400 text-sm">Prompt:</span>
+        <pre className="bg-slate-950 text-emerald-400 p-3 rounded-lg font-mono text-sm whitespace-pre-wrap mt-1">{task.prompt}</pre>
       </div>
 
-      <div style={{ display: 'flex', gap: 12, marginBottom: 24 }}>
+      <div className="flex gap-3 mb-6">
         {task.enabled ? (
-          <button onClick={onPause}>Pause</button>
+          <button
+            onClick={onPause}
+            className="bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-md px-4 py-2 text-sm transition-colors"
+          >
+            Pause
+          </button>
         ) : (
-          <button onClick={onResume}>Resume</button>
+          <button
+            onClick={onResume}
+            className="bg-emerald-600 hover:bg-emerald-700 text-white rounded-md px-4 py-2 text-sm transition-colors"
+          >
+            Resume
+          </button>
         )}
         {!confirmDelete ? (
-          <button onClick={() => setConfirmDelete(true)} style={{ color: '#ef4444' }}>Delete</button>
+          <button
+            onClick={() => setConfirmDelete(true)}
+            className="text-red-400 hover:text-red-300 rounded-md px-4 py-2 text-sm transition-colors"
+          >
+            Delete
+          </button>
         ) : (
-          <button onClick={onDelete} style={{ color: '#ef4444', fontWeight: 'bold' }}>Confirm delete</button>
+          <button
+            onClick={onDelete}
+            className="bg-red-600 hover:bg-red-700 text-white rounded-md px-4 py-2 text-sm font-bold transition-colors"
+          >
+            Confirm delete
+          </button>
         )}
       </div>
 
-      <h3>Execution History</h3>
+      <h3 className="text-lg font-semibold text-slate-200 mb-3">Execution History</h3>
       {executions.length === 0 ? (
-        <p style={{ color: '#9ca3af' }}>No executions yet</p>
+        <p className="text-slate-500 text-sm">No executions yet</p>
       ) : (
-        <table role="grid" style={{ width: '100%', borderCollapse: 'collapse' }}>
+        <table role="grid">
           <thead>
             <tr>
-              <th style={{ textAlign: 'left', padding: 8 }}>Date</th>
-              <th style={{ textAlign: 'left', padding: 8 }}>Status</th>
-              <th style={{ textAlign: 'left', padding: 8 }}>Duration</th>
+              <th>Date</th>
+              <th>Status</th>
+              <th>Duration</th>
             </tr>
           </thead>
           <tbody>
             {executions.map((exec) => (
-              <tr key={exec.id} style={{ borderBottom: '1px solid #e5e7eb' }}>
-                <td style={{ padding: 8 }}>{new Date(exec.started_at).toLocaleString()}</td>
-                <td style={{ padding: 8 }}>
-                  <span style={{ color: STATUS_COLORS[exec.status] }}>{exec.status}</span>
+              <tr key={exec.id}>
+                <td>{new Date(exec.started_at).toLocaleString()}</td>
+                <td>
+                  <span className={STATUS_CLASSES[exec.status]}>{exec.status}</span>
                 </td>
-                <td style={{ padding: 8 }}>{formatDuration(exec.duration_ms)}</td>
+                <td>{formatDuration(exec.duration_ms)}</td>
               </tr>
             ))}
           </tbody>

@@ -17,7 +17,7 @@ describe('RootCauseCard', () => {
     expect(screen.getByText('High CPU from runaway process')).toBeDefined();
     expect(screen.getByText(/PID 1234/)).toBeDefined();
     expect(screen.getByText('85%')).toBeDefined();
-    expect(screen.getByTestId('confidence-badge').className).toContain('green');
+    expect(screen.getByTestId('confidence-badge').className).toContain('emerald');
   });
 
   it('should render red confidence badge when confidence < 0.5', () => {
@@ -34,6 +34,6 @@ describe('RootCauseCard', () => {
       <RootCauseCard summary="Possible disk issue" details="I/O latency high" confidence={0.6} />,
     );
 
-    expect(screen.getByTestId('confidence-badge').className).toContain('yellow');
+    expect(screen.getByTestId('confidence-badge').className).toContain('amber');
   });
 });

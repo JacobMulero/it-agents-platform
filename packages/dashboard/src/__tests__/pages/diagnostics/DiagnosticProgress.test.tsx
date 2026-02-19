@@ -9,12 +9,12 @@ describe('DiagnosticProgress', () => {
     render(<DiagnosticProgress status="pending" />);
     expect(screen.getByText(/recolectando/i)).toBeDefined();
     const step1 = screen.getByTestId('step-1');
-    expect(step1.className).toContain('active');
+    expect(step1.className).toContain('bg-blue-500/10');
   });
 
   it('should show step 2 active when status is analyzing', () => {
     render(<DiagnosticProgress status="analyzing" />);
     const step2 = screen.getByTestId('step-2');
-    expect(step2.className).toContain('active');
+    expect(step2.className).toContain('bg-blue-500/10');
   });
 });

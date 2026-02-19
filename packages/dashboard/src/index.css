@@ -1,0 +1,60 @@
+@import "tailwindcss";
+
+/* Dark theme base */
+body {
+  @apply bg-slate-950 text-slate-100 antialiased;
+  margin: 0;
+}
+
+/* Form element defaults for dark theme */
+input, textarea, select {
+  @apply bg-slate-800 border border-slate-600 text-slate-100 rounded-md px-3 py-2 outline-none transition-colors;
+  @apply focus:border-blue-500 focus:ring-1 focus:ring-blue-500;
+  @apply placeholder:text-slate-500;
+}
+
+select {
+  @apply cursor-pointer;
+}
+
+/* Button reset */
+button {
+  @apply cursor-pointer;
+}
+
+/* Link defaults */
+a {
+  @apply text-slate-300 no-underline hover:text-slate-100 transition-colors;
+}
+
+/* Table defaults */
+table {
+  @apply w-full;
+}
+
+th {
+  @apply text-left text-slate-400 text-xs font-medium uppercase tracking-wider px-4 py-3;
+}
+
+td {
+  @apply px-4 py-3 text-slate-200;
+}
+
+thead tr {
+  @apply border-b border-slate-700;
+}
+
+tbody tr {
+  @apply border-b border-slate-700/50 transition-colors hover:bg-slate-800/50;
+}
+
+/* Scrollbar for dark theme */
+::-webkit-scrollbar {
+  @apply w-2;
+}
+::-webkit-scrollbar-track {
+  @apply bg-slate-900;
+}
+::-webkit-scrollbar-thumb {
+  @apply bg-slate-700 rounded-full;
+}

@@ -18,11 +18,11 @@ export function AgentSelector({ agents, selected, onChange }: AgentSelectorProps
 
   return (
     <div>
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginBottom: 8 }}>
+      <div className="flex flex-wrap gap-1 mb-2">
         {selectedAgents.map((a) => (
-          <span key={a.id} style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '2px 8px', background: '#e5e7eb', borderRadius: 12 }}>
+          <span key={a.id} className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-slate-700 text-slate-200 rounded-full text-sm">
             {a.name}
-            <button aria-label={`Remove ${a.name}`} onClick={() => onChange(selected.filter((id) => id !== a.id))} style={{ border: 'none', background: 'none', cursor: 'pointer', padding: 0 }}>
+            <button aria-label={`Remove ${a.name}`} onClick={() => onChange(selected.filter((id) => id !== a.id))} className="text-slate-400 hover:text-slate-200">
               &times;
             </button>
           </span>
@@ -33,13 +33,13 @@ export function AgentSelector({ agents, selected, onChange }: AgentSelectorProps
         placeholder="Search agents..."
         value={search}
         onChange={(e) => setSearch(e.target.value)}
-        style={{ width: '100%', padding: 8, border: '1px solid #d1d5db', borderRadius: 4 }}
+        className="w-full"
       />
       {search && filtered.length > 0 && (
-        <ul style={{ listStyle: 'none', padding: 0, margin: '4px 0 0', border: '1px solid #e5e7eb', borderRadius: 4 }}>
+        <ul className="list-none p-0 border border-slate-700 rounded-md mt-1 overflow-hidden">
           {filtered.map((a) => (
             <li key={a.id} onClick={() => { onChange([...selected, a.id]); setSearch(''); }}
-              style={{ padding: '8px 12px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 8 }}>
+              className="px-3 py-2 flex items-center gap-2 cursor-pointer hover:bg-slate-800 text-slate-300">
               <AgentStatusBadge status={a.status} />
               {a.name}
             </li>

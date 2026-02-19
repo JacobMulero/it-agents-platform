@@ -10,8 +10,8 @@ describe('TerminalViewer', () => {
     const pre = container.querySelector('pre');
     expect(pre).toBeDefined();
     expect(pre!.textContent).toBe('Hello World');
-    expect(pre!.style.fontFamily).toContain('monospace');
-    expect(pre!.style.backgroundColor).toBe('rgb(17, 24, 39)');
+    expect(pre!.className).toContain('font-mono');
+    expect(pre!.className).toContain('bg-slate-950');
   });
 
   it('should show placeholder when content is empty', () => {

@@ -7,16 +7,16 @@ interface AgentInfoCardProps {
 
 export function AgentInfoCard({ agent }: AgentInfoCardProps) {
   return (
-    <div style={{ border: '1px solid #e5e7eb', borderRadius: 8, padding: 16 }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-        <h2 style={{ margin: 0 }}>{agent.name}</h2>
+    <div className="bg-slate-800 border border-slate-700 rounded-lg p-4">
+      <div className="flex justify-between items-center mb-3">
+        <h2 className="text-xl font-bold text-slate-100">{agent.name}</h2>
         <AgentStatusBadge status={agent.status} />
       </div>
-      <dl style={{ display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '4px 16px', margin: 0 }}>
-        <dt>Hostname</dt><dd>{agent.hostname}</dd>
-        <dt>OS</dt><dd>{agent.os}</dd>
-        <dt>Version</dt><dd>{agent.version}</dd>
-        <dt>Registered</dt><dd>{new Date(agent.registered_at).toLocaleDateString()}</dd>
+      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
+        <dt className="text-slate-400">Hostname</dt><dd className="text-slate-200">{agent.hostname}</dd>
+        <dt className="text-slate-400">OS</dt><dd className="text-slate-200">{agent.os}</dd>
+        <dt className="text-slate-400">Version</dt><dd className="text-slate-200">{agent.version}</dd>
+        <dt className="text-slate-400">Registered</dt><dd className="text-slate-200">{new Date(agent.registered_at).toLocaleDateString()}</dd>
       </dl>
     </div>
   );

@@ -20,8 +20,8 @@ export function HomePage() {
 
   return (
     <div>
-      <h1>Overview</h1>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 16, marginBottom: 24 }}>
+      <h1 className="text-2xl font-bold text-slate-100 mb-6">Overview</h1>
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-4 mb-6">
         <SummaryCard title="Total Agents" value={totalAgents} color="#3b82f6" onClick={() => navigate('/agents')} />
         <SummaryCard title="Online" value={onlineAgents} subtitle={`${healthPercent}%`} color="#22c55e" />
         <SummaryCard title="Active Alerts" value={0} color="#ef4444" />
@@ -29,8 +29,8 @@ export function HomePage() {
       </div>
       <HealthOverview healthPercent={healthPercent} cpuAvg={null} memAvg={null} diskAvg={null} />
       {activityItems.length > 0 && (
-        <div style={{ marginTop: 24 }}>
-          <h2>Recent Activity</h2>
+        <div className="mt-6">
+          <h2 className="text-lg font-semibold text-slate-200 mb-3">Recent Activity</h2>
           <ActivityFeed items={activityItems} />
         </div>
       )}

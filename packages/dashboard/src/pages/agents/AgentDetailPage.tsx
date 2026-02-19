@@ -27,11 +27,11 @@ export function AgentDetailPage() {
 
   return (
     <div>
-      <button onClick={() => navigate('/agents')} style={{ marginBottom: 16 }}>
+      <button onClick={() => navigate('/agents')} className="text-sm text-slate-400 hover:text-slate-200 mb-4 inline-block transition-colors">
         &larr; Back to agents
       </button>
       <AgentInfoCard agent={agent} />
-      <div style={{ marginTop: 24 }}>
+      <div className="mt-6">
         <AgentMetricsPanel metrics={metrics} range={range} onRangeChange={setRange} />
       </div>
     </div>

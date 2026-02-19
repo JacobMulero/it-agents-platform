@@ -13,9 +13,9 @@ interface ScheduledTasksListProps {
   onCreateClick: () => void;
 }
 
-const STATUS_COLORS: Record<string, string> = {
-  success: '#22c55e',
-  failure: '#ef4444',
+const STATUS_CLASSES: Record<string, string> = {
+  success: 'text-emerald-400',
+  failure: 'text-red-400',
 };
 
 function formatSchedule(schedule: ScheduledTask['schedule']): string {
@@ -47,9 +47,12 @@ export function ScheduledTasksList({ tasks, onCreateClick }: ScheduledTasksListP
 
   if (tasks.length === 0) {
     return (
-      <div style={{ textAlign: 'center', padding: 48, color: '#6b7280' }}>
+      <div className="text-center py-12 text-slate-500">
         <p>No scheduled tasks yet</p>
-        <button onClick={onCreateClick} style={{ marginTop: 12, padding: '8px 16px', cursor: 'pointer' }}>
+        <button
+          onClick={onCreateClick}
+          className="mt-3 bg-blue-600 hover:bg-blue-700 text-white rounded-md px-4 py-2 text-sm font-medium transition-colors"
+        >
           Crear tarea
         </button>
       </div>
@@ -67,46 +70,46 @@ export function ScheduledTasksList({ tasks, onCreateClick }: ScheduledTasksListP
 
   return (
     <div>
-      <div style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
+      <div className="flex gap-1 mb-4">
         {filters.map((f) => (
           <button
             key={f.key}
             onClick={() => setFilter(f.key)}
             aria-pressed={filter === f.key}
-            style={{
-              padding: '4px 12px',
-              cursor: 'pointer',
-              fontWeight: filter === f.key ? 'bold' : 'normal',
-            }}
+            className={`px-3 py-1.5 text-sm rounded-md transition-colors ${
+              filter === f.key
+                ? 'bg-slate-800 text-slate-100 font-medium'
+                : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/50'
+            }`}
           >
             {f.label}
           </button>
         ))}
       </div>
-      <table role="grid" style={{ width: '100%', borderCollapse: 'collapse' }}>
+      <table role="grid">
         <thead>
           <tr>
-            <th style={{ textAlign: 'left', padding: 8 }}>Name</th>
-            <th style={{ textAlign: 'left', padding: 8 }}>Agent</th>
-            <th style={{ textAlign: 'left', padding: 8 }}>Schedule</th>
-            <th style={{ textAlign: 'left', padding: 8 }}>Last Result</th>
-            <th style={{ textAlign: 'left', padding: 8 }}>Status</th>
+            <th>Name</th>
+            <th>Agent</th>
+            <th>Schedule</th>
+            <th>Last Result</th>
+            <th>Status</th>
           </tr>
         </thead>
         <tbody>
           {filtered.map((task) => (
-            <tr key={task.id} style={{ borderBottom: '1px solid #e5e7eb' }}>
-              <td style={{ padding: 8 }}>{task.name}</td>
-              <td style={{ padding: 8 }}>{task.agent_name}</td>
-              <td style={{ padding: 8, fontFamily: 'monospace', fontSize: 13 }}>{formatSchedule(task.schedule)}</td>
-              <td style={{ padding: 8 }}>
+            <tr key={task.id}>
+              <td>{task.name}</td>
+              <td>{task.agent_name}</td>
+              <td className="font-mono text-sm">{formatSchedule(task.schedule)}</td>
+              <td>
                 {task.last_status ? (
-                  <span style={{ color: STATUS_COLORS[task.last_status] ?? '#6b7280' }}>{task.last_status}</span>
+                  <span className={STATUS_CLASSES[task.last_status] ?? 'text-slate-400'}>{task.last_status}</span>
                 ) : (
-                  <span style={{ color: '#9ca3af' }}>—</span>
+                  <span className="text-slate-500">&mdash;</span>
                 )}
               </td>
-              <td style={{ padding: 8 }}>{task.enabled ? 'Active' : 'Paused'}</td>
+              <td>{task.enabled ? 'Active' : 'Paused'}</td>
             </tr>
           ))}
         </tbody>

@@ -23,11 +23,11 @@ interface DiagnosticsListPageProps {
 
 export function DiagnosticsListPage({ diagnostics, pagination, onPageChange }: DiagnosticsListPageProps) {
   if (diagnostics.length === 0) {
-    return <p>No hay diagnosticos</p>;
+    return <p className="text-slate-500">No hay diagnosticos</p>;
   }
 
   return (
-    <div className="diagnostics-list">
+    <div>
       <table>
         <thead>
           <tr>
@@ -53,12 +53,16 @@ export function DiagnosticsListPage({ diagnostics, pagination, onPageChange }: D
         </tbody>
       </table>
       {pagination.total_pages > 1 && (
-        <div className="pagination">
+        <div className="flex gap-1 mt-4">
           {Array.from({ length: pagination.total_pages }, (_, i) => (
             <button
               key={i + 1}
               onClick={() => onPageChange(i + 1)}
-              className={pagination.page === i + 1 ? 'active' : ''}
+              className={`px-3 py-1 text-sm rounded-md transition-colors ${
+                pagination.page === i + 1
+                  ? 'bg-blue-600 text-white'
+                  : 'bg-slate-800 text-slate-400 hover:bg-slate-700'
+              }`}
             >
               {i + 1}
             </button>

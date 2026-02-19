@@ -27,21 +27,21 @@ export function CommandForm({ agents, selectedAgents, onSelectedAgentsChange, on
   }
 
   return (
-    <div style={{ border: '1px solid #e5e7eb', borderRadius: 8, padding: 16 }}>
-      <h3 style={{ margin: '0 0 12px' }}>Send Command</h3>
+    <div className="bg-slate-800 border border-slate-700 rounded-lg p-4">
+      <h3 className="text-slate-200 font-semibold mb-3">Send Command</h3>
       <AgentSelector agents={agents} selected={selectedAgents} onChange={onSelectedAgentsChange} />
       <textarea
         placeholder="Enter a command..."
         value={command}
         onChange={(e) => setCommand(e.target.value)}
-        style={{ width: '100%', minHeight: 80, marginTop: 12, padding: 8, fontFamily: 'monospace', border: '1px solid #d1d5db', borderRadius: 4 }}
+        className="w-full min-h-[80px] mt-3 font-mono text-sm"
       />
-      <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 12 }}>
-        <label>
+      <div className="flex items-center gap-3 mt-3">
+        <label className="text-sm text-slate-400 flex items-center gap-2">
           Timeout (s):
-          <input type="number" value={timeout} onChange={(e) => setTimeout_(Number(e.target.value))} min={5} max={3600} style={{ width: 80, marginLeft: 8, padding: 4 }} />
+          <input type="number" value={timeout} onChange={(e) => setTimeout_(Number(e.target.value))} min={5} max={3600} className="w-20" />
         </label>
-        <button onClick={handleSubmit} disabled={!canSubmit} style={{ padding: '8px 24px', cursor: canSubmit ? 'pointer' : 'not-allowed' }}>
+        <button onClick={handleSubmit} disabled={!canSubmit} className="bg-blue-600 hover:bg-blue-700 disabled:bg-slate-700 disabled:text-slate-500 text-white rounded-md px-6 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed">
           Execute
         </button>
       </div>

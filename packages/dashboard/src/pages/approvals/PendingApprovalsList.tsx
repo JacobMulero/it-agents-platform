@@ -30,47 +30,47 @@ function formatTimeRemaining(timeoutAt: string): string {
 export function PendingApprovalsList({ requests, onApprove, onReject }: PendingApprovalsListProps) {
   if (requests.length === 0) {
     return (
-      <div style={{ textAlign: 'center', padding: 32, color: '#888' }}>
+      <div className="text-center py-8 text-slate-500">
         <p>No hay solicitudes pendientes</p>
-        <p style={{ fontSize: 14 }}>Los agents operan de forma autonoma o no requieren aprobacion.</p>
+        <p className="text-sm mt-1">Los agents operan de forma autonoma o no requieren aprobacion.</p>
       </div>
     );
   }
 
   return (
-    <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+    <table>
       <thead>
         <tr>
-          <th style={{ textAlign: 'left', padding: 8, borderBottom: '1px solid #ddd' }}>Riesgo</th>
-          <th style={{ textAlign: 'left', padding: 8, borderBottom: '1px solid #ddd' }}>Agent</th>
-          <th style={{ textAlign: 'left', padding: 8, borderBottom: '1px solid #ddd' }}>Accion</th>
-          <th style={{ textAlign: 'left', padding: 8, borderBottom: '1px solid #ddd' }}>Tiempo</th>
-          <th style={{ textAlign: 'left', padding: 8, borderBottom: '1px solid #ddd' }}>Acciones</th>
+          <th>Riesgo</th>
+          <th>Agent</th>
+          <th>Accion</th>
+          <th>Tiempo</th>
+          <th>Acciones</th>
         </tr>
       </thead>
       <tbody>
         {requests.map((req) => (
           <tr key={req.id}>
-            <td style={{ padding: 8, borderBottom: '1px solid #eee' }}>
+            <td>
               <RiskLevelBadge level={req.risk_level} />
             </td>
-            <td style={{ padding: 8, borderBottom: '1px solid #eee' }}>
+            <td>
               {req.agent_name ?? req.agent_id}
             </td>
-            <td style={{ padding: 8, borderBottom: '1px solid #eee' }}>{req.action}</td>
-            <td style={{ padding: 8, borderBottom: '1px solid #eee' }}>
+            <td>{req.action}</td>
+            <td>
               {formatTimeRemaining(req.timeout_at)}
             </td>
-            <td style={{ padding: 8, borderBottom: '1px solid #eee' }}>
+            <td>
               <button
                 onClick={() => onApprove(req.id)}
-                style={{ marginRight: 8, color: '#22c55e', cursor: 'pointer' }}
+                className="text-emerald-400 hover:text-emerald-300 text-sm font-medium mr-3 transition-colors"
               >
                 Aprobar
               </button>
               <button
                 onClick={() => onReject(req.id)}
-                style={{ color: '#ef4444', cursor: 'pointer' }}
+                className="text-red-400 hover:text-red-300 text-sm font-medium transition-colors"
               >
                 Rechazar
               </button>
