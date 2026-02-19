@@ -8,6 +8,20 @@ import { createRegistrationTokensRouter } from './routes/registration-tokens.js'
 import { createCommandsRouter } from './routes/commands.js';
 import { createTasksRouter } from './routes/task-routes.js';
 import { createTemplatesRouter } from './routes/template-routes.js';
+import { createApprovalRequestsRouter } from './routes/approval-requests.js';
+import { createAuditRouter } from './routes/audit-routes.js';
+import { createAlertsRouter } from './routes/alerts.js';
+import { createAlertRulesRouter } from './routes/alert-rules.js';
+import { createMetricsRouter } from './routes/metrics.js';
+import { createTenantSettingsRouter } from './routes/tenant-settings-routes.js';
+import { findPendingByTenant, findApprovalById } from './repositories/approval-request-repository.js';
+import { processDecision } from './services/approval-flow-service.js';
+import { findAuditLogs } from './services/approval-audit-service.js';
+import { listAlerts, findAlertById, updateAlert } from './repositories/alerts-repository.js';
+import { insertAlertRule, listAlertRules, findAlertRuleById, updateAlertRule, deleteAlertRule } from './repositories/alert-rules-repository.js';
+import { queryMetrics } from './repositories/metrics-repository.js';
+import { getApprovalPolicy, updateApprovalPolicy } from './services/approval-policy-service.js';
+import { withTenantContext } from './db/tenant-context.js';
 import type { CommandQueueDeps } from './services/command-queue-service.js';
 import type { ScheduledTaskServiceDeps } from './services/scheduled-task-service.js';
 import type { ExecuteTemplateServiceDeps } from './services/prompt-template-service.js';
@@ -28,12 +42,32 @@ export function createApp(pool?: pg.Pool, deps?: AppDeps): express.Application {
 
   // If pool is provided, mount tenant-aware routes
   if (pool && deps) {
-    // Dev tenant middleware: inject tenantId from header or use default
+    // Tenant resolution: from JWT claim (tid), Bearer token decode, or x-tenant-id header (dev/testing)
     app.use((req, _res, next) => {
-      const tenantHeader = req.headers['x-tenant-id'] as string | undefined;
-      if (tenantHeader) {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        (req as any).tenantId = tenantHeader;
+      if (req.auth?.tid) {
+        req.tenantId = req.auth.tid;
+      } else {
+        // Try to extract tenant from Bearer token payload (no signature verification in dev)
+        const authHeader = req.headers.authorization;
+        if (authHeader?.startsWith('Bearer ')) {
+          try {
+            const payload = JSON.parse(
+              Buffer.from(authHeader.slice(7).split('.')[1], 'base64url').toString(),
+            );
+            if (payload.tid) {
+              req.tenantId = payload.tid;
+              req.auth = { oid: payload.oid ?? '', tid: payload.tid, email: payload.preferred_username ?? '' };
+            }
+          } catch {
+            // ignore decode errors, fall through to header
+          }
+        }
+        if (!req.tenantId) {
+          const tenantHeader = req.headers['x-tenant-id'] as string | undefined;
+          if (tenantHeader) {
+            req.tenantId = tenantHeader;
+          }
+        }
       }
       next();
     });
@@ -50,17 +84,81 @@ export function createApp(pool?: pg.Pool, deps?: AppDeps): express.Application {
       logger: deps.logger as ScheduledTaskServiceDeps['logger'],
     };
 
-    app.use(createAgentsRouter(pool));
-    app.use(createRegistrationTokensRouter(pool));
-    app.use(createCommandsRouter(pool, queueDeps));
-    app.use(createTasksRouter(taskServiceDeps));
-
     const templateServiceDeps: ExecuteTemplateServiceDeps = {
       pool,
       publishToServiceBus: deps.publishToServiceBus,
       logger: deps.logger as ExecuteTemplateServiceDeps['logger'],
     };
+
+    // Core routes
+    app.use(createAgentsRouter(pool));
+    app.use(createRegistrationTokensRouter(pool));
+    app.use(createCommandsRouter(pool, queueDeps));
+    app.use(createTasksRouter(taskServiceDeps));
     app.use(createTemplatesRouter(templateServiceDeps));
+
+    // Approval routes
+    app.use(createApprovalRequestsRouter({
+      findPendingByTenant: (tenantId, opts) => findPendingByTenant(pool, tenantId, opts),
+      findApprovalById: (tenantId, id) => findApprovalById(pool, tenantId, id),
+      processDecision: (req) => processDecision(
+        {
+          updateDecision: async (tenantId, requestId, input) => {
+            const { updateDecision } = await import('./repositories/approval-request-repository.js');
+            return updateDecision(pool, tenantId, requestId, input);
+          },
+          findApprovalById: (tenantId, requestId) => findApprovalById(pool, tenantId, requestId),
+          publishToServiceBus: deps.publishToServiceBus,
+          logger: deps.logger as { info: (...args: unknown[]) => void; warn: (...args: unknown[]) => void; error: (...args: unknown[]) => void },
+        },
+        req,
+      ),
+    }));
+
+    // Audit routes
+    app.use(createAuditRouter({
+      findAuditLogs: (tenantId, filters) => findAuditLogs(pool, tenantId, filters),
+    }));
+
+    // Alert routes
+    app.use(createAlertsRouter({
+      listAlerts: (tenantId, opts) => listAlerts(pool, tenantId, opts),
+      findAlert: (tenantId, id) => findAlertById(pool, tenantId, id),
+      acknowledgeAlert: (tenantId, id) => updateAlert(pool, tenantId, id, { status: 'acknowledged' }),
+    }));
+
+    // Alert rules routes
+    app.use(createAlertRulesRouter({
+      insertRule: (tenantId, input) => insertAlertRule(pool, tenantId, input),
+      listRules: (tenantId) => listAlertRules(pool, tenantId),
+      findRule: (tenantId, id) => findAlertRuleById(pool, tenantId, id),
+      updateRule: (tenantId, id, input) => updateAlertRule(pool, tenantId, id, input),
+      deleteRule: (tenantId, id) => deleteAlertRule(pool, tenantId, id),
+    }));
+
+    // Metrics routes
+    app.use(createMetricsRouter({
+      queryMetrics: (tenantId, opts) => queryMetrics(pool, tenantId, opts),
+      agentExists: async (agentId, tenantId) => {
+        const result = await withTenantContext(pool, tenantId, async (client) => {
+          const res = await client.query('SELECT 1 FROM agents WHERE id = $1', [agentId]);
+          return (res.rowCount ?? 0) > 0;
+        });
+        return result;
+      },
+    }));
+
+    // Tenant settings routes
+    app.use(createTenantSettingsRouter({
+      getPolicy: (tenantId) => getApprovalPolicy({ pool, tenantId }),
+      updatePolicy: (tenantId, policy) => updateApprovalPolicy({
+        pool,
+        tenantId,
+        policy,
+        publish: async (msg) => { await deps.publishToServiceBus('tenant-settings', msg); },
+        logger: deps.logger as { info: (msg: string) => void; warn: (msg: string) => void; error: (msg: string) => void },
+      }),
+    }));
   }
 
   // Error handler

@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import type { AgentInfo } from '@it-agents/shared';
+import { useApiClient } from './useApiClient.js';
 
 interface UseAgentResult {
   agent: AgentInfo | null;
@@ -8,6 +9,7 @@ interface UseAgentResult {
 }
 
 export function useAgent(agentId: string): UseAgentResult {
+  const api = useApiClient();
   const [agent, setAgent] = useState<AgentInfo | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -17,17 +19,13 @@ export function useAgent(agentId: string): UseAgentResult {
     setLoading(true);
     setError(null);
 
-    fetch(`/api/agents/${agentId}`)
-      .then(async (res) => {
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        return res.json() as Promise<AgentInfo>;
-      })
-      .then((data) => { if (!cancelled) setAgent(data); })
+    api.get<{ data: AgentInfo }>(`/agents/${agentId}`)
+      .then((response) => { if (!cancelled) setAgent(response.data); })
       .catch((err) => { if (!cancelled) setError(err instanceof Error ? err.message : 'Unknown error'); })
       .finally(() => { if (!cancelled) setLoading(false); });
 
     return () => { cancelled = true; };
-  }, [agentId]);
+  }, [agentId, api]);
 
   return { agent, loading, error };
 }

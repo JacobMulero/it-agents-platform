@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import type { ScheduledTask, AgentInfo } from '@it-agents/shared';
 import type { TaskWithAgent } from '../pages/ScheduledTasks/ScheduledTasksList.js';
+import { useApiClient } from './useApiClient.js';
 
 interface UseScheduledTasksResult {
   tasks: TaskWithAgent[];
@@ -10,6 +11,7 @@ interface UseScheduledTasksResult {
 }
 
 export function useScheduledTasks(): UseScheduledTasksResult {
+  const api = useApiClient();
   const [tasks, setTasks] = useState<TaskWithAgent[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -18,17 +20,17 @@ export function useScheduledTasks(): UseScheduledTasksResult {
     setLoading(true);
     setError(null);
     try {
-      const agentsRes = await fetch('/api/agents');
-      if (!agentsRes.ok) throw new Error(`HTTP ${agentsRes.status}`);
-      const agents = (await agentsRes.json()) as AgentInfo[];
+      const agentsResponse = await api.get<{ data: AgentInfo[] }>('/agents');
 
       const allTasks: TaskWithAgent[] = [];
-      for (const agent of agents) {
-        const tasksRes = await fetch(`/api/agents/${agent.id}/tasks`);
-        if (!tasksRes.ok) continue;
-        const agentTasks = (await tasksRes.json()) as ScheduledTask[];
-        for (const task of agentTasks) {
-          allTasks.push({ ...task, agent_id: agent.id, agent_name: agent.name });
+      for (const agent of agentsResponse.data) {
+        try {
+          const tasksResponse = await api.get<{ data: ScheduledTask[] }>(`/agents/${agent.id}/tasks`);
+          for (const task of tasksResponse.data) {
+            allTasks.push({ ...task, agent_id: agent.id, agent_name: agent.name });
+          }
+        } catch {
+          continue;
         }
       }
       setTasks(allTasks);
@@ -37,7 +39,7 @@ export function useScheduledTasks(): UseScheduledTasksResult {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [api]);
 
   useEffect(() => {
     void fetchTasks();

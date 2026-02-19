@@ -26,7 +26,7 @@ const ERROR_STATUS_MAP: Record<string, number> = {
 export function createApprovalRequestsRouter(deps: ApprovalRequestsRouterDeps): Router {
   const router = Router();
 
-  router.get('/api/approval-requests', async (req, res) => {
+  router.get('/approval-requests', async (req, res) => {
     const tenantId = req.tenantId;
     if (!tenantId) {
       res.status(401).json({ error: 'Missing tenant' });
@@ -39,7 +39,7 @@ export function createApprovalRequestsRouter(deps: ApprovalRequestsRouterDeps): 
     res.json(data);
   });
 
-  router.get('/api/approval-requests/:id', async (req, res) => {
+  router.get('/approval-requests/:id', async (req, res) => {
     const tenantId = req.tenantId;
     if (!tenantId) {
       res.status(401).json({ error: 'Missing tenant' });
@@ -54,7 +54,7 @@ export function createApprovalRequestsRouter(deps: ApprovalRequestsRouterDeps): 
     res.json(data);
   });
 
-  router.put('/api/approval-requests/:id/decide', async (req, res) => {
+  router.put('/approval-requests/:id/decide', async (req, res) => {
     const tenantId = req.tenantId;
     const userId = req.userId;
     if (!tenantId || !userId) {

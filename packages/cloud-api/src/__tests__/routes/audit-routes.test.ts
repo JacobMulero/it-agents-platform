@@ -37,23 +37,23 @@ function createTestApp(overrides: Partial<AuditRouterDeps> = {}, role = 'admin')
 }
 
 describe('audit routes', () => {
-  it('GET /api/audit/approvals should return audit logs for admin', async () => {
+  it('GET /audit/approvals should return audit logs for admin', async () => {
     const { app } = createTestApp();
-    const res = await request(app).get('/api/audit/approvals');
+    const res = await request(app).get('/audit/approvals');
     expect(res.status).toBe(200);
     expect(res.body).toHaveLength(1);
     expect(res.body[0].event_type).toBe('decision_made');
   });
 
-  it('GET /api/audit/approvals should return 403 for non-admin', async () => {
+  it('GET /audit/approvals should return 403 for non-admin', async () => {
     const { app } = createTestApp({}, 'operator');
-    const res = await request(app).get('/api/audit/approvals');
+    const res = await request(app).get('/audit/approvals');
     expect(res.status).toBe(403);
   });
 
-  it('GET /api/audit/approvals should pass filters to findAuditLogs', async () => {
+  it('GET /audit/approvals should pass filters to findAuditLogs', async () => {
     const { app, deps } = createTestApp();
-    await request(app).get('/api/audit/approvals?event_type=decision_made&limit=50');
+    await request(app).get('/audit/approvals?event_type=decision_made&limit=50');
     expect(deps.findAuditLogs).toHaveBeenCalledWith(
       TENANT_ID,
       expect.objectContaining({
@@ -63,9 +63,9 @@ describe('audit routes', () => {
     );
   });
 
-  it('GET /api/audit/approvals should clamp limit to max 100', async () => {
+  it('GET /audit/approvals should clamp limit to max 100', async () => {
     const { app, deps } = createTestApp();
-    await request(app).get('/api/audit/approvals?limit=500');
+    await request(app).get('/audit/approvals?limit=500');
     expect(deps.findAuditLogs).toHaveBeenCalledWith(
       TENANT_ID,
       expect.objectContaining({ limit: 100 }),

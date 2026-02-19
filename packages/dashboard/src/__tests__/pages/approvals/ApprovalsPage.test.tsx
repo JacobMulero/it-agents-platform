@@ -4,10 +4,13 @@ import { ApprovalsPage } from '../../../pages/approvals/ApprovalsPage.js';
 
 afterEach(cleanup);
 
-// Mock fetch for the hooks
-vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
-  ok: true,
-  json: () => Promise.resolve([]),
+vi.mock('../../../hooks/useApiClient.js', () => ({
+  useApiClient: () => ({
+    get: vi.fn().mockResolvedValue([]),
+    post: vi.fn(),
+    put: vi.fn(),
+    del: vi.fn(),
+  }),
 }));
 
 describe('ApprovalsPage', () => {

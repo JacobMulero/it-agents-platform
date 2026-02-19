@@ -42,33 +42,33 @@ function createTestApp(overrides: Partial<ApprovalRequestsRouterDeps> = {}) {
 }
 
 describe('approval-requests routes', () => {
-  it('GET /api/approval-requests should return pending requests', async () => {
+  it('GET /approval-requests should return pending requests', async () => {
     const { app } = createTestApp();
-    const res = await request(app).get('/api/approval-requests?status=pending');
+    const res = await request(app).get('/approval-requests?status=pending');
     expect(res.status).toBe(200);
     expect(res.body).toHaveLength(1);
     expect(res.body[0].action).toBe('rm -rf /tmp');
   });
 
-  it('GET /api/approval-requests/:id should return single request', async () => {
+  it('GET /approval-requests/:id should return single request', async () => {
     const { app } = createTestApp();
-    const res = await request(app).get('/api/approval-requests/req-1');
+    const res = await request(app).get('/approval-requests/req-1');
     expect(res.status).toBe(200);
     expect(res.body.id).toBe('req-1');
   });
 
-  it('GET /api/approval-requests/:id should return 404 if not found', async () => {
+  it('GET /approval-requests/:id should return 404 if not found', async () => {
     const { app } = createTestApp({
       findApprovalById: vi.fn().mockResolvedValue(null),
     });
-    const res = await request(app).get('/api/approval-requests/nonexistent');
+    const res = await request(app).get('/approval-requests/nonexistent');
     expect(res.status).toBe(404);
   });
 
-  it('PUT /api/approval-requests/:id/decide should approve request', async () => {
+  it('PUT /approval-requests/:id/decide should approve request', async () => {
     const { app, deps } = createTestApp();
     const res = await request(app)
-      .put('/api/approval-requests/req-1/decide')
+      .put('/approval-requests/req-1/decide')
       .send({ decision: 'approved', comment: 'LGTM' });
     expect(res.status).toBe(200);
     expect(deps.processDecision).toHaveBeenCalledWith({
@@ -80,20 +80,20 @@ describe('approval-requests routes', () => {
     });
   });
 
-  it('PUT /api/approval-requests/:id/decide should return 400 for invalid decision', async () => {
+  it('PUT /approval-requests/:id/decide should return 400 for invalid decision', async () => {
     const { app } = createTestApp();
     const res = await request(app)
-      .put('/api/approval-requests/req-1/decide')
+      .put('/approval-requests/req-1/decide')
       .send({ decision: 'maybe' });
     expect(res.status).toBe(400);
   });
 
-  it('PUT /api/approval-requests/:id/decide should return error for expired request', async () => {
+  it('PUT /approval-requests/:id/decide should return error for expired request', async () => {
     const { app } = createTestApp({
       processDecision: vi.fn().mockResolvedValue({ ok: false, error: 'request_expired' }),
     });
     const res = await request(app)
-      .put('/api/approval-requests/req-1/decide')
+      .put('/approval-requests/req-1/decide')
       .send({ decision: 'approved' });
     expect(res.status).toBe(409);
   });

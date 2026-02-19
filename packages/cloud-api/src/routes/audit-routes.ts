@@ -8,7 +8,7 @@ export interface AuditRouterDeps {
 export function createAuditRouter(deps: AuditRouterDeps): Router {
   const router = Router();
 
-  router.get('/api/audit/approvals', async (req, res) => {
+  router.get('/audit/approvals', async (req, res) => {
     const tenantId = req.tenantId;
     if (!tenantId) {
       res.status(401).json({ error: 'Missing tenant' });
