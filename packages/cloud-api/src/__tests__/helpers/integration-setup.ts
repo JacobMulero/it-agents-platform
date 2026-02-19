@@ -79,6 +79,7 @@ export async function cleanupTenant(
 ): Promise<void> {
   const client = await pool.connect();
   try {
+    await client.query('DELETE FROM approval_audit_logs WHERE tenant_id = $1', [tenantId]);
     await client.query('DELETE FROM approval_requests WHERE tenant_id = $1', [tenantId]);
     await client.query('DELETE FROM alerts WHERE tenant_id = $1', [tenantId]);
     await client.query('DELETE FROM alert_rules WHERE tenant_id = $1', [tenantId]);
