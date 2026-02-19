@@ -1,5 +1,4 @@
 import { useState, useEffect, useCallback } from 'react';
-import type { ChartDataPoint } from '../components/charts/LineChart.js';
 import type { TimeRange } from '../components/agents/TimeRangeSelector.js';
 import type { MetricsData } from '../components/agents/AgentMetricsPanel.js';
 

@@ -18,7 +18,7 @@ export class DatabaseCheck implements HealthCheck {
   async execute(): Promise<CheckResult> {
     const start = Date.now();
     try {
-      const result = await Promise.race([
+      await Promise.race([
         this.pool.query('SELECT 1'),
         new Promise<never>((_, reject) =>
           setTimeout(() => reject(new Error('Health check timeout')), this.timeoutMs),

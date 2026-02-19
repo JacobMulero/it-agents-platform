@@ -63,7 +63,7 @@ export function createAlertRulesRouter(deps: AlertRulesRouterDeps): RouterType {
     }
 
     try {
-      const rule = await deps.findRule(tenantId, req.params.id);
+      const rule = await deps.findRule(tenantId, req.params.id as string);
       if (!rule) {
         res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Alert rule not found' } });
         return;
@@ -84,7 +84,7 @@ export function createAlertRulesRouter(deps: AlertRulesRouterDeps): RouterType {
     }
 
     try {
-      const rule = await deps.updateRule(tenantId, req.params.id, req.body);
+      const rule = await deps.updateRule(tenantId, req.params.id as string, req.body);
       if (!rule) {
         res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Alert rule not found' } });
         return;
@@ -105,7 +105,7 @@ export function createAlertRulesRouter(deps: AlertRulesRouterDeps): RouterType {
     }
 
     try {
-      const deleted = await deps.deleteRule(tenantId, req.params.id);
+      const deleted = await deps.deleteRule(tenantId, req.params.id as string);
       if (!deleted) {
         res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Alert rule not found' } });
         return;

@@ -30,12 +30,6 @@ export class HealthCheckService {
   }
 
   async checkReadiness(): Promise<HealthStatus> {
-    const readinessChecks = this.checks.filter((_, i) => {
-      // We need to match by executing and checking name, but that's wasteful.
-      // Instead, use a map approach - execute all readiness checks.
-      return true; // will filter results after execution
-    });
-
     const allResults = await Promise.all(this.checks.map((c) => c.execute()));
     const results = allResults.filter((r) =>
       this.readinessCheckNames.includes(r.name),

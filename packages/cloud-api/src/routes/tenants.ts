@@ -19,7 +19,7 @@ export function createTenantsRouter(deps: TenantsRouterDeps): Router {
 
   router.get('/tenants/:id', async (req: Request, res: Response) => {
     try {
-      const tenant = await deps.getById(req.params.id);
+      const tenant = await deps.getById(req.params.id as string);
       res.json(tenant);
     } catch (error: unknown) {
       const msg = error instanceof Error ? error.message : 'Unknown error';
@@ -51,7 +51,7 @@ export function createTenantsRouter(deps: TenantsRouterDeps): Router {
 
   router.put('/tenants/:id', async (req: Request, res: Response) => {
     try {
-      const result = await deps.update(req.params.id, req.body);
+      const result = await deps.update(req.params.id as string, req.body);
       res.json(result);
     } catch (error: unknown) {
       const msg = error instanceof Error ? error.message : 'Unknown error';
@@ -64,7 +64,7 @@ export function createTenantsRouter(deps: TenantsRouterDeps): Router {
   });
 
   router.delete('/tenants/:id', async (req: Request, res: Response) => {
-    await deps.remove(req.params.id);
+    await deps.remove(req.params.id as string);
     res.status(204).send();
   });
 

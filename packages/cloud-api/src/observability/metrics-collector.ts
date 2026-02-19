@@ -23,7 +23,6 @@ export class MetricsCollector {
   }
 
   recordRequest(method: string, route: string, statusCode: number): void {
-    const key = `${method}:${route}:${statusCode}`;
     const existing = this.requestCounters.find(
       (c) =>
         c.labels.method === method &&

@@ -14,8 +14,8 @@ export function createDiagnosticsRouter(deps: DiagnosticsRouterDeps): Router {
 
   // POST /agents/:id/diagnostics - Initiate diagnostic
   router.post('/agents/:id/diagnostics', async (req: Request, res: Response) => {
-    const tenantId = (req as unknown as Record<string, string>).tenantId;
-    const agentId = req.params.id;
+    const tenantId = req.tenantId!;
+    const agentId = req.params.id as string;
     const alertId = req.body?.alert_id;
 
     const result = await deps.runDiagnostic(tenantId, agentId, alertId);
@@ -35,16 +35,16 @@ export function createDiagnosticsRouter(deps: DiagnosticsRouterDeps): Router {
 
   // GET /agents/:id/diagnostics - List diagnostics for agent
   router.get('/agents/:id/diagnostics', async (req: Request, res: Response) => {
-    const tenantId = (req as unknown as Record<string, string>).tenantId;
-    const agentId = req.params.id;
+    const tenantId = req.tenantId!;
+    const agentId = req.params.id as string;
     const diagnostics = await deps.listDiagnostics(tenantId, agentId);
     res.json(diagnostics);
   });
 
   // GET /diagnostics/:id - Get diagnostic detail
   router.get('/diagnostics/:id', async (req: Request, res: Response) => {
-    const tenantId = (req as unknown as Record<string, string>).tenantId;
-    const diagnostic = await deps.getDiagnostic(tenantId, req.params.id);
+    const tenantId = req.tenantId!;
+    const diagnostic = await deps.getDiagnostic(tenantId, req.params.id as string);
 
     if (!diagnostic) {
       res.status(404).json({ error: 'Diagnostic not found' });
@@ -56,12 +56,12 @@ export function createDiagnosticsRouter(deps: DiagnosticsRouterDeps): Router {
 
   // PATCH /diagnostics/:id/actions/:idx - Update action status
   router.patch('/diagnostics/:id/actions/:idx', async (req: Request, res: Response) => {
-    const tenantId = (req as unknown as Record<string, string>).tenantId;
+    const tenantId = req.tenantId!;
     const { status, modified_command } = req.body;
     const result = await deps.updateActionStatus(
       tenantId,
-      req.params.id,
-      req.params.idx,
+      req.params.id as string,
+      req.params.idx as string,
       status,
       modified_command,
     );

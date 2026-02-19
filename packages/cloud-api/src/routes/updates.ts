@@ -15,7 +15,7 @@ export function createUpdatesRouter(deps: UpdatesRouterDeps): Router {
   // POST /agents/:id/update - Trigger update for single agent
   router.post('/agents/:id/update', async (req: Request, res: Response) => {
     const tenantId = (req as unknown as Record<string, string>).tenantId;
-    const agentId = req.params.id;
+    const agentId = req.params.id as string;
     const { version, download_url, checksum_sha256 } = req.body;
 
     try {
@@ -60,14 +60,14 @@ export function createUpdatesRouter(deps: UpdatesRouterDeps): Router {
   // GET /agents/:id/updates - List updates for agent
   router.get('/agents/:id/updates', async (req: Request, res: Response) => {
     const tenantId = (req as unknown as Record<string, string>).tenantId;
-    const updates = await deps.getUpdates(tenantId, req.params.id);
+    const updates = await deps.getUpdates(tenantId, req.params.id as string);
     res.json(updates);
   });
 
   // POST /updates/:id/status - Agent reports status
   router.post('/updates/:id/status', async (req: Request, res: Response) => {
     const { status, error_message } = req.body;
-    await deps.processStatusReport(req.params.id, status, error_message);
+    await deps.processStatusReport(req.params.id as string, status, error_message);
     res.json({ ok: true });
   });
 

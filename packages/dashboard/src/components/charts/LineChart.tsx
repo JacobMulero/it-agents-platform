@@ -38,8 +38,8 @@ export function LineChart({ data, label, color = '#3b82f6' }: LineChartProps) {
         />
         <YAxis />
         <Tooltip
-          labelFormatter={(v: string) => new Date(v).toLocaleString()}
-          formatter={(v: number) => [v, label]}
+          labelFormatter={(v) => new Date(String(v)).toLocaleString()}
+          formatter={(v) => [v as number, label]}
         />
         <Line
           type="monotone"

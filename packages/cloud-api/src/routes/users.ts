@@ -55,7 +55,7 @@ export function createUsersRouter(deps: UsersRouterDeps): Router {
     const { role } = req.body;
 
     try {
-      const result = await deps.changeRole(tenantId, req.params.id, role);
+      const result = await deps.changeRole(tenantId, req.params.id as string, role);
       res.json(result);
     } catch (error: unknown) {
       const msg = error instanceof Error ? error.message : 'Unknown error';
@@ -72,7 +72,7 @@ export function createUsersRouter(deps: UsersRouterDeps): Router {
     const tenantId = (req as unknown as Record<string, string>).tenantId;
 
     try {
-      await deps.remove(tenantId, req.params.id);
+      await deps.remove(tenantId, req.params.id as string);
       res.status(204).send();
     } catch (error: unknown) {
       const msg = error instanceof Error ? error.message : 'Unknown error';

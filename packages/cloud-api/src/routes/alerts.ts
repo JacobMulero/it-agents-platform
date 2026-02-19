@@ -40,13 +40,13 @@ export function createAlertsRouter(deps: AlertsRouterDeps): RouterType {
     }
 
     try {
-      const alert = await deps.findAlert(tenantId, req.params.id);
+      const alert = await deps.findAlert(tenantId, req.params.id as string);
       if (!alert) {
         res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Alert not found' } });
         return;
       }
 
-      const updated = await deps.acknowledgeAlert(tenantId, req.params.id);
+      const updated = await deps.acknowledgeAlert(tenantId, req.params.id as string);
       res.json({ data: updated });
     } catch (error) {
       console.error('[alerts] Error acknowledging alert:', error);
