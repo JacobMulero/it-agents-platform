@@ -93,3 +93,10 @@ export type {
   InviteUserRequest,
   ChangeUserRoleRequest,
 } from './types/user.js';
+
+export type {
+  UpdateStatus,
+  UpdateNotification,
+  UpdateStatusReport,
+  AgentUpdate,
+} from './types/update.js';
