@@ -100,3 +100,10 @@ export type {
   UpdateStatusReport,
   AgentUpdate,
 } from './types/update.js';
+
+export type {
+  TenantLimits,
+  TenantSettings,
+  Tenant,
+} from './types/tenant.js';
+export { DEFAULT_TENANT_LIMITS } from './types/tenant.js';
