@@ -9,6 +9,7 @@ import { CommandsPage } from '../pages/commands/CommandsPage.js';
 import { ScheduledTasksPage } from '../pages/ScheduledTasks/index.js';
 import { ApprovalsPage } from '../pages/approvals/ApprovalsPage.js';
 import { DiagnosticPageWrapper } from '../pages/diagnostics/DiagnosticPageWrapper.js';
+import { UsersPageWrapper } from '../pages/settings/UsersPageWrapper.js';
 
 export const router = createBrowserRouter([
   {
@@ -30,6 +31,7 @@ export const router = createBrowserRouter([
       { path: 'tasks', element: <ScheduledTasksPage /> },
       { path: 'approvals', element: <ApprovalsPage /> },
       { path: 'agents/:id/diagnostics', element: <DiagnosticPageWrapper /> },
+      { path: 'settings/users', element: <UsersPageWrapper /> },
     ],
   },
 ]);

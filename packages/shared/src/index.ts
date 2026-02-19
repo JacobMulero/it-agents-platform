@@ -86,3 +86,10 @@ export type {
 } from './types/diagnostics.js';
 
 export { wildcardMatch } from './utils/wildcard-match.js';
+
+export type {
+  UserRole,
+  User,
+  InviteUserRequest,
+  ChangeUserRoleRequest,
+} from './types/user.js';
