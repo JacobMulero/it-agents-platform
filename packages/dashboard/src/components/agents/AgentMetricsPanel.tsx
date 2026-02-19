@@ -1,0 +1,41 @@
+import { LineChart, type ChartDataPoint } from '../charts/LineChart.js';
+import { TimeRangeSelector, type TimeRange } from './TimeRangeSelector.js';
+
+export interface MetricsData {
+  cpu: ChartDataPoint[];
+  memory: ChartDataPoint[];
+  disk: ChartDataPoint[];
+  network: ChartDataPoint[];
+}
+
+interface AgentMetricsPanelProps {
+  metrics: MetricsData;
+  range: TimeRange;
+  onRangeChange: (range: TimeRange) => void;
+}
+
+const CHARTS: { key: keyof MetricsData; label: string; color: string }[] = [
+  { key: 'cpu', label: 'CPU', color: '#3b82f6' },
+  { key: 'memory', label: 'Memory', color: '#8b5cf6' },
+  { key: 'disk', label: 'Disk', color: '#f59e0b' },
+  { key: 'network', label: 'Network', color: '#10b981' },
+];
+
+export function AgentMetricsPanel({ metrics, range, onRangeChange }: AgentMetricsPanelProps) {
+  return (
+    <div>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
+        <h3 style={{ margin: 0 }}>Metrics</h3>
+        <TimeRangeSelector value={range} onChange={onRangeChange} />
+      </div>
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+        {CHARTS.map(({ key, label, color }) => (
+          <div key={key}>
+            <h4 style={{ margin: '0 0 8px' }}>{label}</h4>
+            <LineChart data={metrics[key]} label={label} color={color} />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
