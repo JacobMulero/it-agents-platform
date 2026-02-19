@@ -55,6 +55,15 @@ export type {
   Alert,
 } from './types/alert.js';
 
+export type {
+  WsEvent,
+  WsEventType,
+  AgentStatusChangedEvent,
+  NewAlertEvent,
+  ApprovalRequestedEvent,
+  CommandCompletedEvent,
+} from './types/ws-events.js';
+
 export { AgentStatusEnum } from './enums/agent-status.js';
 
 export { validateEnv } from './config/env-validator.js';

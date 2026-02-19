@@ -1,0 +1,45 @@
+export interface AgentStatusChangedEvent {
+  type: 'agent_status_changed';
+  agentId: string;
+  oldStatus: string;
+  newStatus: string;
+  timestamp: string;
+}
+
+export interface NewAlertEvent {
+  type: 'new_alert';
+  alertId: string;
+  agentId: string;
+  rule: string;
+  severity: string;
+  message: string;
+  timestamp: string;
+}
+
+export interface ApprovalRequestedEvent {
+  type: 'approval_requested';
+  requestId: string;
+  agentId: string;
+  action: string;
+  riskLevel: string;
+  timeout: number;
+  timestamp: string;
+}
+
+export interface CommandCompletedEvent {
+  type: 'command_completed';
+  commandId: string;
+  agentId: string;
+  status: string;
+  exitCode: number;
+  duration: number;
+  timestamp: string;
+}
+
+export type WsEvent =
+  | AgentStatusChangedEvent
+  | NewAlertEvent
+  | ApprovalRequestedEvent
+  | CommandCompletedEvent;
+
+export type WsEventType = WsEvent['type'];
