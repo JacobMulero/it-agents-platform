@@ -75,7 +75,7 @@
 |----|----------|--------|----|--------|
 | [HIST-034](./HIST-034-modelo-approval-requests.md) | Modelo de datos para approval requests | M | 5 | Done |
 | [HIST-035](./HIST-035-approval-policies-tenant.md) | Configuracion de approval policies por tenant | M | 5 | Done |
-| [HIST-036](./HIST-036-flujo-aprobacion.md) | Flujo de aprobacion: agent solicita, cloud gestiona | L | 8 | Pendiente |
+| [HIST-036](./HIST-036-flujo-aprobacion.md) | Flujo de aprobacion: agent solicita, cloud gestiona | L | 8 | Done |
 | [HIST-037](./HIST-037-pagina-aprobaciones-dashboard.md) | Pagina de aprobaciones en dashboard | M | 5 | Pendiente |
 | [HIST-038](./HIST-038-audit-trail-aprobaciones.md) | Audit trail de aprobaciones | S | 3 | Pendiente |
 
@@ -111,10 +111,10 @@
 | 3 - Ejecucion de prompts IA | 7 | 41 | 7 | 41 |
 | 4 - Monitoreo y metricas IA | 3 | 24 | 3 | 24 |
 | 5 - Dashboard MVP | 7 | 38 | 7 | 38 |
-| 6 - Human-in-the-loop | 5 | 26 | 2 | 10 |
+| 6 - Human-in-the-loop | 5 | 26 | 3 | 18 |
 | 7 - Diagnostico IA | 4 | 24 | 0 | 0 |
 | 8 - Polish y produccion | 6 | 48 | 0 | 0 |
-| **Total** | **48** | **267** | **35** | **179** (67%) |
+| **Total** | **48** | **267** | **36** | **187** (70%) |
 
 ---
 

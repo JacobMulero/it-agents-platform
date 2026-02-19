@@ -16,6 +16,7 @@ export function Layout() {
         <ul style={{ listStyle: 'none', padding: 0 }}>
           <li><Link to="/">Overview</Link></li>
           <li><Link to="/agents">Agents</Link></li>
+          <li><Link to="/approvals">Aprobaciones</Link></li>
         </ul>
       </nav>
       <div style={{ flex: 1 }}>
