@@ -6,6 +6,7 @@ import { LoginPage } from '../pages/LoginPage.js';
 import { AgentsListPage } from '../pages/agents/AgentsListPage.js';
 import { AgentDetailPage } from '../pages/agents/AgentDetailPage.js';
 import { CommandsPage } from '../pages/commands/CommandsPage.js';
+import { ScheduledTasksPage } from '../pages/ScheduledTasks/index.js';
 
 export const router = createBrowserRouter([
   {
@@ -24,6 +25,7 @@ export const router = createBrowserRouter([
       { path: 'agents', element: <AgentsListPage /> },
       { path: 'agents/:id', element: <AgentDetailPage /> },
       { path: 'commands', element: <CommandsPage /> },
+      { path: 'tasks', element: <ScheduledTasksPage /> },
     ],
   },
 ]);
