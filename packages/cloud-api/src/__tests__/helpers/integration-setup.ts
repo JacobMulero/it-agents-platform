@@ -89,6 +89,7 @@ export async function cleanupTenant(
     await client.query('DELETE FROM agent_configurations WHERE tenant_id = $1', [tenantId]);
     await client.query('DELETE FROM agents WHERE tenant_id = $1', [tenantId]);
     await client.query('DELETE FROM registration_tokens WHERE tenant_id = $1', [tenantId]);
+    await client.query('DELETE FROM users WHERE tenant_id = $1', [tenantId]);
     await client.query('DELETE FROM tenants WHERE id = $1', [tenantId]);
   } finally {
     client.release();
