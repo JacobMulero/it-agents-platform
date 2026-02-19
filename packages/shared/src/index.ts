@@ -68,4 +68,13 @@ export { AgentStatusEnum } from './enums/agent-status.js';
 
 export { validateEnv } from './config/env-validator.js';
 
+export type {
+  DiagnosticAction,
+  DiagnosticRootCause,
+  DiagnosticResult,
+  DiagnosticRequest,
+  DiagnosticStatus,
+  DiagnosticResponse,
+} from './types/diagnostics.js';
+
 export { wildcardMatch } from './utils/wildcard-match.js';
