@@ -75,6 +75,14 @@ export type {
   DiagnosticRequest,
   DiagnosticStatus,
   DiagnosticResponse,
+  SectionStatus,
+  DiagnosticSection,
+  DetectedAnomaly,
+  Recommendation,
+  TrendDirection,
+  HistoricalContext,
+  DiagnosticReport,
+  AgentDiagnosticRequest,
 } from './types/diagnostics.js';
 
 export { wildcardMatch } from './utils/wildcard-match.js';

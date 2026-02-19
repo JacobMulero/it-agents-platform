@@ -6,3 +6,7 @@ export { validateDiagnosticResponse } from './response-validator.js';
 export type { ValidationResult } from './response-validator.js';
 export { QuotaTracker } from './quota-tracker.js';
 export type { QuotaTrackerDeps, QuotaCheckResult, QuotaRecord, QuotaUsage } from './quota-tracker.js';
+export { DiagnosticRequester } from './diagnostic-requester.js';
+export type { DiagnosticRequesterDeps, DiagnosticRequestResult, RequestOptions } from './diagnostic-requester.js';
+export { HistoricalEnricher } from './historical-enricher.js';
+export type { HistoricalEnricherDeps, MetricDataPoint } from './historical-enricher.js';
