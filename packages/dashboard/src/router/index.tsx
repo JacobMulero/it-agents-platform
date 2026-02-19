@@ -1,7 +1,7 @@
 import { createBrowserRouter } from 'react-router-dom';
 import { AuthGuard } from '../auth/AuthGuard.js';
 import { Layout } from '../components/Layout.js';
-import { DashboardPage } from '../pages/DashboardPage.js';
+import { HomePage } from '../pages/home/HomePage.js';
 import { LoginPage } from '../pages/LoginPage.js';
 import { AgentsListPage } from '../pages/agents/AgentsListPage.js';
 import { AgentDetailPage } from '../pages/agents/AgentDetailPage.js';
@@ -20,7 +20,7 @@ export const router = createBrowserRouter([
       </AuthGuard>
     ),
     children: [
-      { index: true, element: <DashboardPage /> },
+      { index: true, element: <HomePage /> },
       { path: 'agents', element: <AgentsListPage /> },
       { path: 'agents/:id', element: <AgentDetailPage /> },
       { path: 'commands', element: <CommandsPage /> },
