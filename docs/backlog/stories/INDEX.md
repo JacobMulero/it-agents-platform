@@ -69,35 +69,35 @@
 | [HIST-032](./HIST-032-pagina-home-overview.md) | Pagina Home / Overview | M | 5 | Done |
 | [HIST-033](./HIST-033-gestion-tareas-cron-dashboard.md) | Gestion de tareas programadas en dashboard | M | 5 | Done |
 
-## Fase 6: Human-in-the-loop (5 HUs - 26 SP)
+## Fase 6: Human-in-the-loop (5 HUs - 26 SP) - COMPLETADA
 
 | ID | Historia | Tamano | SP | Estado |
 |----|----------|--------|----|--------|
 | [HIST-034](./HIST-034-modelo-approval-requests.md) | Modelo de datos para approval requests | M | 5 | Done |
 | [HIST-035](./HIST-035-approval-policies-tenant.md) | Configuracion de approval policies por tenant | M | 5 | Done |
 | [HIST-036](./HIST-036-flujo-aprobacion.md) | Flujo de aprobacion: agent solicita, cloud gestiona | L | 8 | Done |
-| [HIST-037](./HIST-037-pagina-aprobaciones-dashboard.md) | Pagina de aprobaciones en dashboard | M | 5 | Pendiente |
-| [HIST-038](./HIST-038-audit-trail-aprobaciones.md) | Audit trail de aprobaciones | S | 3 | Pendiente |
+| [HIST-037](./HIST-037-pagina-aprobaciones-dashboard.md) | Pagina de aprobaciones en dashboard | M | 5 | Done |
+| [HIST-038](./HIST-038-audit-trail-aprobaciones.md) | Audit trail de aprobaciones | S | 3 | Done |
 
-## Fase 7: Diagnostico IA (4 HUs - 21 SP)
-
-| ID | Historia | Tamano | SP | Estado |
-|----|----------|--------|----|--------|
-| [HIST-039](./HIST-039-integracion-azure-openai.md) | Integracion con Azure OpenAI para diagnostico | M | 5 | Pendiente |
-| [HIST-040](./HIST-040-recoleccion-contexto-diagnostico.md) | Recoleccion de contexto IA para diagnostico (v2 - IA-first) | L | 8 | Pendiente (reescrita v2) |
-| [HIST-041](./HIST-041-flujo-diagnostico-dashboard.md) | Flujo completo de diagnostico en dashboard | L | 8 | Pendiente |
-| [HIST-042](./HIST-042-historial-diagnosticos-feedback.md) | Historial de diagnosticos con feedback | S | 3 | Pendiente |
-
-## Fase 8: Polish y produccion (6 HUs - 48 SP)
+## Fase 7: Diagnostico IA (4 HUs - 24 SP) - COMPLETADA
 
 | ID | Historia | Tamano | SP | Estado |
 |----|----------|--------|----|--------|
-| [HIST-043](./HIST-043-gestion-usuarios-roles.md) | Gestion de usuarios y roles | M | 8 | Pendiente |
-| [HIST-045](./HIST-045-actualizacion-remota-descarga.md) | Actualizacion remota de agents: notificacion y descarga | M | 8 | Pendiente |
-| [HIST-046](./HIST-046-actualizacion-remota-rollback.md) | Actualizacion remota de agents: restart y rollback | M | 8 | Pendiente |
-| [HIST-047](./HIST-047-tenant-onboarding-limites.md) | Tenant onboarding y limites | M | 8 | Pendiente |
-| [HIST-048](./HIST-048-settings-tenant-dashboard.md) | Pagina de Settings del tenant en dashboard | M | 8 | Pendiente |
-| [HIST-050](./HIST-050-health-checks-observabilidad.md) | Health checks y observabilidad del cloud | M | 8 | Pendiente |
+| [HIST-039](./HIST-039-integracion-azure-openai.md) | Integracion con Azure OpenAI para diagnostico | M | 5 | Done |
+| [HIST-040](./HIST-040-recoleccion-contexto-diagnostico.md) | Recoleccion de contexto IA para diagnostico (v2 - IA-first) | L | 8 | Done |
+| [HIST-041](./HIST-041-flujo-diagnostico-dashboard.md) | Flujo completo de diagnostico en dashboard | L | 8 | Done |
+| [HIST-042](./HIST-042-historial-diagnosticos-feedback.md) | Historial de diagnosticos con feedback | S | 3 | Done |
+
+## Fase 8: Polish y produccion (6 HUs - 48 SP) - COMPLETADA
+
+| ID | Historia | Tamano | SP | Estado |
+|----|----------|--------|----|--------|
+| [HIST-043](./HIST-043-gestion-usuarios-roles.md) | Gestion de usuarios y roles | M | 8 | Done |
+| [HIST-045](./HIST-045-actualizacion-remota-descarga.md) | Actualizacion remota de agents: notificacion y descarga | M | 8 | Done |
+| [HIST-046](./HIST-046-actualizacion-remota-rollback.md) | Actualizacion remota de agents: restart y rollback | M | 8 | Done |
+| [HIST-047](./HIST-047-tenant-onboarding-limites.md) | Tenant onboarding y limites | M | 8 | Done |
+| [HIST-048](./HIST-048-settings-tenant-dashboard.md) | Pagina de Settings del tenant en dashboard | M | 8 | Done |
+| [HIST-050](./HIST-050-health-checks-observabilidad.md) | Health checks y observabilidad del cloud | M | 8 | Done |
 
 ---
 
@@ -111,10 +111,10 @@
 | 3 - Ejecucion de prompts IA | 7 | 41 | 7 | 41 |
 | 4 - Monitoreo y metricas IA | 3 | 24 | 3 | 24 |
 | 5 - Dashboard MVP | 7 | 38 | 7 | 38 |
-| 6 - Human-in-the-loop | 5 | 26 | 3 | 18 |
-| 7 - Diagnostico IA | 4 | 24 | 0 | 0 |
-| 8 - Polish y produccion | 6 | 48 | 0 | 0 |
-| **Total** | **48** | **267** | **36** | **187** (70%) |
+| 6 - Human-in-the-loop | 5 | 26 | 5 | 26 |
+| 7 - Diagnostico IA | 4 | 24 | 4 | 24 |
+| 8 - Polish y produccion | 6 | 48 | 6 | 48 |
+| **Total** | **48** | **267** | **48** | **267** (100%) |
 
 ---
 
