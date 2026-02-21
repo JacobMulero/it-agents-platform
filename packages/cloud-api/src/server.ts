@@ -78,6 +78,32 @@ export function createApp(pool?: pg.Pool, deps?: AppDeps): express.Application {
             req.tenantId = tenantHeader;
           }
         }
+        // Dev/testing bypass for userRole via x-user-role header
+        const roleHeader = req.headers['x-user-role'] as string | undefined;
+        if (roleHeader && ['admin', 'operator', 'viewer'].includes(roleHeader)) {
+          req.userRole = roleHeader;
+        }
+      }
+      next();
+    });
+
+    // User role resolution: lookup role from DB based on authenticated user
+    app.use(async (req, _res, next) => {
+      if (req.userRole || !req.tenantId || !req.auth?.oid || !pool) {
+        next();
+        return;
+      }
+      try {
+        const role = await withTenantContext(pool, req.tenantId, async (client) => {
+          const result = await client.query<{ role: string }>(
+            'SELECT role FROM users WHERE entra_id = $1 LIMIT 1',
+            [req.auth!.oid],
+          );
+          return result.rows[0]?.role ?? null;
+        });
+        if (role) req.userRole = role;
+      } catch {
+        // If DB lookup fails, leave userRole unset (routes will deny admin access)
       }
       next();
     });

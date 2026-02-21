@@ -6,7 +6,6 @@ import { PublicClientApplication } from '@azure/msal-browser';
 import { MsalProvider } from '@azure/msal-react';
 import { msalConfig } from './auth/msal-config.js';
 import { router } from './router/index.js';
-import { RealtimeProvider } from './realtime/RealtimeProvider.js';
 
 const msalInstance = new PublicClientApplication(msalConfig);
 
@@ -15,9 +14,7 @@ if (root) {
   createRoot(root).render(
     <StrictMode>
       <MsalProvider instance={msalInstance}>
-        <RealtimeProvider>
-          <RouterProvider router={router} />
-        </RealtimeProvider>
+        <RouterProvider router={router} />
       </MsalProvider>
     </StrictMode>,
   );

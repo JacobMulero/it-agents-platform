@@ -1,6 +1,7 @@
 import { createBrowserRouter } from 'react-router-dom';
 import { AuthGuard } from '../auth/AuthGuard.js';
 import { Layout } from '../components/Layout.js';
+import { RealtimeProvider } from '../realtime/RealtimeProvider.js';
 import { HomePage } from '../pages/home/HomePage.js';
 import { LoginPage } from '../pages/LoginPage.js';
 import { AgentsListPage } from '../pages/agents/AgentsListPage.js';
@@ -21,7 +22,9 @@ export const router = createBrowserRouter([
     path: '/',
     element: (
       <AuthGuard>
-        <Layout />
+        <RealtimeProvider>
+          <Layout />
+        </RealtimeProvider>
       </AuthGuard>
     ),
     children: [

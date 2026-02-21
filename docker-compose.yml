@@ -53,7 +53,7 @@ services:
   dashboard:
     build: .
     container_name: it-agents-dashboard
-    command: pnpm --filter @it-agents/dashboard dev -- --host 0.0.0.0
+    command: pnpm --filter @it-agents/dashboard dev
     environment:
       API_PROXY_TARGET: http://cloud-api:3001
       VITE_API_BASE_URL: http://localhost:3001
@@ -67,6 +67,7 @@ services:
         condition: service_healthy
     volumes:
       - ./packages/dashboard/src:/app/packages/dashboard/src
+      - ./packages/dashboard/vite.config.ts:/app/packages/dashboard/vite.config.ts
       - ./packages/shared/src:/app/packages/shared/src
 
   agent:
