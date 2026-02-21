@@ -16,6 +16,18 @@ vi.mock('../../hooks/useAgents.js', () => ({
   }),
 }));
 
+vi.mock('../../hooks/useCommands.js', () => ({
+  useCommands: () => ({
+    activeCommands: [],
+    history: [],
+    historyLoading: false,
+    submitting: false,
+    submitCommand: vi.fn(),
+    submitBulk: vi.fn(),
+    loadHistory: vi.fn(),
+  }),
+}));
+
 describe('CommandsPage', () => {
   it('should render command form and history sections', () => {
     render(<MemoryRouter><CommandsPage /></MemoryRouter>);
