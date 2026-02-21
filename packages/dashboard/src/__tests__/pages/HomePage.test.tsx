@@ -17,6 +17,15 @@ vi.mock('../../hooks/useAgents.js', () => ({
   }),
 }));
 
+vi.mock('../../hooks/useApiClient.js', () => ({
+  useApiClient: () => ({
+    get: vi.fn().mockResolvedValue({ data: [], meta: { total: 0 } }),
+    post: vi.fn(),
+    put: vi.fn(),
+    del: vi.fn(),
+  }),
+}));
+
 describe('HomePage', () => {
   it('should render summary cards with agent counts', () => {
     render(<MemoryRouter><HomePage /></MemoryRouter>);

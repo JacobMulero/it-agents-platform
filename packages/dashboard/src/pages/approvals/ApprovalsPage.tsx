@@ -21,6 +21,7 @@ export function ApprovalsPage() {
   const [fetchError, setFetchError] = useState<string | null>(null);
   const [auditLogs, setAuditLogs] = useState<AuditEntry[]>([]);
   const [auditLoading, setAuditLoading] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
 
   const fetchRequests = useCallback(async () => {
     setLoading(true);
@@ -58,13 +59,23 @@ export function ApprovalsPage() {
   }, [activeTab, fetchAuditLogs]);
 
   const handleApprove = async (id: string) => {
-    await api.put(`/approval-requests/${id}/decide`, { decision: 'approved' });
-    setRequests((prev) => prev.filter((r) => r.id !== id));
+    setActionError(null);
+    try {
+      await api.put(`/approval-requests/${id}/decide`, { decision: 'approved' });
+      setRequests((prev) => prev.filter((r) => r.id !== id));
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Error al aprobar la solicitud');
+    }
   };
 
   const handleReject = async (id: string) => {
-    await api.put(`/approval-requests/${id}/decide`, { decision: 'rejected' });
-    setRequests((prev) => prev.filter((r) => r.id !== id));
+    setActionError(null);
+    try {
+      await api.put(`/approval-requests/${id}/decide`, { decision: 'rejected' });
+      setRequests((prev) => prev.filter((r) => r.id !== id));
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Error al rechazar la solicitud');
+    }
   };
 
   return (
@@ -96,6 +107,12 @@ export function ApprovalsPage() {
           Historial
         </button>
       </div>
+
+      {actionError && (
+        <div className="mb-3 p-3 bg-red-900/30 border border-red-700 rounded-md text-red-300 text-sm">
+          {actionError}
+        </div>
+      )}
 
       {activeTab === 'pending' && (
         loading ? (
