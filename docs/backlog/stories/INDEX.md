@@ -1,6 +1,6 @@
 # Indice de Historias de Usuario
 
-> 48 HUs en 8 fases. Gaps en numeracion (026, 044, 049, 051) corresponden a historias movidas a Fase Futura.
+> 66 HUs en 12 fases (48 MVP completadas + 18 post-MVP propuestas). Gaps en numeracion (026, 044, 049, 051) corresponden a historias movidas a Fase Futura.
 >
 > **Paradigma IA-first**: El agente es un **daemon IA basado en OpenCode**. No ejecuta comandos clasicos predefinidos, sino que recibe **prompts** que el LLM interpreta y ejecuta autonomamente usando las herramientas disponibles (bash, filesystem, etc.). Esto aplica a ejecucion de tareas, metricas, diagnosticos y cualquier interaccion con el sistema operativo.
 
@@ -99,6 +99,54 @@
 | [HIST-048](./HIST-048-settings-tenant-dashboard.md) | Pagina de Settings del tenant en dashboard | M | 8 | Done |
 | [HIST-050](./HIST-050-health-checks-observabilidad.md) | Health checks y observabilidad del cloud | M | 8 | Done |
 
+## Fase 8.5: Refinamiento MVP (1 HU - 21 SP) - BLOQUEANTE
+
+| ID | Historia | Tamano | SP | Estado |
+|----|----------|--------|----|--------|
+| [HIST-071](./HIST-071-refinamiento-mvp-bugs-completitud.md) | Refinamiento MVP: bugs, completitud y estabilidad | XL | 21 | Done |
+
+> **BLOQUEANTE**: Esta HU debe completarse antes de iniciar Fase 9. Corrige bugs criticos, conecta funcionalidades stubbed y completa flujos incompletos en todas las HUs de Fases 0-8.
+
+---
+
+## Fase 9: Self-Healing y Runbooks (5 HUs - 34 SP)
+
+| ID | Historia | Tamano | SP | Estado |
+|----|----------|--------|----|--------|
+| [HIST-053](./HIST-053-runbooks-remediacion.md) | Runbooks: flujos de remediacion multi-paso | L | 8 | Propuesta |
+| [HIST-054](./HIST-054-self-healing-alertas.md) | Self-healing: ejecucion automatica de runbooks ante alertas | L | 8 | Propuesta |
+| [HIST-055](./HIST-055-correlacion-eventos-cross-agent.md) | Correlacion de eventos cross-agent | L | 8 | Propuesta |
+| [HIST-056](./HIST-056-acciones-post-diagnostico.md) | Acciones post-diagnostico automatizadas | M | 5 | Propuesta |
+| [HIST-057](./HIST-057-metricas-efectividad-operativa.md) | Metricas de efectividad operativa (MTTR, auto-resolucion) | M | 5 | Propuesta |
+
+## Fase 10: Inventario, Compliance y CMDB (5 HUs - 34 SP)
+
+| ID | Historia | Tamano | SP | Estado |
+|----|----------|--------|----|--------|
+| [HIST-058](./HIST-058-inventario-software-servicios.md) | Inventario automatico de software y servicios | L | 8 | Propuesta |
+| [HIST-059](./HIST-059-deteccion-vulnerabilidades-cve.md) | Deteccion de vulnerabilidades (CVE matching) | L | 8 | Propuesta |
+| [HIST-060](./HIST-060-mapa-dependencias-servicios.md) | Mapa de dependencias entre servicios | L | 8 | Propuesta |
+| [HIST-061](./HIST-061-audit-log-compliance-report.md) | Audit log exportable y compliance report | M | 5 | Propuesta |
+| [HIST-062](./HIST-062-gobernanza-ia-trazabilidad.md) | Gobernanza de IA: trazabilidad de decisiones autonomas | M | 5 | Propuesta |
+
+## Fase 11: Integraciones y Notificaciones (4 HUs - 23 SP)
+
+| ID | Historia | Tamano | SP | Estado |
+|----|----------|--------|----|--------|
+| [HIST-063](./HIST-063-notificaciones-email.md) | Notificaciones por email | M | 5 | Propuesta |
+| [HIST-064](./HIST-064-webhooks-genericos.md) | Webhooks genericos para integraciones externas | M | 5 | Propuesta |
+| [HIST-065](./HIST-065-integracion-slack-teams.md) | Integracion nativa con Slack/Teams | L | 8 | Propuesta |
+| [HIST-066](./HIST-066-informes-periodicos-automatizados.md) | Informes periodicos automatizados | M | 5 | Propuesta |
+
+## Fase 12: Escalabilidad y UX avanzada (4 HUs - 23 SP)
+
+| ID | Historia | Tamano | SP | Estado |
+|----|----------|--------|----|--------|
+| [HIST-067](./HIST-067-grupos-agents-politicas.md) | Grupos de agents con politicas diferenciadas | M | 5 | Propuesta |
+| [HIST-068](./HIST-068-busqueda-global-filtrado.md) | Busqueda global y filtrado avanzado | M | 5 | Propuesta |
+| [HIST-069](./HIST-069-dashboard-movil-pwa.md) | Dashboard movil (responsive / PWA) | L | 8 | Propuesta |
+| [HIST-070](./HIST-070-rate-limiting-anti-abuse.md) | Rate limiting y proteccion anti-abuse | M | 5 | Propuesta |
+
 ---
 
 ## Progreso
@@ -114,7 +162,12 @@
 | 6 - Human-in-the-loop | 5 | 26 | 5 | 26 |
 | 7 - Diagnostico IA | 4 | 24 | 4 | 24 |
 | 8 - Polish y produccion | 6 | 48 | 6 | 48 |
-| **Total** | **48** | **267** | **48** | **267** (100%) |
+| 9 - Self-Healing y Runbooks | 5 | 34 | 0 | 0 |
+| 10 - Inventario, Compliance y CMDB | 5 | 34 | 0 | 0 |
+| 11 - Integraciones y Notificaciones | 4 | 23 | 0 | 0 |
+| 12 - Escalabilidad y UX avanzada | 4 | 23 | 0 | 0 |
+| **Total MVP (Fases 0-8)** | **48** | **267** | **48** | **267** (100%) |
+| **Total Global (Fases 0-12)** | **66** | **381** | **48** | **267** (70%) |
 
 ---
 
@@ -155,4 +208,24 @@ Fase 8: HIST-027,012 -> HIST-043
         HIST-011,015 -> HIST-047
         HIST-035,027 -> HIST-048
         HIST-012 -> HIST-050
+
+Fase 9: HIST-025,022,036 -> HIST-053 -> HIST-054
+        HIST-025 -> HIST-055
+        HIST-041,053 -> HIST-056
+        HIST-054,025 -> HIST-057
+
+Fase 10: HIST-023,017 -> HIST-058 -> HIST-059
+         HIST-058 -> HIST-060
+         HIST-038,050 -> HIST-061
+         HIST-039,041 -> HIST-062
+
+Fase 11: HIST-025,047 -> HIST-063
+         HIST-012,015 -> HIST-064
+         HIST-063,064 -> HIST-065
+         HIST-063,057 -> HIST-066
+
+Fase 12: HIST-047,035 -> HIST-067
+         HIST-012,011 -> HIST-068
+         HIST-027 -> HIST-069
+         HIST-012,047 -> HIST-070
 ```
