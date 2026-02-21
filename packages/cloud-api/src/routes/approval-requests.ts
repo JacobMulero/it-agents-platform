@@ -33,10 +33,15 @@ export function createApprovalRequestsRouter(deps: ApprovalRequestsRouterDeps): 
       return;
     }
 
-    const limit = Math.min(Number(req.query.limit) || 100, 1000);
-    const offset = Number(req.query.offset) || 0;
-    const data = await deps.findPendingByTenant(tenantId, { limit, offset });
-    res.json(data);
+    try {
+      const limit = Math.min(Number(req.query.limit) || 100, 1000);
+      const offset = Number(req.query.offset) || 0;
+      const data = await deps.findPendingByTenant(tenantId, { limit, offset });
+      res.json(data);
+    } catch (error: unknown) {
+      const msg = error instanceof Error ? error.message : 'Unknown error';
+      res.status(500).json({ error: msg });
+    }
   });
 
   router.get('/approval-requests/:id', async (req, res) => {
@@ -46,12 +51,17 @@ export function createApprovalRequestsRouter(deps: ApprovalRequestsRouterDeps): 
       return;
     }
 
-    const data = await deps.findApprovalById(tenantId, req.params.id);
-    if (!data) {
-      res.status(404).json({ error: 'Not found' });
-      return;
+    try {
+      const data = await deps.findApprovalById(tenantId, req.params.id);
+      if (!data) {
+        res.status(404).json({ error: 'Not found' });
+        return;
+      }
+      res.json(data);
+    } catch (error: unknown) {
+      const msg = error instanceof Error ? error.message : 'Unknown error';
+      res.status(500).json({ error: msg });
     }
-    res.json(data);
   });
 
   router.put('/approval-requests/:id/decide', async (req, res) => {
@@ -68,21 +78,26 @@ export function createApprovalRequestsRouter(deps: ApprovalRequestsRouterDeps): 
       return;
     }
 
-    const result = await deps.processDecision({
-      tenantId,
-      requestId: req.params.id,
-      decision,
-      decidedBy: userId,
-      comment,
-    });
+    try {
+      const result = await deps.processDecision({
+        tenantId,
+        requestId: req.params.id,
+        decision,
+        decidedBy: userId,
+        comment,
+      });
 
-    if (!result.ok) {
-      const status = ERROR_STATUS_MAP[result.error] ?? 400;
-      res.status(status).json({ error: result.error });
-      return;
+      if (!result.ok) {
+        const status = ERROR_STATUS_MAP[result.error] ?? 400;
+        res.status(status).json({ error: result.error });
+        return;
+      }
+
+      res.json(result.data);
+    } catch (error: unknown) {
+      const msg = error instanceof Error ? error.message : 'Unknown error';
+      res.status(500).json({ error: msg });
     }
-
-    res.json(result.data);
   });
 
   return router;

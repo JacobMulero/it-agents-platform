@@ -1,12 +1,14 @@
 import { useState, useEffect } from 'react';
 import { useApiClient } from '../../hooks/useApiClient.js';
 import { SettingsPage } from './SettingsPage.js';
+import type { AiProviderConfig } from './AiProviderSettingsSection.js';
 
 interface SettingsData {
   general: { name: string; tenant_id: string; created_at: string };
   approval_policy: { mode: 'always-ask' | 'allowlist' | 'critical-only' | 'autonomous'; allowlist: string[] };
   retention: { days: number };
   alerts: { cpu_threshold: number; memory_threshold: number; disk_threshold: number };
+  ai_provider?: AiProviderConfig | null;
 }
 
 export function SettingsPageWrapper() {
@@ -22,9 +24,16 @@ export function SettingsPageWrapper() {
       setLoading(true);
       setError(null);
       try {
-        const res = await api.get<{ data: SettingsData }>('/tenant/settings');
+        const [baseRes, aiProviderRes] = await Promise.all([
+          api.get<{ data: Omit<SettingsData, 'ai_provider'> }>('/tenant/settings'),
+          api.get<{ data: AiProviderConfig | null }>('/tenant/settings/ai-provider').catch(() => ({ data: null })),
+        ]);
+
         if (!cancelled) {
-          setSettings(res.data);
+          setSettings({
+            ...baseRes.data,
+            ai_provider: aiProviderRes.data,
+          });
         }
       } catch (err) {
         if (!cancelled) {
@@ -49,16 +58,24 @@ export function SettingsPageWrapper() {
       approval_policy: '/tenant/settings/approval-policy',
       retention: '/tenant/settings/retention',
       alerts: '/tenant/settings/alerts',
+      ai_provider: '/tenant/settings/ai-provider',
     };
 
     const endpoint = endpointMap[section];
     if (!endpoint) return;
 
     try {
-      await api.put(endpoint, { [section === 'approval_policy' ? 'policy' : section]: data });
-      // Refresh settings after save
-      const res = await api.get<{ data: SettingsData }>('/tenant/settings');
-      setSettings(res.data);
+      if (section === 'ai_provider') {
+        await api.put(endpoint, data as Record<string, unknown>);
+        // Refresh only the AI provider config
+        const aiRes = await api.get<{ data: AiProviderConfig | null }>('/tenant/settings/ai-provider');
+        setSettings((prev) => prev ? { ...prev, ai_provider: aiRes.data } : prev);
+      } else {
+        await api.put(endpoint, { [section === 'approval_policy' ? 'policy' : section]: data });
+        // Refresh base settings
+        const res = await api.get<{ data: Omit<SettingsData, 'ai_provider'> }>('/tenant/settings');
+        setSettings((prev) => prev ? { ...prev, ...res.data } : prev);
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Error al guardar la configuración');
     }

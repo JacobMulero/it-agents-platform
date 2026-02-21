@@ -25,6 +25,22 @@ export async function processDecision(
 ): Promise<ProcessResult> {
   const { updateDecision, findApprovalById, publishToServiceBus, logger } = deps;
 
+  // E4: Pre-validate before atomic update to enforce timeout_at (even if expiry job hasn't run)
+  const current = await findApprovalById(req.tenantId, req.requestId);
+  if (!current) {
+    return { ok: false, error: 'not_found' };
+  }
+  if (current.status === 'expired') {
+    return { ok: false, error: 'request_expired' };
+  }
+  if (current.status !== 'pending') {
+    return { ok: false, error: 'already_decided' };
+  }
+  // Check wall-clock expiration even if status is still 'pending'
+  if (current.timeout_at && new Date() > new Date(current.timeout_at)) {
+    return { ok: false, error: 'request_expired' };
+  }
+
   // Try atomic update first (WHERE status = 'pending')
   const updated = await updateDecision(req.tenantId, req.requestId, {
     status: req.decision,

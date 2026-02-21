@@ -2,14 +2,16 @@ import { useState } from 'react';
 import { ApprovalSettingsSection } from './ApprovalSettingsSection.js';
 import { RetentionSettingsSection } from './RetentionSettingsSection.js';
 import { AlertSettingsSection } from './AlertSettingsSection.js';
+import { AiProviderSettingsSection, type AiProviderConfig } from './AiProviderSettingsSection.js';
 
-type Section = 'general' | 'approval' | 'retention' | 'alerts';
+type Section = 'general' | 'approval' | 'retention' | 'alerts' | 'ai-provider';
 
 interface Settings {
   general: { name: string; tenant_id: string; created_at: string };
   approval_policy: { mode: 'always-ask' | 'allowlist' | 'critical-only' | 'autonomous'; allowlist: string[] };
   retention: { days: number };
   alerts: { cpu_threshold: number; memory_threshold: number; disk_threshold: number };
+  ai_provider?: AiProviderConfig | null;
 }
 
 interface SettingsPageProps {
@@ -22,6 +24,7 @@ const SECTIONS: { key: Section; label: string }[] = [
   { key: 'approval', label: 'Approval' },
   { key: 'retention', label: 'Retention' },
   { key: 'alerts', label: 'Alerts' },
+  { key: 'ai-provider', label: 'AI Provider' },
 ];
 
 export function SettingsPage({ settings, onSave }: SettingsPageProps) {
@@ -87,6 +90,13 @@ export function SettingsPage({ settings, onSave }: SettingsPageProps) {
           <AlertSettingsSection
             thresholds={settings.alerts}
             onSave={(thresholds) => onSave('alerts', thresholds)}
+          />
+        )}
+
+        {activeSection === 'ai-provider' && (
+          <AiProviderSettingsSection
+            config={settings.ai_provider ?? null}
+            onSave={(config) => onSave('ai_provider', config)}
           />
         )}
       </main>

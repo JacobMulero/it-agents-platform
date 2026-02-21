@@ -17,6 +17,11 @@ export function CommandsPage() {
     [agents],
   );
 
+  const agentStatuses = useMemo(
+    () => new Map(agents.map((a) => [a.id, a.status as string])),
+    [agents],
+  );
+
   // Update active command status via WebSocket events (B4)
   const handleCommandCompleted = useCallback((event: WsEvent) => {
     if (event.type !== 'command_completed') return;
@@ -59,6 +64,7 @@ export function CommandsPage() {
         onSelectedAgentsChange={setSelectedAgents}
         onSubmit={handleSubmit}
         disabled={submitting}
+        agentStatuses={agentStatuses}
       />
       {submitError && <p className="text-red-400 text-sm mt-2">{submitError}</p>}
       {activeCommands.map((cmd) => (

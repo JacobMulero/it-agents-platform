@@ -158,6 +158,27 @@ export function createApp(pool?: pg.Pool, deps?: AppDeps): express.Application {
         publish: async (msg) => { await deps.publishToServiceBus('tenant-settings', msg); },
         logger: deps.logger as { info: (msg: string) => void; warn: (msg: string) => void; error: (msg: string) => void },
       }),
+      getAiProvider: async (tenantId) => {
+        return withTenantContext(pool, tenantId, async (client) => {
+          const res = await client.query<{ ai_provider_config: unknown }>(
+            'SELECT ai_provider_config FROM tenants WHERE id = $1',
+            [tenantId],
+          );
+          if (res.rowCount === 0 || res.rows[0].ai_provider_config == null) {
+            return null;
+          }
+          return res.rows[0].ai_provider_config as import('./routes/tenant-settings-routes.js').AiProviderConfig;
+        });
+      },
+      updateAiProvider: async (tenantId, config) => {
+        return withTenantContext(pool, tenantId, async (client) => {
+          await client.query(
+            'UPDATE tenants SET ai_provider_config = $1 WHERE id = $2',
+            [JSON.stringify(config), tenantId],
+          );
+          return config;
+        });
+      },
     }));
   }
 

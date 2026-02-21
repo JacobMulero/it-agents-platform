@@ -5,27 +5,57 @@ import { useApiClient } from '../../hooks/useApiClient.js';
 
 type Tab = 'pending' | 'history';
 
+interface AuditEntry {
+  id: string;
+  event_type: string;
+  actor_id: string;
+  created_at: string;
+  details: Record<string, unknown>;
+}
+
 export function ApprovalsPage() {
   const api = useApiClient();
   const [activeTab, setActiveTab] = useState<Tab>('pending');
   const [requests, setRequests] = useState<ApprovalRequestItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [fetchError, setFetchError] = useState<string | null>(null);
+  const [auditLogs, setAuditLogs] = useState<AuditEntry[]>([]);
+  const [auditLoading, setAuditLoading] = useState(false);
 
   const fetchRequests = useCallback(async () => {
     setLoading(true);
+    setFetchError(null);
     try {
       const data = await api.get<ApprovalRequestItem[]>('/approval-requests?status=pending');
-      setRequests(data);
-    } catch {
-      // ignore
+      setRequests(Array.isArray(data) ? data : []);
+    } catch (err) {
+      setFetchError(err instanceof Error ? err.message : 'Error al cargar aprobaciones');
     } finally {
       setLoading(false);
+    }
+  }, [api]);
+
+  const fetchAuditLogs = useCallback(async () => {
+    setAuditLoading(true);
+    try {
+      const data = await api.get<AuditEntry[]>('/audit/approvals?limit=50');
+      setAuditLogs(Array.isArray(data) ? data : []);
+    } catch {
+      setAuditLogs([]);
+    } finally {
+      setAuditLoading(false);
     }
   }, [api]);
 
   useEffect(() => {
     void fetchRequests();
   }, [fetchRequests]);
+
+  useEffect(() => {
+    if (activeTab === 'history') {
+      void fetchAuditLogs();
+    }
+  }, [activeTab, fetchAuditLogs]);
 
   const handleApprove = async (id: string) => {
     await api.put(`/approval-requests/${id}/decide`, { decision: 'approved' });
@@ -70,6 +100,16 @@ export function ApprovalsPage() {
       {activeTab === 'pending' && (
         loading ? (
           <p className="text-slate-400">Cargando...</p>
+        ) : fetchError ? (
+          <div className="text-center py-8">
+            <p className="text-red-400 mb-3">{fetchError}</p>
+            <button
+              onClick={() => void fetchRequests()}
+              className="bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-md px-4 py-2 text-sm transition-colors"
+            >
+              Reintentar
+            </button>
+          </div>
         ) : (
           <PendingApprovalsList
             requests={requests}
@@ -80,7 +120,30 @@ export function ApprovalsPage() {
       )}
 
       {activeTab === 'history' && (
-        <p className="text-slate-500 p-4">Historial de decisiones (proximamente)</p>
+        auditLoading ? (
+          <p className="text-slate-400">Cargando historial...</p>
+        ) : auditLogs.length === 0 ? (
+          <p className="text-slate-500 p-4">No hay decisiones registradas</p>
+        ) : (
+          <table role="grid" className="w-full text-sm">
+            <thead>
+              <tr className="text-slate-400 border-b border-slate-700">
+                <th className="text-left py-2 px-3">Evento</th>
+                <th className="text-left py-2 px-3">Actor</th>
+                <th className="text-left py-2 px-3">Fecha</th>
+              </tr>
+            </thead>
+            <tbody>
+              {auditLogs.map((log) => (
+                <tr key={log.id} className="border-b border-slate-800 text-slate-300">
+                  <td className="py-2 px-3">{log.event_type}</td>
+                  <td className="py-2 px-3 font-mono text-xs">{log.actor_id}</td>
+                  <td className="py-2 px-3">{new Date(log.created_at).toLocaleString()}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )
       )}
     </div>
   );
