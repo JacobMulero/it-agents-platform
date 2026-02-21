@@ -15,7 +15,13 @@ import { registerAgent } from './services/registration/registration-service.js';
 import { createHeartbeatService } from './services/heartbeat/heartbeat-service.js';
 import { handleCommand } from './services/command-executor/command-handler.js';
 import { createIdempotencyStore } from './services/command-executor/idempotency-store.js';
-import type { CommandPayload, CommandResult } from '@it-agents/shared';
+import { DiagnosticHandler } from './services/diagnostics/index.js';
+import { exec } from 'node:child_process';
+import { writeFile, rm } from 'node:fs/promises';
+import { promisify } from 'node:util';
+import type { CommandPayload, CommandResult, AgentDiagnosticRequest, DiagnosticReport } from '@it-agents/shared';
+
+const execPromise = promisify(exec);
 
 const logger = {
   info: (...args: unknown[]) => console.log('[agent]', ...args),
@@ -122,14 +128,48 @@ async function main() {
   });
   heartbeat.start();
 
-  // 5. Listen for commands
+  // 5. Listen for commands and diagnostics
   const commandReceiver = sbManager.createReceiver('agent-commands', 'agent-commands-handler');
   const resultSender = sbManager.createSender('agent-responses');
   const idempotencyStore = createIdempotencyStore();
 
+  // Create diagnostic handler with opencode integration
+  const diagnosticHandler = new DiagnosticHandler({
+    executePrompt: async (prompt: string): Promise<string> => {
+      const tmpFile = path.join(os.tmpdir(), `diag-${randomUUID()}.txt`);
+      await writeFile(tmpFile, prompt, 'utf8');
+      try {
+        const { stdout } = await execPromise(`opencode run --non-interactive "${tmpFile}"`, {
+          timeout: 120_000,
+        });
+        return stdout;
+      } finally {
+        await rm(tmpFile, { force: true });
+      }
+    },
+    sendResponse: async (correlationId: string, report: DiagnosticReport): Promise<void> => {
+      await resultSender.sendMessages({
+        body: { type: 'diagnostic_response', ...report },
+        correlationId,
+      });
+    },
+    logger,
+  });
+
   commandReceiver.subscribe({
     processMessage: async (message) => {
-      const payload = message.body as CommandPayload;
+      const body = message.body as Record<string, unknown>;
+
+      // Route diagnostic requests (identified by correlation_id field)
+      if ('correlation_id' in body && body.type === 'diagnostic_request') {
+        const request = body as unknown as AgentDiagnosticRequest;
+        if (request.agent_id !== credentials.agent_id) return;
+        await diagnosticHandler.handle(request);
+        return;
+      }
+
+      // Regular command handling
+      const payload = body as unknown as CommandPayload;
 
       // Filter: only process commands for this agent
       if (payload.agent_id !== credentials.agent_id) return;
@@ -149,7 +189,7 @@ async function main() {
     },
   });
 
-  logger.info('Listening for commands...');
+  logger.info('Listening for commands and diagnostics...');
 
   // Graceful shutdown
   async function shutdown() {

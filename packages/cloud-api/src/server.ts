@@ -14,6 +14,15 @@ import { createAlertsRouter } from './routes/alerts.js';
 import { createAlertRulesRouter } from './routes/alert-rules.js';
 import { createMetricsRouter } from './routes/metrics.js';
 import { createTenantSettingsRouter } from './routes/tenant-settings-routes.js';
+import { createDiagnosticsRouter } from './routes/diagnostics.js';
+import {
+  createDiagnostic,
+  updateDiagnosticStatus,
+  hasActiveDiagnostic,
+  getDiagnostic,
+  listDiagnosticsForAgent,
+  updateActionStatus as updateDiagnosticActionStatus,
+} from './repositories/diagnostic-repository.js';
 import { findPendingByTenant, findApprovalById } from './repositories/approval-request-repository.js';
 import { processDecision } from './services/approval-flow-service.js';
 import { findAuditLogs } from './services/approval-audit-service.js';
@@ -29,6 +38,7 @@ import type { ExecuteTemplateServiceDeps } from './services/prompt-template-serv
 export interface AppDeps {
   publishToServiceBus: (topicName: string, message: Record<string, unknown>) => Promise<void>;
   logger: { info: Function; error: Function };
+  pendingDiagnostics?: Map<string, string>; // diagnosticId → tenantId
 }
 
 export function createApp(pool?: pg.Pool, deps?: AppDeps): express.Application {
@@ -146,6 +156,35 @@ export function createApp(pool?: pg.Pool, deps?: AppDeps): express.Application {
         });
         return result;
       },
+    }));
+
+    // Diagnostics routes
+    app.use(createDiagnosticsRouter({
+      runDiagnostic: async (tenantId, agentId, alertId) => {
+        const hasActive = await hasActiveDiagnostic(pool, tenantId, agentId);
+        if (hasActive) return { status: 'conflict' };
+
+        const record = await createDiagnostic(pool, tenantId, agentId, alertId);
+        if (deps.pendingDiagnostics) {
+          deps.pendingDiagnostics.set(record.id, tenantId);
+        }
+
+        try {
+          await deps.publishToServiceBus('agent-commands', {
+            type: 'diagnostic_request',
+            correlation_id: record.id,
+            agent_id: agentId,
+          });
+          return { status: 'success', diagnosticId: record.id };
+        } catch {
+          await updateDiagnosticStatus(pool, tenantId, record.id, 'failed');
+          return { status: 'failed' };
+        }
+      },
+      listDiagnostics: (tenantId, agentId) => listDiagnosticsForAgent(pool, tenantId, agentId),
+      getDiagnostic: (tenantId, id) => getDiagnostic(pool, tenantId, id),
+      updateActionStatus: (tenantId, diagnosticId, actionIdx, status, modifiedCommand) =>
+        updateDiagnosticActionStatus(pool, tenantId, diagnosticId, actionIdx, status, modifiedCommand),
     }));
 
     // Tenant settings routes

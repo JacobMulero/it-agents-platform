@@ -9,6 +9,7 @@ import {
   SUB_COMMANDS_AGENT,
   SUB_METRICS_HANDLER,
   SUB_RESPONSES_HANDLER,
+  SUB_DIAGNOSTIC_HANDLER,
   TTL_REGISTRATION_MS,
   TTL_HEARTBEAT_MS,
   TTL_COMMANDS_MS,
@@ -63,6 +64,7 @@ export const TOPOLOGY: readonly TopicDefinition[] = [
     subscriptions: [
       { subscriptionName: SUB_RESPONSES_HANDLER, maxDeliveryCount: 5 },
       { subscriptionName: 'agent-response-handler', maxDeliveryCount: 5 },
+      { subscriptionName: SUB_DIAGNOSTIC_HANDLER, maxDeliveryCount: 3 },
     ],
   },
 ];

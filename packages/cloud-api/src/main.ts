@@ -14,7 +14,9 @@ import { startResultHandler } from './handlers/command-result-handler.js';
 import { startCommandExpiryJob } from './jobs/command-expiry-job.js';
 import { startTtlChecker } from './services/heartbeat/ttl-checker.js';
 import { startHeartbeatListener } from './listeners/heartbeat-listener.js';
-import { TOPIC_RESPONSES } from './infra/service-bus/constants.js';
+import { TOPIC_RESPONSES, SUB_DIAGNOSTIC_HANDLER } from './infra/service-bus/constants.js';
+import type { DiagnosticReport } from '@it-agents/shared';
+import { saveDiagnosticResult, saveActions } from './repositories/diagnostic-repository.js';
 import { WsHandler } from './websocket/ws-handler.js';
 import { authenticateWsConnection } from './websocket/ws-auth.js';
 import { appEvents } from './events/event-emitter.js';
@@ -66,6 +68,9 @@ async function main() {
   await provisionTopology(sbAdminClient);
   logger.info('Service Bus topology provisioned');
 
+  // Map to track pending diagnostic requests: diagnosticId → tenantId
+  const pendingDiagnostics = new Map<string, string>();
+
   // 5. Create Service Bus client with reusable sender pool
   const sbClient = new ServiceBusClient(sbConnectionString);
   const senderCache = new Map<string, ServiceBusSender>();
@@ -88,6 +93,7 @@ async function main() {
       await sender.sendMessages({ body: message });
     },
     logger,
+    pendingDiagnostics,
   });
 
   const server = createServer(app);
@@ -182,6 +188,40 @@ async function main() {
   );
 
   const heartbeatListener = startHeartbeatListener(sbClient, { pool, logger });
+
+  // Diagnostic response listener: receives DiagnosticReport from agents
+  const diagnosticResponseReceiver = sbClient.createReceiver(TOPIC_RESPONSES, SUB_DIAGNOSTIC_HANDLER);
+  diagnosticResponseReceiver.subscribe({
+    processMessage: async (message) => {
+      const body = message.body as Record<string, unknown>;
+      if (body.type !== 'diagnostic_response') return; // skip non-diagnostic messages
+      const diagnosticId = (message.correlationId ?? body.correlation_id) as string | undefined;
+      if (!diagnosticId) {
+        logger.warn('Diagnostic response missing correlationId, skipping');
+        return;
+      }
+      const tenantId = pendingDiagnostics.get(diagnosticId);
+      if (!tenantId) {
+        logger.warn('No pending diagnostic for id', diagnosticId);
+        return;
+      }
+      pendingDiagnostics.delete(diagnosticId);
+      try {
+        const report = body as unknown as DiagnosticReport;
+        await saveDiagnosticResult(pool, tenantId, diagnosticId, report);
+        if (report.recommendations?.length > 0) {
+          await saveActions(pool, diagnosticId, tenantId, report.recommendations);
+        }
+        logger.info('Diagnostic result saved', { diagnosticId });
+      } catch (err) {
+        logger.error('Failed to save diagnostic result', err);
+      }
+    },
+    processError: async (args) => {
+      logger.error('Diagnostic response receiver error', args.error.message);
+    },
+  });
+  logger.info('Diagnostic response listener started');
 
   // 8. Start background jobs
   const expiryJob = startCommandExpiryJob({

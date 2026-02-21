@@ -11,6 +11,7 @@ export const SUB_HEARTBEAT_HANDLER = 'cloud-heartbeat-handler';
 export const SUB_COMMANDS_AGENT = 'agent-commands-handler';
 export const SUB_METRICS_HANDLER = 'cloud-metrics-handler';
 export const SUB_RESPONSES_HANDLER = 'cloud-response-handler';
+export const SUB_DIAGNOSTIC_HANDLER = 'cloud-diagnostic-handler';
 
 // TTLs in milliseconds
 export const TTL_REGISTRATION_MS = 60 * 60 * 1000; // 1 hour
