@@ -30,8 +30,13 @@ export function createAuditRouter(deps: AuditRouterDeps): Router {
       offset: Number(req.query.offset) || 0,
     };
 
-    const logs = await deps.findAuditLogs(tenantId, filters);
-    res.json(logs);
+    try {
+      const logs = await deps.findAuditLogs(tenantId, filters);
+      res.json(logs);
+    } catch (error: unknown) {
+      const msg = error instanceof Error ? error.message : 'Unknown error';
+      res.status(500).json({ error: msg });
+    }
   });
 
   return router;

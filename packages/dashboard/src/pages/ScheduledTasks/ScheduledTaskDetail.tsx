@@ -7,6 +7,7 @@ interface TaskExecution {
   finished_at: string;
   status: 'success' | 'failure';
   duration_ms: number;
+  output?: string;
 }
 
 interface ScheduledTaskDetailProps {
@@ -44,6 +45,19 @@ function formatSchedule(schedule: ScheduledTask['schedule']): string {
 
 export function ScheduledTaskDetail({ task, executions, onPause, onResume, onDelete, onBack }: ScheduledTaskDetailProps) {
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [expandedOutputs, setExpandedOutputs] = useState<Set<string>>(new Set());
+
+  function toggleOutput(id: string) {
+    setExpandedOutputs((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) {
+        next.delete(id);
+      } else {
+        next.add(id);
+      }
+      return next;
+    });
+  }
 
   return (
     <div>
@@ -142,17 +156,41 @@ export function ScheduledTaskDetail({ task, executions, onPause, onResume, onDel
               <th>Date</th>
               <th>Status</th>
               <th>Duration</th>
+              <th>Output</th>
             </tr>
           </thead>
           <tbody>
             {executions.map((exec) => (
-              <tr key={exec.id}>
-                <td>{new Date(exec.started_at).toLocaleString()}</td>
-                <td>
-                  <span className={STATUS_CLASSES[exec.status]}>{exec.status}</span>
-                </td>
-                <td>{formatDuration(exec.duration_ms)}</td>
-              </tr>
+              <>
+                <tr key={exec.id}>
+                  <td>{new Date(exec.started_at).toLocaleString()}</td>
+                  <td>
+                    <span className={STATUS_CLASSES[exec.status]}>{exec.status}</span>
+                  </td>
+                  <td>{formatDuration(exec.duration_ms)}</td>
+                  <td>
+                    {exec.output ? (
+                      <button
+                        onClick={() => toggleOutput(exec.id)}
+                        className="text-xs text-slate-400 hover:text-slate-200 transition-colors"
+                      >
+                        {expandedOutputs.has(exec.id) ? 'Hide' : 'Show'}
+                      </button>
+                    ) : (
+                      <span className="text-slate-600">&mdash;</span>
+                    )}
+                  </td>
+                </tr>
+                {exec.output && expandedOutputs.has(exec.id) && (
+                  <tr key={`${exec.id}-output`}>
+                    <td colSpan={4}>
+                      <pre className="bg-slate-950 text-emerald-400 font-mono text-xs p-3 rounded-lg whitespace-pre-wrap overflow-auto max-h-64">
+                        {exec.output}
+                      </pre>
+                    </td>
+                  </tr>
+                )}
+              </>
             ))}
           </tbody>
         </table>

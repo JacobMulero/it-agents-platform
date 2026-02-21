@@ -11,6 +11,7 @@ type StatusFilter = 'all' | 'active' | 'paused' | 'error';
 interface ScheduledTasksListProps {
   tasks: TaskWithAgent[];
   onCreateClick: () => void;
+  onEditClick?: (task: TaskWithAgent) => void;
 }
 
 const STATUS_CLASSES: Record<string, string> = {
@@ -42,7 +43,7 @@ function matchesFilter(task: TaskWithAgent, filter: StatusFilter): boolean {
   }
 }
 
-export function ScheduledTasksList({ tasks, onCreateClick }: ScheduledTasksListProps) {
+export function ScheduledTasksList({ tasks, onCreateClick, onEditClick }: ScheduledTasksListProps) {
   const [filter, setFilter] = useState<StatusFilter>('all');
 
   if (tasks.length === 0) {
@@ -94,6 +95,7 @@ export function ScheduledTasksList({ tasks, onCreateClick }: ScheduledTasksListP
             <th>Schedule</th>
             <th>Last Result</th>
             <th>Status</th>
+            <th></th>
           </tr>
         </thead>
         <tbody>
@@ -110,6 +112,16 @@ export function ScheduledTasksList({ tasks, onCreateClick }: ScheduledTasksListP
                 )}
               </td>
               <td>{task.enabled ? 'Active' : 'Paused'}</td>
+              <td>
+                {onEditClick && (
+                  <button
+                    onClick={() => onEditClick(task)}
+                    className="text-xs text-slate-400 hover:text-slate-200 transition-colors px-2 py-1 rounded hover:bg-slate-700"
+                  >
+                    Editar
+                  </button>
+                )}
+              </td>
             </tr>
           ))}
         </tbody>

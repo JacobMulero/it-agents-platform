@@ -1,9 +1,17 @@
 interface TerminalViewerProps {
   content: string;
+  status?: 'running' | 'success' | 'failure' | 'timeout';
 }
 
-export function TerminalViewer({ content }: TerminalViewerProps) {
+export function TerminalViewer({ content, status }: TerminalViewerProps) {
   if (!content) {
+    if (status && status !== 'running') {
+      return (
+        <div className="bg-slate-950 text-emerald-500 p-4 rounded-lg font-mono text-sm">
+          Comando ejecutado correctamente (sin output)
+        </div>
+      );
+    }
     return (
       <div className="bg-slate-950 text-slate-500 p-4 rounded-lg font-mono text-sm">
         Waiting for output...

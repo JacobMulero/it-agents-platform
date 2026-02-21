@@ -16,15 +16,25 @@ export function createUsersRouter(deps: UsersRouterDeps): Router {
   router.get('/users/me', async (req: Request, res: Response) => {
     const tenantId = (req as unknown as Record<string, string>).tenantId;
     const userId = (req as unknown as Record<string, string>).userId;
-    const user = await deps.getMe(tenantId, userId);
-    res.json(user);
+    try {
+      const user = await deps.getMe(tenantId, userId);
+      res.json(user);
+    } catch (error: unknown) {
+      const msg = error instanceof Error ? error.message : 'Unknown error';
+      res.status(500).json({ error: msg });
+    }
   });
 
   // GET /users
   router.get('/users', async (req: Request, res: Response) => {
     const tenantId = (req as unknown as Record<string, string>).tenantId;
-    const users = await deps.listUsers(tenantId);
-    res.json(users);
+    try {
+      const users = await deps.listUsers(tenantId);
+      res.json(users);
+    } catch (error: unknown) {
+      const msg = error instanceof Error ? error.message : 'Unknown error';
+      res.status(500).json({ error: msg });
+    }
   });
 
   // POST /users

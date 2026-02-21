@@ -2,7 +2,7 @@ import express from 'express';
 import type pg from 'pg';
 import { requestId } from './middleware/request-id.js';
 import { errorHandler } from './middleware/error-handler.js';
-import { healthRouter } from './routes/health.js';
+import { createHealthRouter } from './routes/health.js';
 import { createAgentsRouter } from './routes/agents.js';
 import { createRegistrationTokensRouter } from './routes/registration-tokens.js';
 import { createCommandsRouter } from './routes/commands.js';
@@ -38,7 +38,7 @@ export function createApp(pool?: pg.Pool, deps?: AppDeps): express.Application {
   app.use(requestId);
 
   // Public routes (no auth)
-  app.use(healthRouter);
+  app.use(createHealthRouter(pool));
 
   // If pool is provided, mount tenant-aware routes
   if (pool && deps) {

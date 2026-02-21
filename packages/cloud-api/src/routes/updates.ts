@@ -60,15 +60,34 @@ export function createUpdatesRouter(deps: UpdatesRouterDeps): Router {
   // GET /agents/:id/updates - List updates for agent
   router.get('/agents/:id/updates', async (req: Request, res: Response) => {
     const tenantId = (req as unknown as Record<string, string>).tenantId;
-    const updates = await deps.getUpdates(tenantId, req.params.id as string);
-    res.json(updates);
+    if (!tenantId) {
+      res.status(403).json({ error: 'Missing tenant' });
+      return;
+    }
+    try {
+      const updates = await deps.getUpdates(tenantId, req.params.id as string);
+      res.json(updates);
+    } catch (error: unknown) {
+      const msg = error instanceof Error ? error.message : 'Unknown error';
+      res.status(500).json({ error: msg });
+    }
   });
 
   // POST /updates/:id/status - Agent reports status
   router.post('/updates/:id/status', async (req: Request, res: Response) => {
+    const tenantId = (req as unknown as Record<string, string>).tenantId;
+    if (!tenantId) {
+      res.status(403).json({ error: 'Missing tenant' });
+      return;
+    }
     const { status, error_message } = req.body;
-    await deps.processStatusReport(req.params.id as string, status, error_message);
-    res.json({ ok: true });
+    try {
+      await deps.processStatusReport(req.params.id as string, status, error_message);
+      res.json({ ok: true });
+    } catch (error: unknown) {
+      const msg = error instanceof Error ? error.message : 'Unknown error';
+      res.status(500).json({ error: msg });
+    }
   });
 
   return router;

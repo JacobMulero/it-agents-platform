@@ -1,8 +1,10 @@
 import dotenv from 'dotenv';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createServer } from 'node:http';
 
 import { ServiceBusClient, ServiceBusAdministrationClient, type ServiceBusSender } from '@azure/service-bus';
+import { WebSocketServer } from 'ws';
 import { createPool } from './db/connection.js';
 import { runMigrations } from './db/migrate.js';
 import { createApp } from './server.js';
@@ -13,6 +15,10 @@ import { startCommandExpiryJob } from './jobs/command-expiry-job.js';
 import { startTtlChecker } from './services/heartbeat/ttl-checker.js';
 import { startHeartbeatListener } from './listeners/heartbeat-listener.js';
 import { TOPIC_RESPONSES } from './infra/service-bus/constants.js';
+import { WsHandler } from './websocket/ws-handler.js';
+import { authenticateWsConnection } from './websocket/ws-auth.js';
+import { appEvents } from './events/event-emitter.js';
+import type { WsEvent } from '@it-agents/shared';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 // Load .env from monorepo root
@@ -49,12 +55,18 @@ async function main() {
     logger.info('No pending migrations');
   }
 
-  // 3. Provision Service Bus topology
+  // 3. Seed dev data (only in development)
+  if (process.env.NODE_ENV === 'development') {
+    const { seedDevData } = await import('./db/seed-dev.js');
+    await seedDevData(pool, logger);
+  }
+
+  // 4. Provision Service Bus topology
   const sbAdminClient = new ServiceBusAdministrationClient(sbConnectionString);
   await provisionTopology(sbAdminClient);
   logger.info('Service Bus topology provisioned');
 
-  // 4. Create Service Bus client with reusable sender pool
+  // 5. Create Service Bus client with reusable sender pool
   const sbClient = new ServiceBusClient(sbConnectionString);
   const senderCache = new Map<string, ServiceBusSender>();
 
@@ -69,7 +81,7 @@ async function main() {
 
   const responseSender = getSender(TOPIC_RESPONSES);
 
-  // 5. Start HTTP server with all routes
+  // 6. Start HTTP server with all routes
   const app = createApp(pool, {
     publishToServiceBus: async (topicName: string, message: Record<string, unknown>) => {
       const sender = getSender(topicName);
@@ -78,11 +90,79 @@ async function main() {
     logger,
   });
 
-  const server = app.listen(port, () => {
+  const server = createServer(app);
+
+  // WebSocket handler
+  const wsHandler = new WsHandler();
+  const wss = new WebSocketServer({ noServer: true });
+
+  server.on('upgrade', (request, socket, head) => {
+    const url = new URL(request.url ?? '/', `http://localhost`);
+    if (url.pathname !== '/ws') {
+      socket.destroy();
+      return;
+    }
+
+    wss.handleUpgrade(request, socket, head, async (ws) => {
+      const token = url.searchParams.get('token') ?? '';
+      const authResult = await authenticateWsConnection(token, {
+        verifyToken: async (t) => {
+          const parts = t.split('.');
+          if (parts.length < 2) throw new Error('Invalid token');
+          const payload = JSON.parse(Buffer.from(parts[1], 'base64url').toString()) as {
+            tid?: string;
+            oid?: string;
+          };
+          if (!payload.tid) throw new Error('Missing tenant claim');
+          return { tenant_id: payload.tid, sub: payload.oid ?? '' };
+        },
+      });
+
+      if (!authResult.authenticated) {
+        ws.close(authResult.code, authResult.reason);
+        return;
+      }
+
+      const connectionId = crypto.randomUUID();
+      wsHandler.addClient(connectionId, {
+        tenantId: authResult.tenantId,
+        send: (data) => ws.send(data),
+      });
+
+      ws.on('close', () => wsHandler.removeClient(connectionId));
+    });
+  });
+
+  // Bridge appEvents to WebSocket clients
+  appEvents.on('command_completed', (payload) => {
+    const event: WsEvent = {
+      type: 'command_completed',
+      commandId: payload.command_id,
+      agentId: payload.agent_id,
+      status: payload.status,
+      exitCode: 0,
+      duration: 0,
+      timestamp: payload.timestamp,
+    };
+    wsHandler.broadcast(payload.tenant_id, event);
+  });
+
+  appEvents.on('agent_status_changed', (payload) => {
+    const event: WsEvent = {
+      type: 'agent_status_changed',
+      agentId: payload.agent_id,
+      oldStatus: payload.from,
+      newStatus: payload.to,
+      timestamp: payload.timestamp,
+    };
+    wsHandler.broadcast(payload.tenant_id, event);
+  });
+
+  server.listen(port, () => {
     logger.info(`HTTP server listening on port ${port}`);
   });
 
-  // 6. Start Service Bus listeners
+  // 7. Start Service Bus listeners
   const registrationListener = startRegistrationListener({
     pool,
     serviceBusConnectionString: sbConnectionString,
@@ -103,7 +183,7 @@ async function main() {
 
   const heartbeatListener = startHeartbeatListener(sbClient, { pool, logger });
 
-  // 7. Start background jobs
+  // 8. Start background jobs
   const expiryJob = startCommandExpiryJob({
     pool,
     logger,
@@ -120,6 +200,7 @@ async function main() {
   // Graceful shutdown
   async function shutdown() {
     logger.info('Shutting down...');
+    wss.close();
     server.close();
     registrationListener.close();
     await resultHandler.stop();

@@ -7,6 +7,7 @@ interface CommandOutputProps {
   output: string;
   exitCode?: number;
   duration?: number;
+  errorMessage?: string;
 }
 
 const STATUS_CLASSES: Record<string, string> = {
@@ -16,7 +17,7 @@ const STATUS_CLASSES: Record<string, string> = {
   timeout: 'text-amber-400',
 };
 
-export function CommandOutput({ command, agentName, status, output, exitCode, duration }: CommandOutputProps) {
+export function CommandOutput({ command, agentName, status, output, exitCode, duration, errorMessage }: CommandOutputProps) {
   return (
     <div className="border border-slate-700 rounded-lg mt-4 overflow-hidden">
       <div className="px-4 py-2 border-b border-slate-700 flex justify-between items-center bg-slate-800">
@@ -27,7 +28,12 @@ export function CommandOutput({ command, agentName, status, output, exitCode, du
           {status === 'running' ? 'Executing...' : status}
         </span>
       </div>
-      <TerminalViewer content={output} />
+      <TerminalViewer content={output} status={status} />
+      {errorMessage && (
+        <pre className="bg-slate-950 text-red-400 p-4 font-mono text-sm whitespace-pre-wrap border-t border-slate-800 m-0">
+          {errorMessage}
+        </pre>
+      )}
       {status !== 'running' && (
         <div className="px-4 py-1.5 text-xs text-slate-500 border-t border-slate-700/50">
           {exitCode !== undefined && <span>Exit code: {exitCode}</span>}

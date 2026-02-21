@@ -35,6 +35,8 @@ export function ScheduledTaskForm({ agents, onSubmit, onCancel, initial }: Sched
   const [mode, setMode] = useState<TaskMode>(initial?.mode ?? 'analysis');
   const [model, setModel] = useState<TaskModel>(initial?.model ?? 'standard');
 
+  const isCronInvalid = scheduleType === 'cron' && scheduleValue.trim() !== '' && describeCron(scheduleValue).startsWith('Invalid');
+
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     onSubmit({
@@ -124,7 +126,8 @@ export function ScheduledTaskForm({ agents, onSubmit, onCancel, initial }: Sched
           </button>
           <button
             type="submit"
-            className="bg-blue-600 hover:bg-blue-700 text-white rounded-md px-4 py-2 text-sm font-medium transition-colors"
+            disabled={isCronInvalid}
+            className="bg-blue-600 hover:bg-blue-700 text-white rounded-md px-4 py-2 text-sm font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
             Save
           </button>

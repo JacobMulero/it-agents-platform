@@ -13,13 +13,14 @@ interface CommandFormProps {
   selectedAgents: string[];
   onSelectedAgentsChange: (ids: string[]) => void;
   onSubmit: (data: CommandSubmitData) => void;
+  disabled?: boolean;
 }
 
-export function CommandForm({ agents, selectedAgents, onSelectedAgentsChange, onSubmit }: CommandFormProps) {
+export function CommandForm({ agents, selectedAgents, onSelectedAgentsChange, onSubmit, disabled }: CommandFormProps) {
   const [command, setCommand] = useState('');
   const [timeout, setTimeout_] = useState(60);
 
-  const canSubmit = selectedAgents.length > 0 && command.trim().length > 0;
+  const canSubmit = selectedAgents.length > 0 && command.trim().length > 0 && !disabled;
 
   function handleSubmit() {
     if (!canSubmit) return;
@@ -36,6 +37,9 @@ export function CommandForm({ agents, selectedAgents, onSelectedAgentsChange, on
         onChange={(e) => setCommand(e.target.value)}
         className="w-full min-h-[80px] mt-3 font-mono text-sm"
       />
+      <p className="text-xs text-slate-500 mt-1">
+        Nota: No se permiten pipes (|), redirecciones (&gt;, &lt;) ni chaining (&amp;&amp;, ||, ;)
+      </p>
       <div className="flex items-center gap-3 mt-3">
         <label className="text-sm text-slate-400 flex items-center gap-2">
           Timeout (s):
