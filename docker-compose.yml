@@ -1,6 +1,7 @@
-# IT Agents Platform - Local Development
-# Uso: docker compose up -d
-# Requiere: .env con las variables de entorno (ver .env.example)
+# IT Agents Platform - Local Development (full-stack)
+# Uso: docker compose up --build (primera vez) / docker compose up (resto)
+# Los src/ locales se montan como bind volumes -> hot-reload sin rebuild
+# Requiere: .env con AZURE_SERVICEBUS_CONNECTION_STRING (ver .env.example)
 
 services:
   postgres:
@@ -15,10 +16,74 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-it_agents} -d ${POSTGRES_DB:-it_agents}"]
       interval: 5s
       timeout: 5s
       retries: 5
 
+  cloud-api:
+    build: .
+    container_name: it-agents-cloud-api
+    command: pnpm --filter @it-agents/cloud-api dev
+    environment:
+      NODE_ENV: development
+      CLOUD_API_PORT: "3001"
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+      POSTGRES_DB: ${POSTGRES_DB:-it_agents}
+      POSTGRES_USER: ${POSTGRES_USER:-it_agents}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-it_agents_dev_2026}
+      AZURE_SERVICEBUS_CONNECTION_STRING: ${AZURE_SERVICEBUS_CONNECTION_STRING}
+      AZURE_TENANT_ID: ${AZURE_TENANT_ID:-}
+    ports:
+      - "3001:3001"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./packages/cloud-api/src:/app/packages/cloud-api/src
+      - ./packages/shared/src:/app/packages/shared/src
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:3001/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  dashboard:
+    build: .
+    container_name: it-agents-dashboard
+    command: pnpm --filter @it-agents/dashboard dev -- --host 0.0.0.0
+    environment:
+      API_PROXY_TARGET: http://cloud-api:3001
+      VITE_API_BASE_URL: http://localhost:3001
+      VITE_AZURE_CLIENT_ID: ${AZURE_CLIENT_ID:-}
+      VITE_AZURE_AUTHORITY: https://login.microsoftonline.com/${AZURE_TENANT_ID:-common}
+      VITE_AZURE_REDIRECT_URI: http://localhost:5173
+    ports:
+      - "5173:5173"
+    depends_on:
+      cloud-api:
+        condition: service_healthy
+    volumes:
+      - ./packages/dashboard/src:/app/packages/dashboard/src
+      - ./packages/shared/src:/app/packages/shared/src
+
+  agent:
+    build: .
+    container_name: it-agents-agent
+    command: pnpm --filter @it-agents/agent dev
+    environment:
+      AZURE_SERVICEBUS_CONNECTION_STRING: ${AZURE_SERVICEBUS_CONNECTION_STRING}
+      REGISTRATION_TOKEN: ${REGISTRATION_TOKEN:-dev-registration-token-2026}
+    depends_on:
+      cloud-api:
+        condition: service_healthy
+    volumes:
+      - ./packages/agent/src:/app/packages/agent/src
+      - ./packages/shared/src:/app/packages/shared/src
+      - agent_data:/root/.it-agents
+
 volumes:
   postgres_data:
+  agent_data:
