@@ -1,0 +1,57 @@
+# IT Agents Platform - Ralph Loop Implementation Plan
+# Fases 9-12: 18 HUs, 114 SP
+
+> Estado: este fichero es la UNICA fuente de verdad del progreso.
+> Ralph lo lee al inicio de cada iteracion y actualiza al completar cada HU.
+> NO modificar manualmente salvo para desbloquear tareas.
+
+## Orden de Implementacion (respeta dependencias)
+
+### Fase 9: Self-Healing y Runbooks
+
+| Estado | ID | Historia | SP | Fichero Spec |
+|--------|----|----------|----|--------------|
+| [ ] | HIST-053 | Runbooks: flujos de remediacion multi-paso | 8 | docs/backlog/stories/HIST-053-runbooks-remediacion.md |
+| [ ] | HIST-055 | Correlacion de eventos cross-agent | 8 | docs/backlog/stories/HIST-055-correlacion-eventos-cross-agent.md |
+| [ ] | HIST-054 | Self-healing: ejecucion automatica de runbooks ante alertas | 8 | docs/backlog/stories/HIST-054-self-healing-alertas.md |
+| [ ] | HIST-056 | Acciones post-diagnostico automatizadas | 5 | docs/backlog/stories/HIST-056-acciones-post-diagnostico.md |
+| [ ] | HIST-057 | Metricas de efectividad operativa (MTTR, auto-resolucion) | 5 | docs/backlog/stories/HIST-057-metricas-efectividad-operativa.md |
+
+### Fase 10: Inventario, Compliance y CMDB
+
+| Estado | ID | Historia | SP | Fichero Spec |
+|--------|----|----------|----|--------------|
+| [ ] | HIST-061 | Audit log exportable y compliance report | 5 | docs/backlog/stories/HIST-061-audit-log-compliance-report.md |
+| [ ] | HIST-058 | Inventario automatico de software y servicios | 8 | docs/backlog/stories/HIST-058-inventario-software-servicios.md |
+| [ ] | HIST-059 | Deteccion de vulnerabilidades (CVE matching) | 8 | docs/backlog/stories/HIST-059-deteccion-vulnerabilidades-cve.md |
+| [ ] | HIST-060 | Mapa de dependencias entre servicios | 8 | docs/backlog/stories/HIST-060-mapa-dependencias-servicios.md |
+| [ ] | HIST-062 | Gobernanza de IA: trazabilidad de decisiones autonomas | 5 | docs/backlog/stories/HIST-062-gobernanza-ia-trazabilidad.md |
+
+### Fase 11: Integraciones y Notificaciones
+
+| Estado | ID | Historia | SP | Fichero Spec |
+|--------|----|----------|----|--------------|
+| [ ] | HIST-063 | Notificaciones por email | 5 | docs/backlog/stories/HIST-063-notificaciones-email.md |
+| [ ] | HIST-064 | Webhooks genericos para integraciones externas | 5 | docs/backlog/stories/HIST-064-webhooks-genericos.md |
+| [ ] | HIST-066 | Informes periodicos automatizados | 5 | docs/backlog/stories/HIST-066-informes-periodicos-automatizados.md |
+| [ ] | HIST-065 | Integracion nativa con Slack/Teams | 8 | docs/backlog/stories/HIST-065-integracion-slack-teams.md |
+
+### Fase 12: Escalabilidad y UX Avanzada
+
+| Estado | ID | Historia | SP | Fichero Spec |
+|--------|----|----------|----|--------------|
+| [ ] | HIST-067 | Grupos de agents con politicas diferenciadas | 5 | docs/backlog/stories/HIST-067-grupos-agents-politicas.md |
+| [ ] | HIST-068 | Busqueda global y filtrado avanzado | 5 | docs/backlog/stories/HIST-068-busqueda-global-filtrado.md |
+| [ ] | HIST-070 | Rate limiting y proteccion anti-abuse | 5 | docs/backlog/stories/HIST-070-rate-limiting-anti-abuse.md |
+| [ ] | HIST-069 | Dashboard movil (responsive / PWA) | 8 | docs/backlog/stories/HIST-069-dashboard-movil-pwa.md |
+
+---
+
+## Progreso
+- Total HUs: 18
+- Completadas: 0
+- SP completados: 0 / 114
+
+## Log de Iteraciones
+<!-- Ralph aniade una linea por iteracion completada -->
+<!-- Formato: [FECHA] HIST-XXX completada - tests OK - curl OK -->

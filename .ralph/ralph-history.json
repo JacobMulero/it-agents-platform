@@ -1,0 +1,48 @@
+{
+  "iterations": [
+    {
+      "iteration": 1,
+      "startedAt": "2026-02-22T13:20:53.305Z",
+      "endedAt": "2026-02-22T13:26:45.285Z",
+      "durationMs": 345543,
+      "agent": "codex",
+      "model": "",
+      "toolsUsed": {
+        "the": 1,
+        "on": 3,
+        "an": 1,
+        "withTenantContext": 1
+      },
+      "filesModified": [],
+      "exitCode": 1,
+      "completionDetected": false,
+      "errors": [
+        "- Error: `{ \"error\": { \"code\": \"...\", \"message\": \"...\" } }`",
+        "I'm wondering if there's a missing repository file, which might mean tests are either failing or still pending. I think I need to check whether the runbook files are available in the services. My goal",
+        "logger: { info: Function; error: Function; warn: Function };",
+        "The acceptance criteria mention needing to account for things like engine conditions, failure handling, and approvals. I realize we’ll have to create a simplified engine that meets our tests. We need ",
+        "logger: { info: Function; warn: Function; error: Function };",
+        "| { ok: false; error: 'not_found' | 'request_expired' | 'already_decided' };",
+        "logger: { info: (...args: unknown[]) => void; warn: (...args: unknown[]) => void; error: (...args: unknown[]) => void };",
+        "Reconnecting... 4/5 (stream disconnected before completion: Transport error: network error: error decoding response body)",
+        "ERROR: stream disconnected before completion: response.failed event received"
+      ]
+    }
+  ],
+  "totalDurationMs": 345543,
+  "struggleIndicators": {
+    "repeatedErrors": {
+      "- Error: `{ \"error\": { \"code\": \"...\", \"message\": \"...\" } }`": 1,
+      "I'm wondering if there's a missing repository file, which might mean tests are either failing or sti": 1,
+      "logger: { info: Function; error: Function; warn: Function };": 1,
+      "The acceptance criteria mention needing to account for things like engine conditions, failure handli": 1,
+      "logger: { info: Function; warn: Function; error: Function };": 1,
+      "| { ok: false; error: 'not_found' | 'request_expired' | 'already_decided' };": 1,
+      "logger: { info: (...args: unknown[]) => void; warn: (...args: unknown[]) => void; error: (...args: u": 1,
+      "Reconnecting... 4/5 (stream disconnected before completion: Transport error: network error: error de": 1,
+      "ERROR: stream disconnected before completion: response.failed event received": 1
+    },
+    "noProgressIterations": 1,
+    "shortIterations": 0
+  }
+}
