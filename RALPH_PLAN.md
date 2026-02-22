@@ -6,6 +6,7 @@
 > NO modificar manualmente salvo para desbloquear tareas.
 > Si hay alguna con skip de CURL o BBDD debes solucionarlo antes de continuar.
 > Si hay tareas con SKIP anteriores a la que vas a hacer debes solucionarlas antes.
+> Usa el fichero .env para configurar las variables de entorno.
 
 ## Orden de Implementacion (respeta dependencias)
 
