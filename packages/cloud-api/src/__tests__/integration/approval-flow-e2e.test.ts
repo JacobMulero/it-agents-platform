@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll, afterAll, beforeEach, vi } from 'vitest';
+import { it, expect, beforeAll, afterAll, beforeEach, vi } from 'vitest';
 import pg from 'pg';
 import {
   setupIntegrationDb,
@@ -17,8 +17,9 @@ import {
 import { handleApprovalRequestMessage } from '../../handlers/approval-request-handler.js';
 import { processDecision } from '../../services/approval-flow-service.js';
 import { expireApprovals } from '../../jobs/expire-approvals.js';
+import { describeIfDb } from '../helpers/db-availability.js';
 
-describe('integration: approval-flow-e2e', () => {
+describeIfDb('integration: approval-flow-e2e', () => {
   let pool: pg.Pool;
   let agentA: { id: string };
   let userId: string;

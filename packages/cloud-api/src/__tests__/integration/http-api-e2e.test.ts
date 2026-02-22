@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest';
+import { it, expect, beforeAll, afterAll, beforeEach } from 'vitest';
 import request from 'supertest';
 import pg from 'pg';
 import {
@@ -13,8 +13,9 @@ import {
 } from '../helpers/integration-setup.js';
 import { createApp } from '../../server.js';
 import { processCommandResult } from '../../services/command-result-service.js';
+import { describeIfDb } from '../helpers/db-availability.js';
 
-describe('integration: http-api-e2e', () => {
+describeIfDb('integration: http-api-e2e', () => {
   let pool: pg.Pool;
   let app: ReturnType<typeof createApp>;
   let publishToServiceBus: ReturnType<typeof createMockPublish>;

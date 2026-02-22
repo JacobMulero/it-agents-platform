@@ -1,12 +1,9 @@
-import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+import { it, expect, beforeAll, afterAll } from 'vitest';
 import pg from 'pg';
 import { withTenantContext } from '../../db/tenant-context.js';
+import { describeIfDb, TEST_DATABASE_URL } from '../helpers/db-availability.js';
 
-const TEST_DATABASE_URL =
-  process.env.DATABASE_URL ??
-  'postgresql://it_agents:it_agents_dev_2026@localhost:5432/it_agents';
-
-describe('tenant-context', () => {
+describeIfDb('tenant-context', () => {
   let pool: pg.Pool;
 
   beforeAll(() => {

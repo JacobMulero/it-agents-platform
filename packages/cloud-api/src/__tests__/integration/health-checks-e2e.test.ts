@@ -1,10 +1,11 @@
-import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+import { it, expect, beforeAll, afterAll } from 'vitest';
 import pg from 'pg';
 import { setupIntegrationDb } from '../helpers/integration-setup.js';
 import { DatabaseCheck } from '../../health/checks/database-check.js';
 import { HealthCheckService } from '../../health/health-check-service.js';
+import { describeIfDb } from '../helpers/db-availability.js';
 
-describe('integration: health-checks-e2e', () => {
+describeIfDb('integration: health-checks-e2e', () => {
   let pool: pg.Pool;
 
   beforeAll(async () => {

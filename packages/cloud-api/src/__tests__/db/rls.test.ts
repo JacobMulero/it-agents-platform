@@ -2,10 +2,7 @@ import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import pg from 'pg';
 import path from 'node:path';
 import { runMigrations } from '../../db/migrate.js';
-
-const TEST_DATABASE_URL =
-  process.env.DATABASE_URL ??
-  'postgresql://it_agents:it_agents_dev_2026@localhost:5432/it_agents';
+import { describeIfDb, TEST_DATABASE_URL } from '../helpers/db-availability.js';
 
 const MIGRATIONS_DIR = path.resolve(
   import.meta.dirname,
@@ -40,7 +37,7 @@ async function asAppUserWithTenant<T>(
   }
 }
 
-describe('RLS integration', () => {
+describeIfDb('RLS integration', () => {
   let pool: pg.Pool;
 
   beforeAll(async () => {

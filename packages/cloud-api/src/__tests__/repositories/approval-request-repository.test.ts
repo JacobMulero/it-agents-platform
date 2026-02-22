@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+import { expect, beforeAll, afterAll } from 'vitest';
 import pg from 'pg';
 import { setupIntegrationDb, seedTenant, seedAgent, cleanupTenant } from '../helpers/integration-setup.js';
 import {
@@ -8,13 +8,11 @@ import {
   updateDecision,
   findByAgent,
 } from '../../repositories/approval-request-repository.js';
-
-const DB_URL = process.env.DATABASE_URL ?? 'postgresql://it_agents:it_agents_dev_2026@localhost:5432/it_agents';
-const itReal = DB_URL ? it : it.skip;
+import { describeIfDb, itIfDb } from '../helpers/db-availability.js';
 
 const TEST_TENANT = 'ffffffff-0000-0000-0000-111111111111';
 
-describe('approval-request-repository integration', () => {
+describeIfDb('approval-request-repository integration', () => {
   let pool: pg.Pool;
   let agentId: string;
   let userId: string;
@@ -47,7 +45,7 @@ describe('approval-request-repository integration', () => {
     await pool.end();
   });
 
-  itReal('should create an approval request with pending status', async () => {
+  itIfDb('should create an approval request with pending status', async () => {
     const result = await createApprovalRequest(pool, TEST_TENANT, {
       agent_id: agentId,
       tenant_id: TEST_TENANT,
@@ -62,7 +60,7 @@ describe('approval-request-repository integration', () => {
     expect(result.action).toBe('rm -rf /tmp/old-logs');
   });
 
-  itReal('should find by id', async () => {
+  itIfDb('should find by id', async () => {
     const created = await createApprovalRequest(pool, TEST_TENANT, {
       agent_id: agentId,
       tenant_id: TEST_TENANT,
@@ -76,7 +74,7 @@ describe('approval-request-repository integration', () => {
     expect(found!.id).toBe(created.id);
   });
 
-  itReal('should find pending by tenant', async () => {
+  itIfDb('should find pending by tenant', async () => {
     const pending = await findPendingByTenant(pool, TEST_TENANT);
     expect(pending.length).toBeGreaterThan(0);
     pending.forEach((req) => {
@@ -85,7 +83,7 @@ describe('approval-request-repository integration', () => {
     });
   });
 
-  itReal('should update decision atomically (approve)', async () => {
+  itIfDb('should update decision atomically (approve)', async () => {
     const created = await createApprovalRequest(pool, TEST_TENANT, {
       agent_id: agentId,
       tenant_id: TEST_TENANT,
@@ -104,7 +102,7 @@ describe('approval-request-repository integration', () => {
     expect(updated!.decision_comment).toBe('Looks safe');
   });
 
-  itReal('should return null when updating already-decided request (race condition)', async () => {
+  itIfDb('should return null when updating already-decided request (race condition)', async () => {
     const created = await createApprovalRequest(pool, TEST_TENANT, {
       agent_id: agentId,
       tenant_id: TEST_TENANT,
@@ -128,7 +126,7 @@ describe('approval-request-repository integration', () => {
     expect(second).toBeNull();
   });
 
-  itReal('should find by agent with pagination', async () => {
+  itIfDb('should find by agent with pagination', async () => {
     const results = await findByAgent(pool, TEST_TENANT, agentId, { limit: 5, offset: 0 });
     expect(results.length).toBeGreaterThan(0);
     results.forEach((req) => {

@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+import { expect, beforeAll, afterAll } from 'vitest';
 import pg from 'pg';
 import { setupIntegrationDb, seedTenant, seedAgent, cleanupTenant } from '../helpers/integration-setup.js';
 import {
@@ -8,14 +8,12 @@ import {
   updateAlertRule,
   deleteAlertRule,
 } from '../../repositories/alert-rules-repository.js';
-
-const DB_URL = process.env.DATABASE_URL ?? 'postgresql://it_agents:it_agents_dev_2026@localhost:5432/it_agents';
-const itReal = DB_URL ? it : it.skip;
+import { describeIfDb, itIfDb } from '../helpers/db-availability.js';
 
 const TEST_TENANT_A = 'dddddddd-0000-0000-0000-111111111111';
 const TEST_TENANT_B = 'dddddddd-0000-0000-0000-222222222222';
 
-describe('alert-rules-repository integration', () => {
+describeIfDb('alert-rules-repository integration', () => {
   let pool: pg.Pool;
   let agentIdA: string;
 
@@ -40,7 +38,7 @@ describe('alert-rules-repository integration', () => {
     await pool.end();
   });
 
-  itReal('should insert an alert rule with default auto_analyze = false', async () => {
+  itIfDb('should insert an alert rule with default auto_analyze = false', async () => {
     const rule = await insertAlertRule(pool, TEST_TENANT_A, {
       agent_id: agentIdA,
       name: 'High CPU',
@@ -58,7 +56,7 @@ describe('alert-rules-repository integration', () => {
     expect(rule.last_analysis_at).toBeNull();
   });
 
-  itReal('should insert a rule with auto_analyze = true and custom prompt', async () => {
+  itIfDb('should insert a rule with auto_analyze = true and custom prompt', async () => {
     const rule = await insertAlertRule(pool, TEST_TENANT_A, {
       agent_id: agentIdA,
       name: 'High Memory with AI',
@@ -75,7 +73,7 @@ describe('alert-rules-repository integration', () => {
     expect(rule.analysis_prompt).toBe('Check why memory is high on {{agent_id}}');
   });
 
-  itReal('should find alert rule by id within tenant context', async () => {
+  itIfDb('should find alert rule by id within tenant context', async () => {
     const created = await insertAlertRule(pool, TEST_TENANT_A, {
       name: 'Find Me Rule',
       metric_name: 'disk.usage_percent',
@@ -91,7 +89,7 @@ describe('alert-rules-repository integration', () => {
     expect(found!.name).toBe('Find Me Rule');
   });
 
-  itReal('should not find alert rule of tenant A when querying as tenant B (RLS isolation)', async () => {
+  itIfDb('should not find alert rule of tenant A when querying as tenant B (RLS isolation)', async () => {
     const ruleA = await insertAlertRule(pool, TEST_TENANT_A, {
       name: 'Tenant A Only Rule',
       metric_name: 'cpu.usage_percent',
@@ -106,7 +104,7 @@ describe('alert-rules-repository integration', () => {
     expect(result).toBeNull();
   });
 
-  itReal('should list only rules for the querying tenant', async () => {
+  itIfDb('should list only rules for the querying tenant', async () => {
     await insertAlertRule(pool, TEST_TENANT_A, {
       name: 'List Test Rule',
       metric_name: 'network.bytes_in',
@@ -124,7 +122,7 @@ describe('alert-rules-repository integration', () => {
     expect(rulesB.length).toBe(0);
   });
 
-  itReal('should update alert rule fields', async () => {
+  itIfDb('should update alert rule fields', async () => {
     const rule = await insertAlertRule(pool, TEST_TENANT_A, {
       name: 'Update Me',
       metric_name: 'cpu.usage_percent',
@@ -141,7 +139,7 @@ describe('alert-rules-repository integration', () => {
     expect(updated!.severity).toBe('critical');
   });
 
-  itReal('should delete alert rule', async () => {
+  itIfDb('should delete alert rule', async () => {
     const rule = await insertAlertRule(pool, TEST_TENANT_A, {
       name: 'Delete Me',
       metric_name: 'disk.usage_percent',

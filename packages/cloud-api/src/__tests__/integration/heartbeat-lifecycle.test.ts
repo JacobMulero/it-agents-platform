@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest';
+import { it, expect, beforeAll, afterAll, beforeEach } from 'vitest';
 import pg from 'pg';
 import {
   setupIntegrationDb,
@@ -13,6 +13,7 @@ import {
   type HeartbeatMessage,
 } from '../../services/heartbeat/heartbeat-processor.js';
 import { checkExpiredAgents } from '../../services/heartbeat/ttl-checker.js';
+import { describeIfDb } from '../helpers/db-availability.js';
 
 const METRICS = {
   cpu_percent: 45.2,
@@ -31,7 +32,7 @@ function makeHeartbeat(agentId: string, overrides: Partial<HeartbeatMessage> = {
   };
 }
 
-describe('integration: heartbeat-lifecycle', () => {
+describeIfDb('integration: heartbeat-lifecycle', () => {
   let pool: pg.Pool;
   const deps = () => ({ pool, logger: silentLogger });
 

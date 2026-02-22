@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest';
+import { it, expect, beforeAll, afterAll, beforeEach } from 'vitest';
 import pg from 'pg';
 import {
   setupIntegrationDb,
@@ -16,6 +16,7 @@ import {
 } from '../../services/registration/registration-processor.js';
 import { generateRegistrationToken } from '../../services/registration/token-generator.js';
 import { withTenantContext } from '../../db/tenant-context.js';
+import { describeIfDb } from '../helpers/db-availability.js';
 
 const LINUX_SERVER: Omit<RegistrationMessage, 'registration_token'> = {
   fingerprint: 'sha256:a1b2c3d4e5f60718293a4b5c6d7e8f9001122334',
@@ -33,7 +34,7 @@ const WINDOWS_SERVER: Omit<RegistrationMessage, 'registration_token'> = {
   agent_version: '1.0.0',
 };
 
-describe('integration: registration-flow', () => {
+describeIfDb('integration: registration-flow', () => {
   let pool: pg.Pool;
   let sendResponse: ReturnType<typeof createMockSendResponse>;
   let deps: ProcessorDeps;

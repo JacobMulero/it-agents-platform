@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+import { expect, beforeAll, afterAll } from 'vitest';
 import pg from 'pg';
 import { setupIntegrationDb, seedTenant, seedAgent, cleanupTenant } from '../helpers/integration-setup.js';
 import {
@@ -6,14 +6,12 @@ import {
   queryMetrics,
   type MetricRow,
 } from '../../repositories/metrics-repository.js';
-
-const DB_URL = process.env.DATABASE_URL ?? 'postgresql://it_agents:it_agents_dev_2026@localhost:5432/it_agents';
-const itReal = DB_URL ? it : it.skip;
+import { describeIfDb, itIfDb } from '../helpers/db-availability.js';
 
 const TEST_TENANT_A = 'cccccccc-0000-0000-0000-111111111111';
 const TEST_TENANT_B = 'cccccccc-0000-0000-0000-222222222222';
 
-describe('metrics-repository integration', () => {
+describeIfDb('metrics-repository integration', () => {
   let pool: pg.Pool;
   let agentIdA: string;
   let agentIdB: string;
@@ -41,7 +39,7 @@ describe('metrics-repository integration', () => {
     await pool.end();
   });
 
-  itReal('should insert metrics with correct tenant and retrieve them with RLS', async () => {
+  itIfDb('should insert metrics with correct tenant and retrieve them with RLS', async () => {
     const now = new Date().toISOString();
     const samples: MetricRow[] = [
       {
@@ -69,7 +67,7 @@ describe('metrics-repository integration', () => {
     expect(rows[0].metric_value).toBe(45.5);
   });
 
-  itReal('should not return metrics of tenant B when querying as tenant A (RLS isolation)', async () => {
+  itIfDb('should not return metrics of tenant B when querying as tenant A (RLS isolation)', async () => {
     const now = new Date().toISOString();
     const samplesB: MetricRow[] = [
       {
@@ -98,7 +96,7 @@ describe('metrics-repository integration', () => {
     expect(rowsA.some((r) => r.metric_value === 99.9)).toBe(false);
   });
 
-  itReal('should insert multiple samples in a single bulk operation', async () => {
+  itIfDb('should insert multiple samples in a single bulk operation', async () => {
     const base = new Date().toISOString();
     const samples: MetricRow[] = Array.from({ length: 10 }, (_, i) => ({
       tenant_id: TEST_TENANT_A,

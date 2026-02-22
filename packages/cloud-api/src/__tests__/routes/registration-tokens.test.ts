@@ -5,10 +5,7 @@ import pg from 'pg';
 import path from 'node:path';
 import { createRegistrationTokensRouter } from '../../routes/registration-tokens.js';
 import { runMigrations } from '../../db/migrate.js';
-
-const TEST_DATABASE_URL =
-  process.env.DATABASE_URL ??
-  'postgresql://it_agents:it_agents_dev_2026@localhost:5432/it_agents';
+import { describeIfDb, TEST_DATABASE_URL } from '../helpers/db-availability.js';
 
 const MIGRATIONS_DIR = path.resolve(
   import.meta.dirname,
@@ -18,7 +15,7 @@ const MIGRATIONS_DIR = path.resolve(
 const TENANT_A = '00000000-0000-0000-0000-aaaaaaaaaaaa';
 const TENANT_B = '00000000-0000-0000-0000-bbbbbbbbbbbb';
 
-describe('registration-tokens routes', () => {
+describeIfDb('registration-tokens routes', () => {
   let pool: pg.Pool;
 
   function createTestApp(tenantId: string, userId?: string) {

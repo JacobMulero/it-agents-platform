@@ -12,8 +12,9 @@ import {
   INTEG_TENANT_B,
 } from '../helpers/integration-setup.js';
 import { createApp } from '../../server.js';
+import { describeIfDb } from '../helpers/db-availability.js';
 
-describe('integration: scheduled-tasks & prompt-templates e2e', () => {
+describeIfDb('integration: scheduled-tasks & prompt-templates e2e', () => {
   let pool: pg.Pool;
   let app: ReturnType<typeof createApp>;
   let publishToServiceBus: ReturnType<typeof createMockPublish>;

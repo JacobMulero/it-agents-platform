@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+import { expect, beforeAll, afterAll } from 'vitest';
 import pg from 'pg';
 import {
   setupIntegrationDb,
@@ -13,16 +13,12 @@ import {
   updateRunbookExecutionStatus,
   listRunbookExecutions,
 } from '../../repositories/runbook-repository.js';
-
-const DB_URL =
-  process.env.DATABASE_URL ??
-  'postgresql://it_agents:it_agents_dev_2026@localhost:5432/it_agents';
-const itReal = DB_URL ? it : it.skip;
+import { describeIfDb, itIfDb } from '../helpers/db-availability.js';
 
 const TEST_TENANT_A = 'bbbbbbbb-0000-0000-0000-111111111111';
 const TEST_TENANT_B = 'bbbbbbbb-0000-0000-0000-222222222222';
 
-describe('HIST-053 runbook-repository integration', () => {
+describeIfDb('HIST-053 runbook-repository integration', () => {
   let pool: pg.Pool;
   let agentIdA: string;
 
@@ -56,7 +52,7 @@ describe('HIST-053 runbook-repository integration', () => {
     await pool.end();
   });
 
-  itReal('should reject insert without tenant context (RLS)', async () => {
+  itIfDb('should reject insert without tenant context (RLS)', async () => {
     const client = await pool.connect();
     try {
       await client.query('BEGIN');
@@ -74,7 +70,7 @@ describe('HIST-053 runbook-repository integration', () => {
     }
   });
 
-  itReal('should insert runbook with valid steps', async () => {
+  itIfDb('should insert runbook with valid steps', async () => {
     const runbook = await createRunbook(pool, TEST_TENANT_A, {
       name: 'Disk cleanup',
       description: 'Clean temp files',
@@ -97,7 +93,7 @@ describe('HIST-053 runbook-repository integration', () => {
     expect(runbook.steps).toHaveLength(1);
   });
 
-  itReal(
+  itIfDb(
     'should not list runbooks across tenants (RLS isolation)',
     async () => {
       await createRunbook(pool, TEST_TENANT_A, {
@@ -144,7 +140,7 @@ describe('HIST-053 runbook-repository integration', () => {
     },
   );
 
-  itReal('should insert runbook execution linked to runbook', async () => {
+  itIfDb('should insert runbook execution linked to runbook', async () => {
     const runbook = await createRunbook(pool, TEST_TENANT_A, {
       name: 'Execution Runbook',
       description: 'Exec',
@@ -176,7 +172,7 @@ describe('HIST-053 runbook-repository integration', () => {
     expect(execution.runbook_id).toBe(runbook.id);
   });
 
-  itReal('should update execution status and set completed_at', async () => {
+  itIfDb('should update execution status and set completed_at', async () => {
     const runbook = await createRunbook(pool, TEST_TENANT_A, {
       name: 'Completion Runbook',
       description: 'Completion',
@@ -214,7 +210,7 @@ describe('HIST-053 runbook-repository integration', () => {
     expect(updated?.completed_at).toBeTruthy();
   });
 
-  itReal('should list execution history with filters', async () => {
+  itIfDb('should list execution history with filters', async () => {
     const runbook = await createRunbook(pool, TEST_TENANT_A, {
       name: 'History Runbook',
       description: 'History',

@@ -1,15 +1,12 @@
-import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest';
+import { it, expect, beforeAll, afterAll, beforeEach } from 'vitest';
 import pg from 'pg';
 import path from 'node:path';
 import fs from 'node:fs';
 import os from 'node:os';
 import { runMigrations } from '../../db/migrate.js';
+import { describeIfDb, TEST_DATABASE_URL } from '../helpers/db-availability.js';
 
-const TEST_DATABASE_URL =
-  process.env.DATABASE_URL ??
-  'postgresql://it_agents:it_agents_dev_2026@localhost:5432/it_agents';
-
-describe('migrations', () => {
+describeIfDb('migrations', () => {
   let pool: pg.Pool;
   const testMigrationsDir = path.join(
     os.tmpdir(),

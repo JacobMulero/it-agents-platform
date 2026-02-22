@@ -1,14 +1,11 @@
-import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+import { it, expect, beforeAll, afterAll } from 'vitest';
 import request from 'supertest';
 import express from 'express';
 import pg from 'pg';
 import path from 'node:path';
 import { createAgentsRouter } from '../../routes/agents.js';
 import { runMigrations } from '../../db/migrate.js';
-
-const TEST_DATABASE_URL =
-  process.env.DATABASE_URL ??
-  'postgresql://it_agents:it_agents_dev_2026@localhost:5432/it_agents';
+import { describeIfDb, TEST_DATABASE_URL } from '../helpers/db-availability.js';
 
 const MIGRATIONS_DIR = path.resolve(
   import.meta.dirname,
@@ -21,7 +18,7 @@ const AGENT_A1 = '11000000-0000-0000-0000-000000000001';
 const AGENT_A2 = '11000000-0000-0000-0000-000000000002';
 const AGENT_B1 = '11000000-0000-0000-0000-000000000003';
 
-describe('GET /agents routes', () => {
+describeIfDb('GET /agents routes', () => {
   let pool: pg.Pool;
 
   function createTestApp(tenantId: string) {

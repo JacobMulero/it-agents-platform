@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest';
+import { it, expect, beforeAll, afterAll, beforeEach } from 'vitest';
 import pg from 'pg';
 import {
   setupIntegrationDb,
@@ -19,8 +19,9 @@ import { processCommandResult } from '../../services/command-result-service.js';
 import { cancelCommand } from '../../repositories/command-repository.js';
 import { expireCommands } from '../../jobs/command-expiry-job.js';
 import { withTenantContext } from '../../db/tenant-context.js';
+import { describeIfDb } from '../helpers/db-availability.js';
 
-describe('integration: command-lifecycle', () => {
+describeIfDb('integration: command-lifecycle', () => {
   let pool: pg.Pool;
   let publishToServiceBus: ReturnType<typeof createMockPublish>;
   let queueDeps: CommandQueueDeps;

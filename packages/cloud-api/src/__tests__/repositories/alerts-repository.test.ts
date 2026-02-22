@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+import { expect, beforeAll, afterAll } from 'vitest';
 import pg from 'pg';
 import { setupIntegrationDb, seedTenant, seedAgent, cleanupTenant } from '../helpers/integration-setup.js';
 import { insertAlertRule } from '../../repositories/alert-rules-repository.js';
@@ -9,13 +9,11 @@ import {
   updateAlert,
   findActiveAlertByRuleAndAgent,
 } from '../../repositories/alerts-repository.js';
-
-const DB_URL = process.env.DATABASE_URL ?? 'postgresql://it_agents:it_agents_dev_2026@localhost:5432/it_agents';
-const itReal = DB_URL ? it : it.skip;
+import { describeIfDb, itIfDb } from '../helpers/db-availability.js';
 
 const TEST_TENANT = 'eeeeeeee-0000-0000-0000-111111111111';
 
-describe('alerts-repository integration', () => {
+describeIfDb('alerts-repository integration', () => {
   let pool: pg.Pool;
   let agentId: string;
   let ruleId: string;
@@ -50,7 +48,7 @@ describe('alerts-repository integration', () => {
     await pool.end();
   });
 
-  itReal('should insert an alert with ai_analysis null by default', async () => {
+  itIfDb('should insert an alert with ai_analysis null by default', async () => {
     const alert = await insertAlert(pool, TEST_TENANT, {
       tenant_id: TEST_TENANT,
       agent_id: agentId,
@@ -69,7 +67,7 @@ describe('alerts-repository integration', () => {
     expect(alert.metric_value).toBe(95.5);
   });
 
-  itReal('should update alert status from active to resolved', async () => {
+  itIfDb('should update alert status from active to resolved', async () => {
     const alert = await insertAlert(pool, TEST_TENANT, {
       tenant_id: TEST_TENANT,
       agent_id: agentId,
@@ -90,7 +88,7 @@ describe('alerts-repository integration', () => {
     expect(resolved!.resolved_at).not.toBeNull();
   });
 
-  itReal('should update alert with ai_analysis text', async () => {
+  itIfDb('should update alert with ai_analysis text', async () => {
     const alert = await insertAlert(pool, TEST_TENANT, {
       tenant_id: TEST_TENANT,
       agent_id: agentId,
@@ -112,7 +110,7 @@ describe('alerts-repository integration', () => {
     expect(updated!.analyzed_at).not.toBeNull();
   });
 
-  itReal('should find active alert by rule and agent', async () => {
+  itIfDb('should find active alert by rule and agent', async () => {
     const alert = await insertAlert(pool, TEST_TENANT, {
       tenant_id: TEST_TENANT,
       agent_id: agentId,
@@ -129,7 +127,7 @@ describe('alerts-repository integration', () => {
     expect(found!.status).toBe('active');
   });
 
-  itReal('should list alerts filtered by status', async () => {
+  itIfDb('should list alerts filtered by status', async () => {
     const alerts = await listAlerts(pool, TEST_TENANT, { status: 'active' });
 
     expect(alerts.length).toBeGreaterThan(0);

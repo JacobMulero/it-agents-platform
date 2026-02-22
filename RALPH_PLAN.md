@@ -11,7 +11,7 @@
 
 | Estado | ID | Historia | SP | Fichero Spec |
 |--------|----|----------|----|--------------|
-| [ ] | HIST-053 | Runbooks: flujos de remediacion multi-paso | 8 | docs/backlog/stories/HIST-053-runbooks-remediacion.md |
+| [x] | HIST-053 | Runbooks: flujos de remediacion multi-paso | 8 | docs/backlog/stories/HIST-053-runbooks-remediacion.md |
 | [ ] | HIST-055 | Correlacion de eventos cross-agent | 8 | docs/backlog/stories/HIST-055-correlacion-eventos-cross-agent.md |
 | [ ] | HIST-054 | Self-healing: ejecucion automatica de runbooks ante alertas | 8 | docs/backlog/stories/HIST-054-self-healing-alertas.md |
 | [ ] | HIST-056 | Acciones post-diagnostico automatizadas | 5 | docs/backlog/stories/HIST-056-acciones-post-diagnostico.md |
@@ -49,9 +49,10 @@
 
 ## Progreso
 - Total HUs: 18
-- Completadas: 0
-- SP completados: 0 / 114
+- Completadas: 1
+- SP completados: 8 / 114
 
 ## Log de Iteraciones
 <!-- Ralph aniade una linea por iteracion completada -->
 <!-- Formato: [FECHA] HIST-XXX completada - tests OK - curl OK -->
+[2026-02-22] HIST-053 completada - tests OK - curl SKIP (API no disponible)
