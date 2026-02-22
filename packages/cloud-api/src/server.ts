@@ -22,6 +22,7 @@ import { createVulnerabilitiesRouter } from './routes/vulnerabilities.js';
 import { createDependenciesRouter } from './routes/dependencies.js';
 import { createTenantSettingsRouter } from './routes/tenant-settings-routes.js';
 import { createDiagnosticsRouter } from './routes/diagnostics.js';
+import { createNotificationsRouter } from './routes/notifications.js';
 import { executeDiagnosticRecommendation } from './services/diagnostics/recommendation-execution-service.js';
 import { createRunbooksRouter } from './routes/runbooks.js';
 import { createRunbookExecutionEngine, createDefaultCommandExecutor } from './services/runbooks/runbook-execution-engine.js';
@@ -49,6 +50,7 @@ import { getOperationalMetricsSummary, exportOperationalMetricsCsv } from './ser
 import { getApprovalPolicy, updateApprovalPolicy } from './services/approval-policy-service.js';
 import { listIncidents, getIncidentDetail, acknowledgeIncident } from './services/incidents/incident-service.js';
 import { buildComplianceReport } from './services/audit-log-service.js';
+import { createNotificationService } from './services/notifications/notification-service.js';
 import { withTenantContext } from './db/tenant-context.js';
 import type { CommandQueueDeps } from './services/command-queue-service.js';
 import type { ScheduledTaskServiceDeps } from './services/scheduled-task-service.js';
@@ -97,6 +99,10 @@ export function createApp(pool?: pg.Pool, deps?: AppDeps): express.Application {
             req.tenantId = tenantHeader;
           }
         }
+        const userHeader = req.headers['x-user-id'] as string | undefined;
+        if (userHeader) {
+          req.userId = userHeader;
+        }
         // Dev/testing bypass for userRole via x-user-role header
         const roleHeader = req.headers['x-user-role'] as string | undefined;
         if (roleHeader && ['admin', 'operator', 'viewer'].includes(roleHeader)) {
@@ -123,6 +129,26 @@ export function createApp(pool?: pg.Pool, deps?: AppDeps): express.Application {
         if (role) req.userRole = role;
       } catch {
         // If DB lookup fails, leave userRole unset (routes will deny admin access)
+      }
+      next();
+    });
+
+    app.use(async (req, _res, next) => {
+      if (req.userId || !req.tenantId || !req.auth?.oid || !pool) {
+        next();
+        return;
+      }
+      try {
+        const userId = await withTenantContext(pool, req.tenantId, async (client) => {
+          const result = await client.query<{ id: string }>(
+            'SELECT id FROM users WHERE entra_id = $1 LIMIT 1',
+            [req.auth!.oid],
+          );
+          return result.rows[0]?.id ?? null;
+        });
+        if (userId) req.userId = userId;
+      } catch {
+        // ignore user lookup failures
       }
       next();
     });
@@ -424,6 +450,19 @@ export function createApp(pool?: pg.Pool, deps?: AppDeps): express.Application {
           return config;
         });
       },
+    }));
+
+    const notificationService = createNotificationService({
+      pool,
+      logger: deps.logger as { info: Function; warn?: Function; error: Function },
+    });
+
+    app.use(createNotificationsRouter({
+      getPreferences: (tenantId, userId) => notificationService.getPreferences(tenantId, userId),
+      updatePreferences: (tenantId, userId, updates) => notificationService.updatePreferences(tenantId, userId, updates),
+      sendTestEmail: (tenantId, userId) => notificationService.sendTestEmail(tenantId, userId),
+      listLogs: (tenantId, filters) => notificationService.listLogs(tenantId, filters),
+      unsubscribe: (tenantId, token) => notificationService.unsubscribe(tenantId, token),
     }));
   }
 

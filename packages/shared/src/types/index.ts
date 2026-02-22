@@ -111,3 +111,15 @@ export type {
   ServiceDependencyNode,
   ServiceDependencyGraph,
 } from './dependencies.js';
+export type {
+  NotificationDigestFrequency,
+  NotificationPreferenceKey,
+  NotificationPreferences,
+  NotificationPreferencesUpdate,
+  NotificationLogStatus,
+  EmailProviderType,
+  NotificationLogEntry,
+  NotificationLogFilters,
+  NotificationDigestSummary,
+  NotificationDigest,
+} from './notification.js';

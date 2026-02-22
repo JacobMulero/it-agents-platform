@@ -114,6 +114,19 @@ export type {
 } from './types/dependencies.js';
 
 export type {
+  NotificationDigestFrequency,
+  NotificationPreferenceKey,
+  NotificationPreferences,
+  NotificationPreferencesUpdate,
+  NotificationLogStatus,
+  EmailProviderType,
+  NotificationLogEntry,
+  NotificationLogFilters,
+  NotificationDigestSummary,
+  NotificationDigest,
+} from './types/notification.js';
+
+export type {
   AlertSeverity,
   AlertStatus,
   AlertRuleType,
