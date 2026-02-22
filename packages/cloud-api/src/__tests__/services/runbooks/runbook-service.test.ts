@@ -6,10 +6,10 @@ import {
 import type { RunbookServiceDeps } from '../../../services/runbooks/runbook-service.js';
 import type { RunbookRow, RunbookExecutionRow } from '../../../repositories/runbook-repository.js';
 
-const TENANT_ID = 'tenant-001';
-const RUNBOOK_ID = 'runbook-001';
-const EXEC_ID = 'exec-001';
-const AGENT_ID = 'agent-001';
+const TENANT_ID = '00000000-0000-0000-0000-000000000001';
+const RUNBOOK_ID = '33000000-0000-0000-0000-000000000001';
+const EXEC_ID = '44000000-0000-0000-0000-000000000001';
+const AGENT_ID = '11000000-0000-0000-0000-000000000001';
 
 const BASE_RUNBOOK: RunbookRow = {
   id: RUNBOOK_ID,
@@ -66,7 +66,10 @@ import {
 } from '../../../repositories/runbook-repository.js';
 
 function createDeps(): RunbookServiceDeps {
-  const mockClient = { query: vi.fn(), release: vi.fn() };
+  const mockClient = {
+    query: vi.fn().mockResolvedValue({ rows: [{ id: AGENT_ID }] }),
+    release: vi.fn(),
+  };
   return {
     pool: {
       connect: vi.fn().mockResolvedValue(mockClient),

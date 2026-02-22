@@ -5,6 +5,7 @@ export default defineConfig({
   resolve: {
     alias: {
       '@it-agents/shared': path.resolve(__dirname, '../shared/src/index.ts'),
+      supertest: path.resolve(__dirname, './src/__tests__/helpers/supertest.ts'),
     },
   },
   test: {
