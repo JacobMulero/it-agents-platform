@@ -15,6 +15,9 @@ import { createAlertRulesRouter } from './routes/alert-rules.js';
 import { createMetricsRouter } from './routes/metrics.js';
 import { createTenantSettingsRouter } from './routes/tenant-settings-routes.js';
 import { createDiagnosticsRouter } from './routes/diagnostics.js';
+import { createRunbooksRouter } from './routes/runbooks.js';
+import { createRunbookExecutionEngine, createDefaultCommandExecutor } from './services/runbooks/runbook-execution-engine.js';
+import { findRunbookById, findRunbookExecutionById, updateRunbookExecution } from './repositories/runbook-repository.js';
 import {
   createDiagnostic,
   updateDiagnosticStatus,
@@ -126,29 +129,66 @@ export function createApp(pool?: pg.Pool, deps?: AppDeps): express.Application {
       logger: deps.logger as ExecuteTemplateServiceDeps['logger'],
     };
 
+    const runbookLogger = {
+      info: deps.logger.info,
+      error: deps.logger.error,
+      warn: (deps.logger as { warn?: Function }).warn ?? deps.logger.info,
+    };
+
+    const runbookEngine = createRunbookExecutionEngine({
+      store: {
+        getExecution: (tenantId, executionId) => findRunbookExecutionById(pool, tenantId, executionId),
+        updateExecution: (tenantId, executionId, updates) => updateRunbookExecution(pool, tenantId, executionId, updates),
+        getRunbook: (tenantId, runbookId) => findRunbookById(pool, tenantId, runbookId),
+      },
+      commandExecutor: createDefaultCommandExecutor({
+        pool,
+        publishToServiceBus: deps.publishToServiceBus,
+        logger: runbookLogger,
+      }),
+      logger: runbookLogger,
+    });
+
     // Core routes
     app.use(createAgentsRouter(pool));
     app.use(createRegistrationTokensRouter(pool));
     app.use(createCommandsRouter(pool, queueDeps));
     app.use(createTasksRouter(taskServiceDeps));
     app.use(createTemplatesRouter(templateServiceDeps));
+    app.use(createRunbooksRouter({
+      pool,
+      publishToServiceBus: deps.publishToServiceBus,
+      logger: runbookLogger,
+    }));
 
     // Approval routes
     app.use(createApprovalRequestsRouter({
       findPendingByTenant: (tenantId, opts) => findPendingByTenant(pool, tenantId, opts),
       findApprovalById: (tenantId, id) => findApprovalById(pool, tenantId, id),
-      processDecision: (req) => processDecision(
-        {
-          updateDecision: async (tenantId, requestId, input) => {
-            const { updateDecision } = await import('./repositories/approval-request-repository.js');
-            return updateDecision(pool, tenantId, requestId, input);
+      processDecision: async (req) => {
+        const result = await processDecision(
+          {
+            updateDecision: async (tenantId, requestId, input) => {
+              const { updateDecision } = await import('./repositories/approval-request-repository.js');
+              return updateDecision(pool, tenantId, requestId, input);
+            },
+            findApprovalById: (tenantId, requestId) => findApprovalById(pool, tenantId, requestId),
+            publishToServiceBus: deps.publishToServiceBus,
+            logger: deps.logger as { info: (...args: unknown[]) => void; warn: (...args: unknown[]) => void; error: (...args: unknown[]) => void },
           },
-          findApprovalById: (tenantId, requestId) => findApprovalById(pool, tenantId, requestId),
-          publishToServiceBus: deps.publishToServiceBus,
-          logger: deps.logger as { info: (...args: unknown[]) => void; warn: (...args: unknown[]) => void; error: (...args: unknown[]) => void },
-        },
-        req,
-      ),
+          req,
+        );
+
+        if (result.ok && result.data?.context?.execution_id) {
+          await runbookEngine.resumeExecution({
+            tenantId: req.tenantId,
+            executionId: String(result.data.context.execution_id),
+            decision: req.decision,
+          });
+        }
+
+        return result;
+      },
     }));
 
     // Audit routes

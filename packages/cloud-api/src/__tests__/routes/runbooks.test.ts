@@ -91,7 +91,7 @@ function createTestApp() {
   return app;
 }
 
-describe('runbooks routes', () => {
+describe('HIST-053 runbooks routes', () => {
   let app: express.Application;
 
   beforeEach(() => {
@@ -137,6 +137,27 @@ describe('runbooks routes', () => {
               on_failure: 'stop',
               max_retries: 3,
               timeout_seconds: 5,
+              requires_approval: false,
+            },
+          ],
+        });
+
+      expect(res.status).toBe(400);
+    });
+
+    it('should reject empty prompt', async () => {
+      const res = await request(app)
+        .post('/runbooks')
+        .send({
+          name: 'Empty prompt',
+          steps: [
+            {
+              order: 1,
+              name: 'Step',
+              prompt: '',
+              on_failure: 'stop',
+              max_retries: 3,
+              timeout_seconds: 300,
               requires_approval: false,
             },
           ],

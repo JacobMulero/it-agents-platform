@@ -32,3 +32,15 @@ export type {
   TaskResult,
   TaskScheduleFile,
 } from './task.js';
+export type {
+  Runbook,
+  RunbookStep,
+  RunbookStepCondition,
+  RunbookConditionType,
+  RunbookFailureAction,
+  RunbookTrigger,
+  RunbookExecution,
+  RunbookExecutionStatus,
+  RunbookStepStatus,
+  StepResult,
+} from './runbooks.js';

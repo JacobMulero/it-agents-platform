@@ -54,7 +54,8 @@ export function createAgentsRouter(pool: pg.Pool): RouterType {
     }
 
     const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-    if (!UUID_RE.test(req.params.id)) {
+    const agentId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+    if (!UUID_RE.test(agentId)) {
       res.status(404).json({
         error: { code: 'NOT_FOUND', message: 'Agent not found' },
       });
@@ -63,9 +64,7 @@ export function createAgentsRouter(pool: pg.Pool): RouterType {
 
     try {
       const agent = await withTenantContext(pool, tenantId, async (client) => {
-        const result = await client.query('SELECT * FROM agents WHERE id = $1', [
-          req.params.id,
-        ]);
+        const result = await client.query('SELECT * FROM agents WHERE id = $1', [agentId]);
         return result.rows[0] ?? null;
       });
 

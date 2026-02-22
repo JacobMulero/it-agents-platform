@@ -11,6 +11,7 @@ import {
   listRunbooks,
   createRunbookExecution,
   updateRunbookExecutionStatus,
+  listRunbookExecutions,
 } from '../../repositories/runbook-repository.js';
 
 const DB_URL =
@@ -21,7 +22,7 @@ const itReal = DB_URL ? it : it.skip;
 const TEST_TENANT_A = 'bbbbbbbb-0000-0000-0000-111111111111';
 const TEST_TENANT_B = 'bbbbbbbb-0000-0000-0000-222222222222';
 
-describe('runbook-repository integration', () => {
+describe('HIST-053 runbook-repository integration', () => {
   let pool: pg.Pool;
   let agentIdA: string;
 
@@ -211,5 +212,52 @@ describe('runbook-repository integration', () => {
     );
     expect(updated?.status).toBe('completed');
     expect(updated?.completed_at).toBeTruthy();
+  });
+
+  itReal('should list execution history with filters', async () => {
+    const runbook = await createRunbook(pool, TEST_TENANT_A, {
+      name: 'History Runbook',
+      description: 'History',
+      steps: [
+        {
+          order: 1,
+          name: 'Run',
+          prompt: 'echo history',
+          on_failure: 'stop',
+          max_retries: 3,
+          timeout_seconds: 300,
+          requires_approval: false,
+          condition: { type: 'always' },
+        },
+      ],
+      enabled: true,
+    });
+
+    const executionRunning = await createRunbookExecution(pool, TEST_TENANT_A, {
+      runbook_id: runbook.id,
+      agent_id: agentIdA,
+      trigger: 'manual',
+      status: 'running',
+      current_step: 0,
+      step_results: [],
+    });
+
+    await updateRunbookExecutionStatus(
+      pool,
+      TEST_TENANT_A,
+      executionRunning.id,
+      'completed',
+    );
+
+    const { rows, total } = await listRunbookExecutions(
+      pool,
+      TEST_TENANT_A,
+      runbook.id,
+      { status: 'completed', agent_id: agentIdA },
+    );
+
+    expect(total).toBeGreaterThan(0);
+    expect(rows.every((r) => r.status === 'completed')).toBe(true);
+    expect(rows.every((r) => r.agent_id === agentIdA)).toBe(true);
   });
 });
