@@ -1,4 +1,4 @@
-import type { AlertRule, Alert } from '@it-agents/shared';
+import type { AlertRule, Alert, AlertResolvedBy } from '@it-agents/shared';
 import { evaluateThreshold } from './evaluators/threshold-evaluator.js';
 import type { MetricDataPoint } from './evaluators/threshold-evaluator.js';
 
@@ -7,7 +7,7 @@ export interface EvaluationJobDeps {
   queryMetrics: (tenantId: string, agentId: string, metricName: string, fromSeconds: number) => Promise<MetricDataPoint[]>;
   findActiveAlert: (tenantId: string, ruleId: string, agentId: string) => Promise<Partial<Alert> | null>;
   createAlert: (rule: AlertRule, agentId: string, value: number) => Promise<Partial<Alert>>;
-  resolveAlert: (alertId: string) => Promise<Partial<Alert>>;
+  resolveAlert: (alertId: string, resolvedBy?: AlertResolvedBy) => Promise<Partial<Alert>>;
   emitAlertFired: (alert: Partial<Alert>, rule: AlertRule) => void;
   correlateIncidents?: (tenantId: string) => Promise<void>;
   logger: {
@@ -88,7 +88,8 @@ export class AlertEvaluationJob {
       // Already active -> no-op
     } else {
       if (existingAlert) {
-        await this.deps.resolveAlert(existingAlert.id!);
+        const resolvedBy = existingAlert.remediation_status === 'succeeded' ? 'self-healing' : undefined;
+        await this.deps.resolveAlert(existingAlert.id!, resolvedBy);
         this.deps.logger.info(
           { rule_id: rule.id, agent_id: agentId, alert_id: existingAlert.id },
           'Alert auto-resolved',

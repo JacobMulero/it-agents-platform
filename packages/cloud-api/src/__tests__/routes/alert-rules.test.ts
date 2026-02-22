@@ -20,6 +20,9 @@ const sampleRule: AlertRule = {
   auto_analyze: false,
   analysis_prompt: null,
   last_analysis_at: null,
+  remediation_runbook_id: null,
+  remediation_policy: 'notify-only',
+  remediation_cooldown_minutes: 30,
   created_at: '2026-02-18T00:00:00Z',
   updated_at: '2026-02-18T00:00:00Z',
 };

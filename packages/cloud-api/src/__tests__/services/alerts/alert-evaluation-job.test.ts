@@ -19,6 +19,9 @@ function makeRule(overrides: Record<string, unknown> = {}) {
     auto_analyze: false,
     analysis_prompt: null,
     last_analysis_at: null,
+    remediation_runbook_id: null,
+    remediation_policy: 'notify-only' as const,
+    remediation_cooldown_minutes: 30,
     created_at: '2026-02-18T00:00:00Z',
     updated_at: '2026-02-18T00:00:00Z',
     ...overrides,
@@ -75,7 +78,7 @@ describe('AlertEvaluationJob', () => {
     const job = new AlertEvaluationJob(deps);
     await job.evaluate();
 
-    expect(deps.resolveAlert).toHaveBeenCalledWith(activeAlert.id);
+    expect(deps.resolveAlert).toHaveBeenCalledWith(activeAlert.id, undefined);
     expect(deps.createAlert).not.toHaveBeenCalled();
   });
 

@@ -7,6 +7,15 @@ export type AlertStatus = 'active' | 'resolved' | 'acknowledged' | 'suppressed';
 /** Types of alert evaluation rules */
 export type AlertRuleType = 'threshold' | 'absence' | 'change';
 
+/** Policy for self-healing remediation */
+export type RemediationPolicy = 'auto-execute' | 'require-approval' | 'notify-only';
+
+/** Remediation execution status for an alert */
+export type RemediationStatus = 'pending' | 'running' | 'succeeded' | 'failed' | 'skipped';
+
+/** Resolution source when an alert is auto-resolved */
+export type AlertResolvedBy = 'self-healing' | 'manual' | 'system';
+
 /** Supported comparison operators for threshold rules */
 export type ThresholdOperator = '>' | '>=' | '<' | '<=' | '==';
 
@@ -56,6 +65,12 @@ export interface AlertRule {
   analysis_prompt: string | null;
   /** When the last IA analysis was triggered for this rule */
   last_analysis_at: string | null;
+  /** Optional remediation runbook linked to this rule */
+  remediation_runbook_id?: string | null;
+  /** Self-healing policy */
+  remediation_policy: RemediationPolicy;
+  /** Cooldown window before re-executing remediation (minutes) */
+  remediation_cooldown_minutes: number;
   created_at: string;
   updated_at: string;
 }
@@ -73,6 +88,9 @@ export interface CreateAlertRuleInput {
   enabled?: boolean;
   auto_analyze?: boolean;
   analysis_prompt?: string | null;
+  remediation_runbook_id?: string | null;
+  remediation_policy?: RemediationPolicy;
+  remediation_cooldown_minutes?: number;
 }
 
 /** A fired alert instance */
@@ -98,10 +116,16 @@ export interface Alert {
   analyzed_at: string | null;
   /** ID of the command sent for AI analysis (for correlation) */
   analysis_command_id: string | null;
+  /** Self-healing remediation status */
+  remediation_status: RemediationStatus | null;
+  /** Error details when remediation fails */
+  remediation_error: string | null;
   /** Number of times this alert has flapped */
   flap_count: number;
   fired_at: string;
   resolved_at: string | null;
+  /** Source of resolution when auto-resolved */
+  resolved_by: AlertResolvedBy | null;
   acknowledged_at: string | null;
   acknowledged_by: string | null;
   created_at: string;

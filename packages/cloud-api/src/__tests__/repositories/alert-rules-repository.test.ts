@@ -54,6 +54,8 @@ describeIfDb('alert-rules-repository integration', () => {
     expect(rule.auto_analyze).toBe(false);
     expect(rule.analysis_prompt).toBeNull();
     expect(rule.last_analysis_at).toBeNull();
+    expect(rule.remediation_policy).toBe('notify-only');
+    expect(rule.remediation_cooldown_minutes).toBe(30);
   });
 
   itIfDb('should insert a rule with auto_analyze = true and custom prompt', async () => {

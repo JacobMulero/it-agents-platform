@@ -1,5 +1,12 @@
 import type pg from 'pg';
-import type { AlertRule, AlertSeverity, AlertRuleType, AlertCondition, CreateAlertRuleInput } from '@it-agents/shared';
+import type {
+  AlertRule,
+  AlertSeverity,
+  AlertRuleType,
+  AlertCondition,
+  CreateAlertRuleInput,
+  RemediationPolicy,
+} from '@it-agents/shared';
 import { withTenantContext } from '../db/tenant-context.js';
 
 export interface AlertRuleRow {
@@ -17,6 +24,9 @@ export interface AlertRuleRow {
   auto_analyze: boolean;
   analysis_prompt: string | null;
   last_analysis_at: string | null;
+  remediation_runbook_id: string | null;
+  remediation_policy: RemediationPolicy;
+  remediation_cooldown_minutes: number;
   created_at: string;
   updated_at: string;
 }
@@ -37,6 +47,9 @@ function rowToAlertRule(row: AlertRuleRow): AlertRule {
     auto_analyze: row.auto_analyze,
     analysis_prompt: row.analysis_prompt,
     last_analysis_at: row.last_analysis_at ? new Date(row.last_analysis_at).toISOString() : null,
+    remediation_runbook_id: row.remediation_runbook_id,
+    remediation_policy: row.remediation_policy ?? 'notify-only',
+    remediation_cooldown_minutes: row.remediation_cooldown_minutes ?? 30,
     created_at: new Date(row.created_at).toISOString(),
     updated_at: new Date(row.updated_at).toISOString(),
   };
@@ -51,8 +64,9 @@ export async function insertAlertRule(
     const { rows } = await client.query<AlertRuleRow>(
       `INSERT INTO alert_rules
          (tenant_id, agent_id, name, description, metric_name, type, condition,
-          duration_seconds, severity, enabled, auto_analyze, analysis_prompt)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
+          duration_seconds, severity, enabled, auto_analyze, analysis_prompt,
+          remediation_runbook_id, remediation_policy, remediation_cooldown_minutes)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)
        RETURNING *`,
       [
         tenantId,
@@ -67,6 +81,9 @@ export async function insertAlertRule(
         input.enabled ?? true,
         input.auto_analyze ?? false,
         input.analysis_prompt ?? null,
+        input.remediation_runbook_id ?? null,
+        input.remediation_policy ?? 'notify-only',
+        input.remediation_cooldown_minutes ?? 30,
       ],
     );
     return rowToAlertRule(rows[0]);
@@ -118,6 +135,9 @@ export interface UpdateAlertRuleInput {
   auto_analyze?: boolean;
   analysis_prompt?: string | null;
   last_analysis_at?: string | null;
+  remediation_runbook_id?: string | null;
+  remediation_policy?: RemediationPolicy;
+  remediation_cooldown_minutes?: number;
 }
 
 export async function updateAlertRule(
@@ -138,6 +158,9 @@ export async function updateAlertRule(
     if (input.auto_analyze !== undefined) { sets.push(`auto_analyze = $${idx++}`); params.push(input.auto_analyze); }
     if ('analysis_prompt' in input) { sets.push(`analysis_prompt = $${idx++}`); params.push(input.analysis_prompt ?? null); }
     if ('last_analysis_at' in input) { sets.push(`last_analysis_at = $${idx++}`); params.push(input.last_analysis_at ? new Date(input.last_analysis_at) : null); }
+    if ('remediation_runbook_id' in input) { sets.push(`remediation_runbook_id = $${idx++}`); params.push(input.remediation_runbook_id ?? null); }
+    if (input.remediation_policy !== undefined) { sets.push(`remediation_policy = $${idx++}`); params.push(input.remediation_policy); }
+    if (input.remediation_cooldown_minutes !== undefined) { sets.push(`remediation_cooldown_minutes = $${idx++}`); params.push(input.remediation_cooldown_minutes); }
 
     params.push(id); // WHERE id = $N
 

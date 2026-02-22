@@ -37,6 +37,11 @@ export type {
   TaskScheduleFile,
 } from './task.js';
 export type {
+  RemediationPolicy,
+  RemediationStatus,
+  AlertResolvedBy,
+} from './alert.js';
+export type {
   Runbook,
   RunbookStep,
   RunbookStepCondition,

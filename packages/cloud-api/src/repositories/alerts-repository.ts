@@ -1,5 +1,5 @@
 import type pg from 'pg';
-import type { Alert, AlertStatus, AlertSeverity } from '@it-agents/shared';
+import type { Alert, AlertStatus, AlertSeverity, RemediationStatus, AlertResolvedBy } from '@it-agents/shared';
 import { withTenantContext } from '../db/tenant-context.js';
 
 export interface AlertRow {
@@ -17,9 +17,12 @@ export interface AlertRow {
   ai_analysis: string | null;
   analyzed_at: string | null;
   analysis_command_id: string | null;
+  remediation_status: RemediationStatus | null;
+  remediation_error: string | null;
   flap_count: number;
   fired_at: string;
   resolved_at: string | null;
+  resolved_by: AlertResolvedBy | null;
   acknowledged_at: string | null;
   acknowledged_by: string | null;
   created_at: string;
@@ -41,9 +44,12 @@ function rowToAlert(row: AlertRow): Alert {
     ai_analysis: row.ai_analysis,
     analyzed_at: row.analyzed_at ? new Date(row.analyzed_at).toISOString() : null,
     analysis_command_id: row.analysis_command_id,
+    remediation_status: row.remediation_status,
+    remediation_error: row.remediation_error,
     flap_count: row.flap_count,
     fired_at: new Date(row.fired_at).toISOString(),
     resolved_at: row.resolved_at ? new Date(row.resolved_at).toISOString() : null,
+    resolved_by: row.resolved_by,
     acknowledged_at: row.acknowledged_at ? new Date(row.acknowledged_at).toISOString() : null,
     acknowledged_by: row.acknowledged_by,
     created_at: new Date(row.created_at).toISOString(),
@@ -138,6 +144,7 @@ export async function listAlerts(
 export interface UpdateAlertInput {
   status?: AlertStatus;
   resolved_at?: string | null;
+  resolved_by?: AlertResolvedBy | null;
   acknowledged_at?: string | null;
   acknowledged_by?: string | null;
   incident_id?: string | null;
@@ -145,6 +152,8 @@ export interface UpdateAlertInput {
   analyzed_at?: string | null;
   analysis_command_id?: string | null;
   flap_count?: number;
+  remediation_status?: RemediationStatus | null;
+  remediation_error?: string | null;
 }
 
 export async function updateAlert(
@@ -160,6 +169,7 @@ export async function updateAlert(
 
     if (input.status !== undefined) { sets.push(`status = $${idx++}`); params.push(input.status); }
     if ('resolved_at' in input) { sets.push(`resolved_at = $${idx++}`); params.push(input.resolved_at ? new Date(input.resolved_at) : null); }
+    if ('resolved_by' in input) { sets.push(`resolved_by = $${idx++}`); params.push(input.resolved_by ?? null); }
     if ('acknowledged_at' in input) { sets.push(`acknowledged_at = $${idx++}`); params.push(input.acknowledged_at ? new Date(input.acknowledged_at) : null); }
     if ('acknowledged_by' in input) { sets.push(`acknowledged_by = $${idx++}`); params.push(input.acknowledged_by); }
     if ('incident_id' in input) { sets.push(`incident_id = $${idx++}`); params.push(input.incident_id ?? null); }
@@ -167,6 +177,8 @@ export async function updateAlert(
     if ('analyzed_at' in input) { sets.push(`analyzed_at = $${idx++}`); params.push(input.analyzed_at ? new Date(input.analyzed_at) : null); }
     if ('analysis_command_id' in input) { sets.push(`analysis_command_id = $${idx++}`); params.push(input.analysis_command_id); }
     if (input.flap_count !== undefined) { sets.push(`flap_count = $${idx++}`); params.push(input.flap_count); }
+    if ('remediation_status' in input) { sets.push(`remediation_status = $${idx++}`); params.push(input.remediation_status ?? null); }
+    if ('remediation_error' in input) { sets.push(`remediation_error = $${idx++}`); params.push(input.remediation_error ?? null); }
 
     if (sets.length === 0) return findAlertById(pool, tenantId, id);
 
