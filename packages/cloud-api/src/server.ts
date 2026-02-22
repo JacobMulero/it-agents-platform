@@ -17,6 +17,7 @@ import { createIncidentsRouter } from './routes/incidents.js';
 import { createMetricsRouter } from './routes/metrics.js';
 import { createOperationalMetricsRouter } from './routes/operational-metrics.js';
 import { createInventoryRouter } from './routes/inventory.js';
+import { createVulnerabilitiesRouter } from './routes/vulnerabilities.js';
 import { createTenantSettingsRouter } from './routes/tenant-settings-routes.js';
 import { createDiagnosticsRouter } from './routes/diagnostics.js';
 import { executeDiagnosticRecommendation } from './services/diagnostics/recommendation-execution-service.js';
@@ -39,6 +40,7 @@ import { listAlerts, findAlertById, updateAlert } from './repositories/alerts-re
 import { insertAlertRule, listAlertRules, findAlertRuleById, updateAlertRule, deleteAlertRule } from './repositories/alert-rules-repository.js';
 import { queryMetrics } from './repositories/metrics-repository.js';
 import { getLatestSnapshotWithSummary, listInventoryChangeHistory, searchInventory } from './services/inventory/inventory-service.js';
+import { listAgentVulnerabilities, listTenantVulnerabilities, getVulnerabilitySummary, searchVulnerabilityByCve } from './repositories/vulnerability-repository.js';
 import { getOperationalMetricsSummary, exportOperationalMetricsCsv } from './services/metrics/operational-metrics-service.js';
 import { getApprovalPolicy, updateApprovalPolicy } from './services/approval-policy-service.js';
 import { listIncidents, getIncidentDetail, acknowledgeIncident } from './services/incidents/incident-service.js';
@@ -305,6 +307,14 @@ export function createApp(pool?: pg.Pool, deps?: AppDeps): express.Application {
         tenantId,
         term,
       ),
+    }));
+
+    // Vulnerabilities routes
+    app.use(createVulnerabilitiesRouter({
+      listAgentVulnerabilities: (tenantId, agentId) => listAgentVulnerabilities(pool, tenantId, agentId),
+      listTenantVulnerabilities: (tenantId, opts) => listTenantVulnerabilities(pool, tenantId, opts),
+      getSummary: (tenantId) => getVulnerabilitySummary(pool, tenantId),
+      searchByCve: (tenantId, cveId) => searchVulnerabilityByCve(pool, tenantId, cveId),
     }));
 
     // Operational metrics routes

@@ -10,6 +10,7 @@ import { CommandsPage } from '../pages/commands/CommandsPage.js';
 import { ScheduledTasksPage } from '../pages/ScheduledTasks/index.js';
 import { ApprovalsPage } from '../pages/approvals/ApprovalsPage.js';
 import { OperationsPage } from '../pages/operations/OperationsPage.js';
+import { VulnerabilitiesPage } from '../pages/vulnerabilities/index.js';
 import { DiagnosticPageWrapper } from '../pages/diagnostics/DiagnosticPageWrapper.js';
 import { UsersPageWrapper } from '../pages/settings/UsersPageWrapper.js';
 import { SettingsPageWrapper } from '../pages/settings/SettingsPageWrapper.js';
@@ -36,6 +37,7 @@ export const router = createBrowserRouter([
       { path: 'tasks', element: <ScheduledTasksPage /> },
       { path: 'approvals', element: <ApprovalsPage /> },
       { path: 'operations', element: <OperationsPage /> },
+      { path: 'vulnerabilities', element: <VulnerabilitiesPage /> },
       { path: 'agents/:id/diagnostics', element: <DiagnosticPageWrapper /> },
       { path: 'settings', element: <SettingsPageWrapper /> },
       { path: 'settings/users', element: <UsersPageWrapper /> },

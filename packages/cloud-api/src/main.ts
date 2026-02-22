@@ -12,6 +12,7 @@ import { provisionTopology } from './infra/service-bus/provisioner.js';
 import { startRegistrationListener } from './services/registration/registration-processor.js';
 import { startResultHandler } from './handlers/command-result-handler.js';
 import { startCommandExpiryJob } from './jobs/command-expiry-job.js';
+import { startVulnerabilityScanJob, buildVulnerabilityScanFn } from './jobs/vulnerability-scan-job.js';
 import { startTtlChecker } from './services/heartbeat/ttl-checker.js';
 import { startHeartbeatListener } from './listeners/heartbeat-listener.js';
 import { startInventoryListener } from './listeners/inventory-listener.js';
@@ -216,6 +217,11 @@ async function main() {
     checkIntervalMs: 30_000,
   });
 
+  const vulnerabilityJob = startVulnerabilityScanJob({
+    logger,
+    scanFn: buildVulnerabilityScanFn({ pool, logger }),
+  });
+
   // Graceful shutdown
   async function shutdown() {
     logger.info('Shutting down...');
@@ -227,6 +233,7 @@ async function main() {
     inventoryListener.close();
     expiryJob.stop();
     ttlChecker.stop();
+    vulnerabilityJob.stop();
     for (const sender of senderCache.values()) {
       await sender.close();
     }

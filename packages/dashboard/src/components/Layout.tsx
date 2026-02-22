@@ -8,6 +8,7 @@ const NAV_ITEMS = [
   { label: 'Tasks', path: '/tasks' },
   { label: 'Approvals', path: '/approvals' },
   { label: 'Operaciones', path: '/operations' },
+  { label: 'Vulnerabilidades', path: '/vulnerabilities' },
   { label: 'Settings', path: '/settings' },
 ];
 

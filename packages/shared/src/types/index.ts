@@ -86,3 +86,10 @@ export type {
   InventoryItemType,
   InventoryChange,
 } from './inventory.js';
+export type {
+  VulnerabilitySeverity,
+  AgentVulnerability,
+  VulnerabilityListItem,
+  VulnerabilitySummary,
+  VulnerabilitySearchResult,
+} from './vulnerability.js';
