@@ -24,6 +24,7 @@ import { createTenantSettingsRouter } from './routes/tenant-settings-routes.js';
 import { createDiagnosticsRouter } from './routes/diagnostics.js';
 import { createNotificationsRouter } from './routes/notifications.js';
 import { createWebhooksRouter } from './routes/webhooks.js';
+import { createReportsRouter } from './routes/reports.js';
 import { executeDiagnosticRecommendation } from './services/diagnostics/recommendation-execution-service.js';
 import { createRunbooksRouter } from './routes/runbooks.js';
 import { createRunbookExecutionEngine, createDefaultCommandExecutor } from './services/runbooks/runbook-execution-engine.js';
@@ -52,10 +53,12 @@ import { getApprovalPolicy, updateApprovalPolicy } from './services/approval-pol
 import { listIncidents, getIncidentDetail, acknowledgeIncident } from './services/incidents/incident-service.js';
 import { buildComplianceReport } from './services/audit-log-service.js';
 import { createNotificationService } from './services/notifications/notification-service.js';
+import { createReportService } from './services/reports/report-service.js';
 import { withTenantContext } from './db/tenant-context.js';
 import type { CommandQueueDeps } from './services/command-queue-service.js';
 import type { ScheduledTaskServiceDeps } from './services/scheduled-task-service.js';
 import type { ExecuteTemplateServiceDeps } from './services/prompt-template-service.js';
+import { createReportSchedule, getReportHistoryById, listReportHistory } from './repositories/report-repository.js';
 
 export interface AppDeps {
   publishToServiceBus: (topicName: string, message: Record<string, unknown>) => Promise<void>;
@@ -464,6 +467,18 @@ export function createApp(pool?: pg.Pool, deps?: AppDeps): express.Application {
       sendTestEmail: (tenantId, userId) => notificationService.sendTestEmail(tenantId, userId),
       listLogs: (tenantId, filters) => notificationService.listLogs(tenantId, filters),
       unsubscribe: (tenantId, token) => notificationService.unsubscribe(tenantId, token),
+    }));
+
+    const reportService = createReportService({
+      pool,
+      logger: deps.logger as { info: Function; warn?: Function; error: Function },
+    });
+
+    app.use(createReportsRouter({
+      createSchedule: (tenantId, input) => createReportSchedule(pool, tenantId, input),
+      generateReport: (input) => reportService.generateReport(input),
+      listHistory: (tenantId, filters) => listReportHistory(pool, tenantId, filters),
+      getHistoryById: (tenantId, reportId) => getReportHistoryById(pool, tenantId, reportId),
     }));
 
     app.use(createWebhooksRouter({ pool, logger: deps.logger }));

@@ -132,6 +132,14 @@ export type {
   WebhookConfigInput,
   WebhookDeliveryLog,
 } from './types/webhook.js';
+export type {
+  ReportFrequency,
+  ReportSection,
+  ReportSchedule,
+  ReportScheduleInput,
+  ReportHistoryEntry,
+  ReportHistoryFilters,
+} from './types/report.js';
 
 export type {
   AlertSeverity,
