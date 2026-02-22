@@ -93,3 +93,13 @@ export type {
   VulnerabilitySummary,
   VulnerabilitySearchResult,
 } from './vulnerability.js';
+export type {
+  DependencyDiscoveryMethod,
+  DependencyChangeType,
+  ServiceDependencyInput,
+  ServiceDependencyIngestionPayload,
+  ServiceDependencyChange,
+  ServiceDependencyEdge,
+  ServiceDependencyNode,
+  ServiceDependencyGraph,
+} from './dependencies.js';
