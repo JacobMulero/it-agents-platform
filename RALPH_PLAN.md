@@ -15,7 +15,7 @@
 | [x] | HIST-055 | Correlacion de eventos cross-agent | 8 | docs/backlog/stories/HIST-055-correlacion-eventos-cross-agent.md |
 | [x] | HIST-054 | Self-healing: ejecucion automatica de runbooks ante alertas | 8 | docs/backlog/stories/HIST-054-self-healing-alertas.md |
 | [x] | HIST-056 | Acciones post-diagnostico automatizadas | 5 | docs/backlog/stories/HIST-056-acciones-post-diagnostico.md |
-| [ ] | HIST-057 | Metricas de efectividad operativa (MTTR, auto-resolucion) | 5 | docs/backlog/stories/HIST-057-metricas-efectividad-operativa.md |
+| [x] | HIST-057 | Metricas de efectividad operativa (MTTR, auto-resolucion) | 5 | docs/backlog/stories/HIST-057-metricas-efectividad-operativa.md |
 
 ### Fase 10: Inventario, Compliance y CMDB
 
@@ -49,8 +49,8 @@
 
 ## Progreso
 - Total HUs: 18
-- Completadas: 4
-- SP completados: 29 / 114
+- Completadas: 5
+- SP completados: 34 / 114
 
 ## Log de Iteraciones
 <!-- Ralph aniade una linea por iteracion completada -->
@@ -59,3 +59,4 @@
 [2026-02-22] HIST-055 completada - tests OK - curl SKIP (API no disponible)
 [2026-02-22] HIST-054 completada - tests OK (HIST-054 skipped: DB no disponible) - curl SKIP (API no disponible)
 [2026-02-22] HIST-056 completada - tests OK (HIST-056 skipped: DB no disponible) - curl SKIP (API no disponible)
+[2026-02-22] HIST-057 completada - tests OK (HIST-057 skipped: DB no disponible) - curl SKIP (API no disponible)

@@ -14,6 +14,7 @@ import { createAlertsRouter } from './routes/alerts.js';
 import { createAlertRulesRouter } from './routes/alert-rules.js';
 import { createIncidentsRouter } from './routes/incidents.js';
 import { createMetricsRouter } from './routes/metrics.js';
+import { createOperationalMetricsRouter } from './routes/operational-metrics.js';
 import { createTenantSettingsRouter } from './routes/tenant-settings-routes.js';
 import { createDiagnosticsRouter } from './routes/diagnostics.js';
 import { executeDiagnosticRecommendation } from './services/diagnostics/recommendation-execution-service.js';
@@ -34,6 +35,7 @@ import { findAuditLogs } from './services/approval-audit-service.js';
 import { listAlerts, findAlertById, updateAlert } from './repositories/alerts-repository.js';
 import { insertAlertRule, listAlertRules, findAlertRuleById, updateAlertRule, deleteAlertRule } from './repositories/alert-rules-repository.js';
 import { queryMetrics } from './repositories/metrics-repository.js';
+import { getOperationalMetricsSummary, exportOperationalMetricsCsv } from './services/metrics/operational-metrics-service.js';
 import { getApprovalPolicy, updateApprovalPolicy } from './services/approval-policy-service.js';
 import { listIncidents, getIncidentDetail, acknowledgeIncident } from './services/incidents/incident-service.js';
 import { withTenantContext } from './db/tenant-context.js';
@@ -266,6 +268,18 @@ export function createApp(pool?: pg.Pool, deps?: AppDeps): express.Application {
         });
         return result;
       },
+    }));
+
+    // Operational metrics routes
+    app.use(createOperationalMetricsRouter({
+      getOperationalMetrics: (tenantId, period, groupBy) => getOperationalMetricsSummary(
+        { pool },
+        { tenantId, period, groupBy },
+      ),
+      exportOperationalMetricsCsv: (tenantId, period) => exportOperationalMetricsCsv(
+        { pool },
+        { tenantId, period },
+      ),
     }));
 
     // Diagnostics routes

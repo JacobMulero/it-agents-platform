@@ -53,3 +53,14 @@ export type {
   RunbookStepStatus,
   StepResult,
 } from './runbooks.js';
+export type {
+  OperationalPeriod,
+  OperationalGroupBy,
+  OperationalMetricsTrendPoint,
+  OperationalMetricsSummary,
+  OperationalAgentBreakdownRow,
+  OperationalAlertTypeBreakdownRow,
+  OperationalRunbookBreakdownRow,
+  OperationalBreakdownRow,
+  OperationalMetricsBreakdown,
+} from './operational-metrics.js';
