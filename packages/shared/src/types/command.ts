@@ -21,6 +21,8 @@ export interface CommandPayload {
   timeout_seconds: number;
   /** ISO 8601 timestamp when command was created */
   readonly created_at: string;
+  /** Optional metadata for traceability */
+  metadata?: Record<string, unknown>;
 }
 
 /** Result reported by agent after command execution */

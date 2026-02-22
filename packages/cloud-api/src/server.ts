@@ -16,6 +16,7 @@ import { createIncidentsRouter } from './routes/incidents.js';
 import { createMetricsRouter } from './routes/metrics.js';
 import { createTenantSettingsRouter } from './routes/tenant-settings-routes.js';
 import { createDiagnosticsRouter } from './routes/diagnostics.js';
+import { executeDiagnosticRecommendation } from './services/diagnostics/recommendation-execution-service.js';
 import { createRunbooksRouter } from './routes/runbooks.js';
 import { createRunbookExecutionEngine, createDefaultCommandExecutor } from './services/runbooks/runbook-execution-engine.js';
 import { findRunbookById, findRunbookExecutionById, updateRunbookExecution } from './repositories/runbook-repository.js';
@@ -189,6 +190,40 @@ export function createApp(pool?: pg.Pool, deps?: AppDeps): express.Application {
           });
         }
 
+        if (result.ok && req.decision === 'approved') {
+          try {
+            const context = result.data.context as Record<string, unknown>;
+            const diagnosticId = context?.diagnostic_id as string | undefined;
+            const recommendationIndexRaw = context?.recommendation_index as number | string | undefined;
+            const agentId = context?.agent_id as string | undefined;
+
+            if (diagnosticId && agentId && recommendationIndexRaw !== undefined) {
+              const recommendationIndex = typeof recommendationIndexRaw === 'number'
+                ? recommendationIndexRaw
+                : parseInt(String(recommendationIndexRaw), 10);
+
+              if (!Number.isNaN(recommendationIndex)) {
+                await executeDiagnosticRecommendation(
+                  {
+                    pool,
+                    publishToServiceBus: deps.publishToServiceBus,
+                    logger: deps.logger as { info: Function; warn: Function; error: Function },
+                  },
+                  {
+                    tenantId: req.tenantId,
+                    diagnosticId,
+                    recommendationIndex,
+                    agentId,
+                    skipApproval: true,
+                  },
+                );
+              }
+            }
+          } catch (err) {
+            deps.logger.error({ err }, 'Failed to execute approved diagnostic recommendation');
+          }
+        }
+
         return result;
       },
     }));
@@ -260,6 +295,15 @@ export function createApp(pool?: pg.Pool, deps?: AppDeps): express.Application {
       getDiagnostic: (tenantId, id) => getDiagnostic(pool, tenantId, id),
       updateActionStatus: (tenantId, diagnosticId, actionIdx, status, modifiedCommand) =>
         updateDiagnosticActionStatus(pool, tenantId, diagnosticId, actionIdx, status, modifiedCommand),
+      executeRecommendation: (tenantId, diagnosticId, recommendationIndex, agentId) =>
+        executeDiagnosticRecommendation(
+          {
+            pool,
+            publishToServiceBus: deps.publishToServiceBus,
+            logger: deps.logger as { info: Function; warn: Function; error: Function },
+          },
+          { tenantId, diagnosticId, recommendationIndex, agentId },
+        ),
     }));
 
     // Tenant settings routes

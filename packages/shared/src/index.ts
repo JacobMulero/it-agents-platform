@@ -85,6 +85,7 @@ export type {
   IncidentCreatedEvent,
   IncidentUpdatedEvent,
   IncidentResolvedEvent,
+  RecommendationExecutedEvent,
 } from './types/ws-events.js';
 
 export { AgentStatusEnum } from './enums/agent-status.js';

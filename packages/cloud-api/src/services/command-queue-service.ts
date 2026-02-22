@@ -14,6 +14,7 @@ export interface QueueCommandInput {
   timeout_seconds?: number;
   ttl_seconds?: number;
   idempotency_key?: string;
+  metadata?: Record<string, unknown>;
 }
 
 export interface CommandQueueDeps {
@@ -49,6 +50,7 @@ export async function enqueueCommand(
       timeout_seconds: input.timeout_seconds,
       ttl_seconds: input.ttl_seconds,
       idempotency_key: idempotencyKey,
+      metadata: input.metadata,
     };
 
     const command = await createCommand(client, data);

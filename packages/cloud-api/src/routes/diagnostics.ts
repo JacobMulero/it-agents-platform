@@ -7,6 +7,11 @@ export interface DiagnosticsRouterDeps {
   listDiagnostics: (tenantId: string, agentId: string) => Promise<unknown[]>;
   getDiagnostic: (tenantId: string, diagnosticId: string) => Promise<unknown | null>;
   updateActionStatus: (tenantId: string, diagnosticId: string, actionIdx: string, status: string, modifiedCommand?: string) => Promise<unknown>;
+  executeRecommendation: (tenantId: string, diagnosticId: string, recommendationIndex: number, agentId: string) => Promise<{
+    status: 'executing' | 'approval_required' | 'not_found' | 'invalid_action' | 'agent_not_found' | 'conflict';
+    commandId?: string;
+    approvalRequestId?: string;
+  }>;
 }
 
 export function createDiagnosticsRouter(deps: DiagnosticsRouterDeps): Router {
@@ -85,6 +90,61 @@ export function createDiagnosticsRouter(deps: DiagnosticsRouterDeps): Router {
     } catch (error: unknown) {
       const msg = error instanceof Error ? error.message : 'Unknown error';
       res.status(500).json({ error: msg });
+    }
+  });
+
+  // POST /diagnostics/:id/recommendations/:index/execute - Execute recommendation
+  router.post('/diagnostics/:id/recommendations/:index/execute', async (req: Request, res: Response) => {
+    const tenantId = req.tenantId!;
+    const agentId = req.body?.agent_id as string | undefined;
+    if (!agentId) {
+      res.status(400).json({ error: { code: 'VALIDATION_ERROR', message: 'agent_id is required' } });
+      return;
+    }
+
+    const recommendationIndex = parseInt(req.params.index as string, 10);
+    if (Number.isNaN(recommendationIndex)) {
+      res.status(400).json({ error: { code: 'VALIDATION_ERROR', message: 'index must be a number' } });
+      return;
+    }
+
+    try {
+      const result = await deps.executeRecommendation(
+        tenantId,
+        req.params.id as string,
+        recommendationIndex,
+        agentId,
+      );
+
+      if (result.status === 'not_found') {
+        res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Diagnostic or recommendation not found' } });
+        return;
+      }
+
+      if (result.status === 'agent_not_found') {
+        res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Agent not found' } });
+        return;
+      }
+
+      if (result.status === 'invalid_action') {
+        res.status(400).json({ error: { code: 'VALIDATION_ERROR', message: 'Recommendation not executable' } });
+        return;
+      }
+
+      if (result.status === 'conflict') {
+        res.status(409).json({ error: { code: 'CONFLICT', message: 'Recommendation already executing' } });
+        return;
+      }
+
+      if (result.status === 'approval_required') {
+        res.status(202).json({ data: { approval_request_id: result.approvalRequestId, status: 'approval_required' } });
+        return;
+      }
+
+      res.status(201).json({ data: { command_id: result.commandId, status: 'executing' } });
+    } catch (error: unknown) {
+      const msg = error instanceof Error ? error.message : 'Unknown error';
+      res.status(500).json({ error: { code: 'INTERNAL_ERROR', message: msg } });
     }
   });
 

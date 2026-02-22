@@ -17,6 +17,7 @@ function createApp(overrides: Partial<DiagnosticsRouterDeps> = {}) {
       actions: [],
     }),
     updateActionStatus: vi.fn().mockResolvedValue({ id: 'action-1', status: 'accepted' }),
+    executeRecommendation: vi.fn().mockResolvedValue({ status: 'executing', commandId: 'cmd-1' }),
     ...overrides,
   };
 

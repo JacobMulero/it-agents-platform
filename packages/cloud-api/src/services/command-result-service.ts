@@ -1,12 +1,19 @@
 import type pg from 'pg';
-import type { CommandResult, CommandStatus } from '@it-agents/shared';
+import type { CommandResult, CommandStatus, ThresholdCondition } from '@it-agents/shared';
 import { findCommandById } from '../repositories/command-repository.js';
 import { appEvents } from '../events/event-emitter.js';
+import { appendRecommendationResult, getDiagnostic, updateActionEffectiveness, updateActionExecution } from '../repositories/diagnostic-repository.js';
+import { findAlertById } from '../repositories/alerts-repository.js';
+import { findAlertRuleById } from '../repositories/alert-rules-repository.js';
+import { queryMetrics } from '../repositories/metrics-repository.js';
+import { evaluateThreshold } from './alerts/evaluators/threshold-evaluator.js';
 
 export interface CommandResultDeps {
   pool: pg.Pool;
   logger: { info: Function; warn: Function; error: Function };
   maxDbOutputBytes?: number;
+  recommendationEvaluationDelayMs?: number;
+  scheduleRecommendationEvaluation?: (fn: () => Promise<void>) => void;
 }
 
 const TERMINAL_STATUSES: CommandStatus[] = ['success', 'failure', 'timeout', 'expired', 'cancelled'];
@@ -77,6 +84,14 @@ export async function processCommandResult(
       timestamp: new Date().toISOString(),
     });
 
+    await handleRecommendationResult({
+      command,
+      result,
+      deps,
+      sanitizedOutput,
+      sanitizedError,
+    });
+
     logger.info(
       { commandId: result.command_id, status: result.status, durationMs: result.duration_ms },
       'Command result processed',
@@ -98,4 +113,144 @@ function sanitizeOutput(output: string, maxBytes: number): string {
 
   return buffer.subarray(0, maxBytes).toString('utf-8') +
     '\n[OUTPUT TRUNCATED - full output not stored]';
+}
+
+function isWorsened(condition: ThresholdCondition, current: number, baseline: number): boolean {
+  switch (condition.operator) {
+    case '>':
+    case '>=':
+      return current > baseline;
+    case '<':
+    case '<=':
+      return current < baseline;
+    case '==':
+      return current !== baseline;
+    default:
+      return false;
+  }
+}
+
+async function evaluateRecommendationEffectiveness(
+  deps: CommandResultDeps,
+  tenantId: string,
+  diagnosticId: string,
+): Promise<'resolved' | 'no_change' | 'worsened'> {
+  const diagnostic = await getDiagnostic(deps.pool, tenantId, diagnosticId);
+  if (!diagnostic?.alert_id) return 'no_change';
+
+  const alert = await findAlertById(deps.pool, tenantId, diagnostic.alert_id);
+  if (!alert) return 'no_change';
+
+  const rule = await findAlertRuleById(deps.pool, tenantId, alert.rule_id);
+  if (!rule || rule.type !== 'threshold') return 'no_change';
+
+  const now = new Date();
+  const from = new Date(now.getTime() - rule.duration_seconds * 1000);
+  const points = await queryMetrics(deps.pool, tenantId, {
+    agent_id: alert.agent_id,
+    metric_name: rule.metric_name,
+    from: from.toISOString(),
+    to: now.toISOString(),
+    limit: 1000,
+  });
+
+  const evalPoints = points.map((p) => ({ value: p.metric_value, timestamp: p.collected_at }));
+  const evaluation = evaluateThreshold(rule.condition as ThresholdCondition, evalPoints);
+
+  if (!evaluation.triggered) return 'resolved';
+
+  if (alert.metric_value == null || evaluation.value == null) return 'no_change';
+
+  return isWorsened(rule.condition as ThresholdCondition, evaluation.value, alert.metric_value)
+    ? 'worsened'
+    : 'no_change';
+}
+
+async function handleRecommendationResult(input: {
+  command: Awaited<ReturnType<typeof findCommandById>>;
+  result: CommandResult;
+  deps: CommandResultDeps;
+  sanitizedOutput: string;
+  sanitizedError: string | null;
+}): Promise<void> {
+  const { command, result, deps, sanitizedOutput, sanitizedError } = input;
+
+  if (!command?.metadata || typeof command.metadata !== 'object') return;
+
+  const diagnosticId = (command.metadata as Record<string, unknown>).diagnostic_id;
+  const recommendationIndex = (command.metadata as Record<string, unknown>).recommendation_index;
+  if (typeof diagnosticId !== 'string' || typeof recommendationIndex !== 'number') return;
+
+  const executionStatus = result.status === 'success' ? 'completed' : 'failed';
+
+  await updateActionExecution(
+    deps.pool,
+    command.tenant_id,
+    diagnosticId,
+    recommendationIndex,
+    executionStatus as 'completed' | 'failed',
+    command.id,
+  );
+
+  await appendRecommendationResult(deps.pool, command.tenant_id, diagnosticId, {
+    command_id: command.id,
+    recommendation_index: recommendationIndex,
+    status: result.status,
+    output: sanitizedOutput,
+    error_message: sanitizedError,
+    completed_at: result.completed_at,
+  });
+
+  if (result.status !== 'success') {
+    appEvents.emit('recommendation_executed', {
+      tenant_id: command.tenant_id,
+      diagnostic_id: diagnosticId,
+      recommendation_index: recommendationIndex,
+      command_id: command.id,
+      status: 'failed',
+      effectiveness: null,
+      timestamp: new Date().toISOString(),
+    });
+    return;
+  }
+
+  const delayMs = deps.recommendationEvaluationDelayMs ?? 60_000;
+  const schedule = deps.scheduleRecommendationEvaluation;
+
+  const runEvaluation = async () => {
+    try {
+      const effectiveness = await evaluateRecommendationEffectiveness(deps, command.tenant_id, diagnosticId);
+      await updateActionEffectiveness(
+        deps.pool,
+        command.tenant_id,
+        diagnosticId,
+        recommendationIndex,
+        effectiveness,
+      );
+      appEvents.emit('recommendation_executed', {
+        tenant_id: command.tenant_id,
+        diagnostic_id: diagnosticId,
+        recommendation_index: recommendationIndex,
+        command_id: command.id,
+        status: 'completed',
+        effectiveness,
+        timestamp: new Date().toISOString(),
+      });
+    } catch (err) {
+      deps.logger.warn({ diagnosticId, err }, 'Failed to evaluate recommendation effectiveness');
+    }
+  };
+
+  if (schedule) {
+    schedule(async () => {
+      if (delayMs > 0) {
+        await new Promise((resolve) => setTimeout(resolve, delayMs));
+      }
+      await runEvaluation();
+    });
+  } else {
+    setTimeout(() => {
+      runEvaluation().catch(() => {});
+    }, delayMs);
+  }
 }

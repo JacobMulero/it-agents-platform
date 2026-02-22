@@ -18,6 +18,7 @@ export interface CommandRow {
   completed_at: string | null;
   created_at: string;
   updated_at: string;
+  metadata: Record<string, unknown> | null;
 }
 
 export interface CreateCommandData {
@@ -27,6 +28,7 @@ export interface CreateCommandData {
   timeout_seconds?: number;
   ttl_seconds?: number;
   idempotency_key?: string;
+  metadata?: Record<string, unknown>;
 }
 
 export async function createCommand(
@@ -37,10 +39,19 @@ export async function createCommand(
   const ttl = data.ttl_seconds ?? 3600;
 
   const { rows } = await client.query<CommandRow>(
-    `INSERT INTO commands (agent_id, tenant_id, command, timeout_seconds, ttl_seconds, idempotency_key, expires_at)
-     VALUES ($1, $2, $3, $4, $5, $6, NOW() + make_interval(secs => $7))
+    `INSERT INTO commands (agent_id, tenant_id, command, timeout_seconds, ttl_seconds, idempotency_key, metadata, expires_at)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, NOW() + make_interval(secs => $8))
      RETURNING *`,
-    [data.agent_id, data.tenant_id, data.command, timeout, ttl, data.idempotency_key ?? null, ttl],
+    [
+      data.agent_id,
+      data.tenant_id,
+      data.command,
+      timeout,
+      ttl,
+      data.idempotency_key ?? null,
+      data.metadata ? JSON.stringify(data.metadata) : null,
+      ttl,
+    ],
   );
   return rows[0];
 }

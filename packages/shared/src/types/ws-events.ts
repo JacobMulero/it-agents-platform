@@ -60,6 +60,16 @@ export interface IncidentResolvedEvent {
   timestamp: string;
 }
 
+export interface RecommendationExecutedEvent {
+  type: 'recommendation.executed';
+  diagnosticId: string;
+  recommendationIndex: number;
+  commandId: string;
+  status: 'completed' | 'failed';
+  effectiveness: 'resolved' | 'no_change' | 'worsened' | null;
+  timestamp: string;
+}
+
 export type WsEvent =
   | AgentStatusChangedEvent
   | NewAlertEvent
@@ -67,6 +77,7 @@ export type WsEvent =
   | CommandCompletedEvent
   | IncidentCreatedEvent
   | IncidentUpdatedEvent
-  | IncidentResolvedEvent;
+  | IncidentResolvedEvent
+  | RecommendationExecutedEvent;
 
 export type WsEventType = WsEvent['type'];

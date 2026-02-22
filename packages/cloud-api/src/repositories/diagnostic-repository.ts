@@ -10,6 +10,7 @@ export interface DiagnosticRecord {
   trigger: string;
   status: string;
   ai_response: DiagnosticReport | null;
+  recommendation_result: Array<Record<string, unknown>>;
   created_at: string;
   completed_at: string | null;
   actions: DiagnosticActionRow[];
@@ -24,6 +25,9 @@ export interface DiagnosticActionRow {
   expected_outcome: string | null;
   status: string;
   modified_command: string | null;
+  execution_status: string;
+  effectiveness: string | null;
+  command_id: string | null;
 }
 
 export interface DiagnosticHistoryEntry {
@@ -127,14 +131,15 @@ export async function getDiagnostic(
 ): Promise<DiagnosticRecord | null> {
   return withTenantContext(pool, tenantId, async (client) => {
     const res = await client.query<Omit<DiagnosticRecord, 'actions'>>(
-      `SELECT id, tenant_id, agent_id, alert_id, trigger, status, ai_response, created_at, completed_at
+      `SELECT id, tenant_id, agent_id, alert_id, trigger, status, ai_response, recommendation_result, created_at, completed_at
        FROM diagnostics WHERE id = $1`,
       [diagnosticId],
     );
     if ((res.rowCount ?? 0) === 0) return null;
     const diag = res.rows[0];
     const actionsRes = await client.query<DiagnosticActionRow>(
-      `SELECT id, "order", description, command, risk_level, expected_outcome, status, modified_command
+      `SELECT id, "order", description, command, risk_level, expected_outcome, status, modified_command,
+              execution_status, effectiveness, command_id
        FROM diagnostic_actions WHERE diagnostic_id = $1 ORDER BY "order"`,
       [diagnosticId],
     );
@@ -173,9 +178,81 @@ export async function updateActionStatus(
       `UPDATE diagnostic_actions
        SET status = $1, modified_command = COALESCE($2, modified_command), decided_at = NOW()
        WHERE diagnostic_id = $3 AND "order" = $4
-       RETURNING id, "order", description, command, risk_level, expected_outcome, status, modified_command`,
+       RETURNING id, "order", description, command, risk_level, expected_outcome, status, modified_command,
+                 execution_status, effectiveness, command_id`,
       [status, modifiedCommand ?? null, diagnosticId, parseInt(actionIdx, 10)],
     );
     return res.rows[0] ?? null;
+  });
+}
+
+export async function getDiagnosticAction(
+  pool: pg.Pool,
+  tenantId: string,
+  diagnosticId: string,
+  actionIndex: number,
+): Promise<DiagnosticActionRow | null> {
+  return withTenantContext(pool, tenantId, async (client) => {
+    const res = await client.query<DiagnosticActionRow>(
+      `SELECT id, "order", description, command, risk_level, expected_outcome, status, modified_command,
+              execution_status, effectiveness, command_id
+       FROM diagnostic_actions
+       WHERE diagnostic_id = $1 AND "order" = $2`,
+      [diagnosticId, actionIndex],
+    );
+    return res.rows[0] ?? null;
+  });
+}
+
+export async function updateActionExecution(
+  pool: pg.Pool,
+  tenantId: string,
+  diagnosticId: string,
+  actionIndex: number,
+  status: 'pending' | 'executing' | 'completed' | 'failed',
+  commandId?: string,
+): Promise<void> {
+  await withTenantContext(pool, tenantId, async (client) => {
+    await client.query(
+      `UPDATE diagnostic_actions
+       SET execution_status = $1,
+           command_id = COALESCE($2, command_id),
+           executed_at = CASE WHEN $1 IN ('completed','failed') THEN NOW() ELSE executed_at END
+       WHERE diagnostic_id = $3 AND "order" = $4`,
+      [status, commandId ?? null, diagnosticId, actionIndex],
+    );
+  });
+}
+
+export async function updateActionEffectiveness(
+  pool: pg.Pool,
+  tenantId: string,
+  diagnosticId: string,
+  actionIndex: number,
+  effectiveness: 'resolved' | 'no_change' | 'worsened',
+): Promise<void> {
+  await withTenantContext(pool, tenantId, async (client) => {
+    await client.query(
+      `UPDATE diagnostic_actions
+       SET effectiveness = $1
+       WHERE diagnostic_id = $2 AND "order" = $3`,
+      [effectiveness, diagnosticId, actionIndex],
+    );
+  });
+}
+
+export async function appendRecommendationResult(
+  pool: pg.Pool,
+  tenantId: string,
+  diagnosticId: string,
+  entry: Record<string, unknown>,
+): Promise<void> {
+  await withTenantContext(pool, tenantId, async (client) => {
+    await client.query(
+      `UPDATE diagnostics
+       SET recommendation_result = COALESCE(recommendation_result, '[]'::jsonb) || $1::jsonb
+       WHERE id = $2`,
+      [JSON.stringify([entry]), diagnosticId],
+    );
   });
 }

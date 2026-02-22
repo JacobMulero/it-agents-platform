@@ -57,6 +57,18 @@ export function registerWsBridge(wsHandler: WsHandler): () => void {
       };
       wsHandler.broadcast(payload.tenant_id, event);
     },
+    recommendation_executed: (payload) => {
+      const event: WsEvent = {
+        type: 'recommendation.executed',
+        diagnosticId: payload.diagnostic_id,
+        recommendationIndex: payload.recommendation_index,
+        commandId: payload.command_id,
+        status: payload.status,
+        effectiveness: payload.effectiveness,
+        timestamp: payload.timestamp,
+      };
+      wsHandler.broadcast(payload.tenant_id, event);
+    },
   };
 
   for (const [event, handler] of Object.entries(handlers)) {
