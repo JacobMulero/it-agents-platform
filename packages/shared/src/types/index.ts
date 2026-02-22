@@ -73,6 +73,14 @@ export type {
   ComplianceReportSummary,
 } from './audit-log.js';
 export type {
+  AIDecisionType,
+  AIDecisionLogEntry,
+  AIDecisionFilters,
+  AIDecisionFeedbackInput,
+  AIDecisionStats,
+  AIDecisionStatsRow,
+} from './ai-decisions.js';
+export type {
   InventoryServiceState,
   InventoryPortProtocol,
   InventoryPackage,

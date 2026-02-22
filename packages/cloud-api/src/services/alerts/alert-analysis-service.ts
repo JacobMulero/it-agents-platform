@@ -1,4 +1,4 @@
-import type { Alert, AlertRule } from '@it-agents/shared';
+import type { Alert, AlertRule, AIDecisionType } from '@it-agents/shared';
 import { buildAnalysisPrompt } from './analysis-prompt-builder.js';
 
 export interface AnalysisServiceDeps {
@@ -10,6 +10,20 @@ export interface AnalysisServiceDeps {
   }) => Promise<{ id: string }>;
   updateRuleLastAnalysis: (ruleId: string, timestamp: string) => Promise<void>;
   updateAlertCommandId: (alertId: string, commandId: string) => Promise<void>;
+  recordDecision?: (input: {
+    tenant_id: string;
+    agent_id: string | null;
+    decision_type: AIDecisionType;
+    prompt_sent: string;
+    response_received?: string | null;
+    context?: Record<string, unknown>;
+    decision_made?: string | null;
+    action_result?: string | null;
+    model_used?: string | null;
+    confidence_level?: number | null;
+    tokens_used?: number | null;
+    duration_ms?: number | null;
+  }) => Promise<void>;
   logger: { info: (...args: unknown[]) => void; warn: (...args: unknown[]) => void; error: (...args: unknown[]) => void };
 }
 
@@ -46,6 +60,22 @@ export class AlertAnalysisService {
     });
 
     try {
+      if (this.deps.recordDecision) {
+        await this.deps.recordDecision({
+          tenant_id: alert.tenant_id,
+          agent_id: alert.agent_id,
+          decision_type: 'alert_analysis',
+          prompt_sent: prompt,
+          response_received: null,
+          context: {
+            alert_id: alert.id,
+            rule_id: rule.id,
+            metric_name: rule.metric_name,
+            metric_value: alert.metric_value ?? 0,
+          },
+        });
+      }
+
       const cmd = await this.deps.sendCommand({
         tenant_id: alert.tenant_id,
         agent_id: agentId,

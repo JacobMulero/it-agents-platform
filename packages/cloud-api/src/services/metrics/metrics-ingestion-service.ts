@@ -18,6 +18,22 @@ export interface IngestionServiceDeps {
     warn: (msg: string | object, ...args: unknown[]) => void;
     error: (msg: string | object, ...args: unknown[]) => void;
   };
+  aiDecisionLogger?: {
+    recordDecision: (input: {
+      tenant_id: string;
+      agent_id: string | null;
+      decision_type: 'metric_collection';
+      prompt_sent: string;
+      response_received?: string | null;
+      context?: Record<string, unknown>;
+      decision_made?: string | null;
+      action_result?: string | null;
+      model_used?: string | null;
+      confidence_level?: number | null;
+      tokens_used?: number | null;
+      duration_ms?: number | null;
+    }) => Promise<void>;
+  };
 }
 
 export interface IngestionServiceConfig {
@@ -77,6 +93,24 @@ export class MetricsIngestionService {
 
       const rows = batch.samples.map(sampleToRow);
       await this.deps.repository.bulkInsert(batch.tenant_id, rows);
+
+      const aiSamples = batch.samples.filter((sample) => sample.source === 'ai');
+      if (aiSamples.length > 0 && this.deps.aiDecisionLogger) {
+        const metricNames = Array.from(new Set(aiSamples.map((sample) => sample.name)));
+        await this.deps.aiDecisionLogger.recordDecision({
+          tenant_id: batch.tenant_id,
+          agent_id: batch.agent_id,
+          decision_type: 'metric_collection',
+          prompt_sent: `AI metric collection: ${metricNames.join(', ')}`,
+          response_received: JSON.stringify(aiSamples),
+          context: {
+            agent_id: batch.agent_id,
+            sample_count: aiSamples.length,
+            collected_at: batch.collected_at,
+          },
+          decision_made: 'metrics_ingested',
+        });
+      }
 
       this.deps.logger.info(
         { agent_id: batch.agent_id, count: rows.length },

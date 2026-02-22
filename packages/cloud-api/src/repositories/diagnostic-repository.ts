@@ -83,6 +83,29 @@ export async function saveDiagnosticResult(
       `UPDATE diagnostics SET status = 'completed', ai_response = $1, completed_at = NOW() WHERE id = $2`,
       [JSON.stringify(report), diagnosticId],
     );
+
+    const { rows } = await client.query<{ alert_id: string | null; trigger: string }>(
+      'SELECT alert_id, trigger FROM diagnostics WHERE id = $1',
+      [diagnosticId],
+    );
+    const alertId = rows[0]?.alert_id ?? null;
+    const trigger = rows[0]?.trigger ?? null;
+
+    await client.query(
+      `INSERT INTO ai_decision_log
+         (tenant_id, agent_id, decision_type, prompt_sent, response_received, context, decision_made, model_used, duration_ms)
+       VALUES ($1, $2, 'diagnostic', $3, $4, $5, $6, $7, $8)`,
+      [
+        tenantId,
+        report.agent_id ?? null,
+        report.prompt_used,
+        JSON.stringify(report),
+        JSON.stringify({ diagnostic_id: diagnosticId, alert_id: alertId, trigger }),
+        report.summary,
+        report.model_used ?? null,
+        report.duration_ms ?? null,
+      ],
+    );
   });
 }
 

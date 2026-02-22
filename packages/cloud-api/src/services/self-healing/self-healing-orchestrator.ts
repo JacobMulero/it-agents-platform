@@ -31,6 +31,22 @@ export interface SelfHealingOrchestratorDeps {
   logger: { info: Function; warn: Function; error: Function };
   commandExecutor?: CommandExecutor;
   now?: () => Date;
+  aiDecisionLogger?: {
+    recordDecision: (input: {
+      tenant_id: string;
+      agent_id: string | null;
+      decision_type: 'self_healing';
+      prompt_sent: string;
+      response_received?: string | null;
+      context?: Record<string, unknown>;
+      decision_made?: string | null;
+      action_result?: string | null;
+      model_used?: string | null;
+      confidence_level?: number | null;
+      tokens_used?: number | null;
+      duration_ms?: number | null;
+    }) => Promise<void>;
+  };
 }
 
 interface HandleAlertInput {
@@ -90,6 +106,25 @@ export function createSelfHealingOrchestrator(deps: SelfHealingOrchestratorDeps)
           approval_request_id: decision.approvalRequestId ?? null,
         },
       });
+      if (deps.aiDecisionLogger) {
+        await deps.aiDecisionLogger.recordDecision({
+          tenant_id: alert.tenant_id,
+          agent_id: alert.agent_id,
+          decision_type: 'self_healing',
+          prompt_sent: `Self-healing decision for alert ${alert.id}`,
+          response_received: decision.reason,
+          context: {
+            alert_id: alert.id,
+            rule_id: rule.id,
+            policy: rule.remediation_policy,
+            runbook_id: rule.remediation_runbook_id ?? null,
+            execution_id: decision.executionId ?? null,
+            approval_request_id: decision.approvalRequestId ?? null,
+          },
+          decision_made: decision.decision,
+          action_result: decision.executionId ?? decision.approvalRequestId ?? null,
+        });
+      }
     } catch (err) {
       deps.logger.warn('Failed to log self-healing decision', err);
     }
