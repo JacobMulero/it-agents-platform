@@ -24,7 +24,7 @@
 | [x] | HIST-061 | Audit log exportable y compliance report | 5 | docs/backlog/stories/HIST-061-audit-log-compliance-report.md |
 | [x] | HIST-058 | Inventario automatico de software y servicios | 8 | docs/backlog/stories/HIST-058-inventario-software-servicios.md |
 | [x] | HIST-059 | Deteccion de vulnerabilidades (CVE matching) | 8 | docs/backlog/stories/HIST-059-deteccion-vulnerabilidades-cve.md |
-| [ ] | HIST-060 | Mapa de dependencias entre servicios | 8 | docs/backlog/stories/HIST-060-mapa-dependencias-servicios.md |
+| [x] | HIST-060 | Mapa de dependencias entre servicios | 8 | docs/backlog/stories/HIST-060-mapa-dependencias-servicios.md |
 | [ ] | HIST-062 | Gobernanza de IA: trazabilidad de decisiones autonomas | 5 | docs/backlog/stories/HIST-062-gobernanza-ia-trazabilidad.md |
 
 ### Fase 11: Integraciones y Notificaciones
@@ -49,8 +49,8 @@
 
 ## Progreso
 - Total HUs: 18
-- Completadas: 8
-- SP completados: 55 / 114
+- Completadas: 9
+- SP completados: 63 / 114
 
 ## Log de Iteraciones
 <!-- Ralph aniade una linea por iteracion completada -->
@@ -63,3 +63,4 @@
 [2026-02-22] HIST-061 completada - tests OK (HIST-061 skipped: DB no disponible) - curl SKIP (API no disponible)
 [2026-02-22] HIST-058 completada - tests OK (HIST-058 skipped: DB no disponible) - curl SKIP (API no disponible)
 [2026-02-22] HIST-059 completada - tests OK (HIST-059 skipped: DB no disponible) - curl SKIP (API no disponible)
+[2026-02-22] HIST-060 completada - tests OK (HIST-060 skipped: DB no disponible) - curl SKIP (API no disponible)

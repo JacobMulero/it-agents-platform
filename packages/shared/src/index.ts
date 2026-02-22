@@ -94,6 +94,16 @@ export type {
   VulnerabilitySummary,
   VulnerabilitySearchResult,
 } from './types/vulnerability.js';
+export type {
+  DependencyDiscoveryMethod,
+  DependencyChangeType,
+  ServiceDependencyInput,
+  ServiceDependencyIngestionPayload,
+  ServiceDependencyChange,
+  ServiceDependencyEdge,
+  ServiceDependencyNode,
+  ServiceDependencyGraph,
+} from './types/dependencies.js';
 
 export type {
   AlertSeverity,

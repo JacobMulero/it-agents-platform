@@ -18,6 +18,7 @@ import { createMetricsRouter } from './routes/metrics.js';
 import { createOperationalMetricsRouter } from './routes/operational-metrics.js';
 import { createInventoryRouter } from './routes/inventory.js';
 import { createVulnerabilitiesRouter } from './routes/vulnerabilities.js';
+import { createDependenciesRouter } from './routes/dependencies.js';
 import { createTenantSettingsRouter } from './routes/tenant-settings-routes.js';
 import { createDiagnosticsRouter } from './routes/diagnostics.js';
 import { executeDiagnosticRecommendation } from './services/diagnostics/recommendation-execution-service.js';
@@ -41,6 +42,7 @@ import { insertAlertRule, listAlertRules, findAlertRuleById, updateAlertRule, de
 import { queryMetrics } from './repositories/metrics-repository.js';
 import { getLatestSnapshotWithSummary, listInventoryChangeHistory, searchInventory } from './services/inventory/inventory-service.js';
 import { listAgentVulnerabilities, listTenantVulnerabilities, getVulnerabilitySummary, searchVulnerabilityByCve } from './repositories/vulnerability-repository.js';
+import { getDependencyGraph, getAgentDependencies, getImpactAnalysis, createManualDependency } from './services/dependencies/dependency-service.js';
 import { getOperationalMetricsSummary, exportOperationalMetricsCsv } from './services/metrics/operational-metrics-service.js';
 import { getApprovalPolicy, updateApprovalPolicy } from './services/approval-policy-service.js';
 import { listIncidents, getIncidentDetail, acknowledgeIncident } from './services/incidents/incident-service.js';
@@ -315,6 +317,20 @@ export function createApp(pool?: pg.Pool, deps?: AppDeps): express.Application {
       listTenantVulnerabilities: (tenantId, opts) => listTenantVulnerabilities(pool, tenantId, opts),
       getSummary: (tenantId) => getVulnerabilitySummary(pool, tenantId),
       searchByCve: (tenantId, cveId) => searchVulnerabilityByCve(pool, tenantId, cveId),
+    }));
+
+    // Dependencies routes
+    const dependencyLogger = {
+      info: deps.logger.info as (msg: string | object, ...args: unknown[]) => void,
+      warn: ((deps.logger as { warn?: Function }).warn ?? deps.logger.info) as (msg: string | object, ...args: unknown[]) => void,
+      error: deps.logger.error as (msg: string | object, ...args: unknown[]) => void,
+    };
+
+    app.use(createDependenciesRouter({
+      getDependencyGraph: (tenantId) => getDependencyGraph({ pool, logger: dependencyLogger }, tenantId),
+      getAgentDependencies: (tenantId, agentId) => getAgentDependencies({ pool, logger: dependencyLogger }, tenantId, agentId),
+      getImpactAnalysis: (tenantId, agentId) => getImpactAnalysis({ pool, logger: dependencyLogger }, tenantId, agentId),
+      createManualDependency: (tenantId, input) => createManualDependency({ pool, logger: dependencyLogger }, tenantId, input),
     }));
 
     // Operational metrics routes
