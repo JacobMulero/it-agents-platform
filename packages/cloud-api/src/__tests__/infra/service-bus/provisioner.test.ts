@@ -29,7 +29,7 @@ describe('provisioner', () => {
 
     await provisionTopology(mockAdmin as never);
 
-    expect(mockAdmin.createTopic).toHaveBeenCalledTimes(5);
+    expect(mockAdmin.createTopic).toHaveBeenCalledTimes(6);
     // Total subscriptions across all topics
     const totalSubs = TOPOLOGY.reduce(
       (acc, t) => acc + t.subscriptions.length,
@@ -45,6 +45,7 @@ describe('provisioner', () => {
         'agent-heartbeat',
         'agent-commands',
         'agent-metrics',
+        'agent-inventory',
         'agent-responses',
       ],
       existingSubscriptions: new Map([
@@ -52,6 +53,7 @@ describe('provisioner', () => {
         ['agent-heartbeat', ['cloud-heartbeat-handler']],
         ['agent-commands', ['agent-commands-handler']],
         ['agent-metrics', ['cloud-metrics-handler']],
+        ['agent-inventory', ['cloud-inventory-handler']],
         ['agent-responses', ['cloud-response-handler', 'agent-response-handler', 'cloud-diagnostic-handler']],
       ]),
     });
@@ -75,10 +77,11 @@ describe('provisioner', () => {
 
     await provisionTopology(mockAdmin as never);
 
-    // 4 missing topics should be created
-    expect(mockAdmin.createTopic).toHaveBeenCalledTimes(4);
-    // All 7 subscriptions should be created (1 per existing topic + 2 for agent-responses)
-    expect(mockAdmin.createSubscription).toHaveBeenCalledTimes(7);
+    // 5 missing topics should be created
+    expect(mockAdmin.createTopic).toHaveBeenCalledTimes(5);
+    // All subscriptions should be created (1 per existing topic + 2 for agent-responses)
+    const totalSubs = TOPOLOGY.reduce((acc, t) => acc + t.subscriptions.length, 0);
+    expect(mockAdmin.createSubscription).toHaveBeenCalledTimes(totalSubs);
   });
 
   it('should continue provisioning if one topic fails', async () => {
@@ -91,7 +94,7 @@ describe('provisioner', () => {
     // Should not throw
     await expect(provisionTopology(mockAdmin as never)).resolves.not.toThrow();
 
-    // Should still attempt all 5 topics
-    expect(mockAdmin.createTopic).toHaveBeenCalledTimes(5);
+    // Should still attempt all 6 topics
+    expect(mockAdmin.createTopic).toHaveBeenCalledTimes(6);
   });
 });

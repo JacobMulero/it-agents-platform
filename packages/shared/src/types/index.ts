@@ -72,3 +72,17 @@ export type {
   ComplianceReport,
   ComplianceReportSummary,
 } from './audit-log.js';
+export type {
+  InventoryServiceState,
+  InventoryPortProtocol,
+  InventoryPackage,
+  InventoryService,
+  InventoryPort,
+  InventoryUser,
+  InventoryCertificate,
+  InventorySnapshotData,
+  InventorySnapshotPayload,
+  InventoryChangeType,
+  InventoryItemType,
+  InventoryChange,
+} from './inventory.js';

@@ -74,6 +74,21 @@ export type {
 } from './types/audit-log.js';
 
 export type {
+  InventoryServiceState,
+  InventoryPortProtocol,
+  InventoryPackage,
+  InventoryService,
+  InventoryPort,
+  InventoryUser,
+  InventoryCertificate,
+  InventorySnapshotData,
+  InventorySnapshotPayload,
+  InventoryChangeType,
+  InventoryItemType,
+  InventoryChange,
+} from './types/inventory.js';
+
+export type {
   AlertSeverity,
   AlertStatus,
   AlertRuleType,

@@ -3,17 +3,20 @@ import {
   TOPIC_HEARTBEAT,
   TOPIC_COMMANDS,
   TOPIC_METRICS,
+  TOPIC_INVENTORY,
   TOPIC_RESPONSES,
   SUB_REGISTRATION_HANDLER,
   SUB_HEARTBEAT_HANDLER,
   SUB_COMMANDS_AGENT,
   SUB_METRICS_HANDLER,
+  SUB_INVENTORY_HANDLER,
   SUB_RESPONSES_HANDLER,
   SUB_DIAGNOSTIC_HANDLER,
   TTL_REGISTRATION_MS,
   TTL_HEARTBEAT_MS,
   TTL_COMMANDS_MS,
   TTL_METRICS_MS,
+  TTL_INVENTORY_MS,
   TTL_RESPONSES_MS,
 } from './constants.js';
 
@@ -56,6 +59,13 @@ export const TOPOLOGY: readonly TopicDefinition[] = [
     defaultMessageTtlMs: TTL_METRICS_MS,
     subscriptions: [
       { subscriptionName: SUB_METRICS_HANDLER, maxDeliveryCount: 3 },
+    ],
+  },
+  {
+    topicName: TOPIC_INVENTORY,
+    defaultMessageTtlMs: TTL_INVENTORY_MS,
+    subscriptions: [
+      { subscriptionName: SUB_INVENTORY_HANDLER, maxDeliveryCount: 3 },
     ],
   },
   {

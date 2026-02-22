@@ -5,12 +5,13 @@ import {
   TOPIC_HEARTBEAT,
   TOPIC_COMMANDS,
   TOPIC_METRICS,
+  TOPIC_INVENTORY,
   TOPIC_RESPONSES,
 } from '../../../infra/service-bus/constants.js';
 
 describe('Service Bus topology', () => {
-  it('should define exactly 5 topics', () => {
-    expect(TOPOLOGY).toHaveLength(5);
+  it('should define exactly 6 topics', () => {
+    expect(TOPOLOGY).toHaveLength(6);
   });
 
   it('should define the correct topic names', () => {
@@ -19,6 +20,7 @@ describe('Service Bus topology', () => {
     expect(topicNames).toContain('agent-heartbeat');
     expect(topicNames).toContain('agent-commands');
     expect(topicNames).toContain('agent-metrics');
+    expect(topicNames).toContain('agent-inventory');
     expect(topicNames).toContain('agent-responses');
   });
 
@@ -47,6 +49,7 @@ describe('Service Bus topology', () => {
     expect(TOPIC_HEARTBEAT).toBe('agent-heartbeat');
     expect(TOPIC_COMMANDS).toBe('agent-commands');
     expect(TOPIC_METRICS).toBe('agent-metrics');
+    expect(TOPIC_INVENTORY).toBe('agent-inventory');
     expect(TOPIC_RESPONSES).toBe('agent-responses');
   });
 
@@ -60,6 +63,7 @@ describe('Service Bus topology', () => {
     expect(getMaxDelivery('agent-heartbeat')).toBe(3);
     expect(getMaxDelivery('agent-commands')).toBe(10);
     expect(getMaxDelivery('agent-metrics')).toBe(3);
+    expect(getMaxDelivery('agent-inventory')).toBe(3);
     expect(getMaxDelivery('agent-responses')).toBe(5);
   });
 });

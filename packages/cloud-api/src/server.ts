@@ -16,6 +16,7 @@ import { createAlertRulesRouter } from './routes/alert-rules.js';
 import { createIncidentsRouter } from './routes/incidents.js';
 import { createMetricsRouter } from './routes/metrics.js';
 import { createOperationalMetricsRouter } from './routes/operational-metrics.js';
+import { createInventoryRouter } from './routes/inventory.js';
 import { createTenantSettingsRouter } from './routes/tenant-settings-routes.js';
 import { createDiagnosticsRouter } from './routes/diagnostics.js';
 import { executeDiagnosticRecommendation } from './services/diagnostics/recommendation-execution-service.js';
@@ -37,6 +38,7 @@ import { listAuditLogs, exportAuditLogs } from './repositories/audit-log-reposit
 import { listAlerts, findAlertById, updateAlert } from './repositories/alerts-repository.js';
 import { insertAlertRule, listAlertRules, findAlertRuleById, updateAlertRule, deleteAlertRule } from './repositories/alert-rules-repository.js';
 import { queryMetrics } from './repositories/metrics-repository.js';
+import { getLatestSnapshotWithSummary, listInventoryChangeHistory, searchInventory } from './services/inventory/inventory-service.js';
 import { getOperationalMetricsSummary, exportOperationalMetricsCsv } from './services/metrics/operational-metrics-service.js';
 import { getApprovalPolicy, updateApprovalPolicy } from './services/approval-policy-service.js';
 import { listIncidents, getIncidentDetail, acknowledgeIncident } from './services/incidents/incident-service.js';
@@ -277,6 +279,32 @@ export function createApp(pool?: pg.Pool, deps?: AppDeps): express.Application {
         });
         return result;
       },
+    }));
+
+    // Inventory routes
+    const inventoryLogger = {
+      info: deps.logger.info as (msg: string | object, ...args: unknown[]) => void,
+      warn: ((deps.logger as { warn?: Function }).warn ?? deps.logger.info) as (msg: string | object, ...args: unknown[]) => void,
+      error: deps.logger.error as (msg: string | object, ...args: unknown[]) => void,
+    };
+
+    app.use(createInventoryRouter({
+      getLatestSnapshot: (tenantId, agentId) => getLatestSnapshotWithSummary(
+        { pool, logger: inventoryLogger },
+        tenantId,
+        agentId,
+      ),
+      listChangeHistory: (tenantId, agentId, opts) => listInventoryChangeHistory(
+        { pool, logger: inventoryLogger },
+        tenantId,
+        agentId,
+        opts,
+      ),
+      searchInventory: (tenantId, term) => searchInventory(
+        { pool, logger: inventoryLogger },
+        tenantId,
+        term,
+      ),
     }));
 
     // Operational metrics routes

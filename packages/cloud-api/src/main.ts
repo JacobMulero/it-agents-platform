@@ -14,6 +14,7 @@ import { startResultHandler } from './handlers/command-result-handler.js';
 import { startCommandExpiryJob } from './jobs/command-expiry-job.js';
 import { startTtlChecker } from './services/heartbeat/ttl-checker.js';
 import { startHeartbeatListener } from './listeners/heartbeat-listener.js';
+import { startInventoryListener } from './listeners/inventory-listener.js';
 import { TOPIC_RESPONSES, SUB_DIAGNOSTIC_HANDLER } from './infra/service-bus/constants.js';
 import type { DiagnosticReport } from '@it-agents/shared';
 import { saveDiagnosticResult, saveActions } from './repositories/diagnostic-repository.js';
@@ -165,6 +166,7 @@ async function main() {
   );
 
   const heartbeatListener = startHeartbeatListener(sbClient, { pool, logger });
+  const inventoryListener = startInventoryListener(sbClient, { pool, logger });
 
   // Diagnostic response listener: receives DiagnosticReport from agents
   const diagnosticResponseReceiver = sbClient.createReceiver(TOPIC_RESPONSES, SUB_DIAGNOSTIC_HANDLER);
@@ -222,6 +224,7 @@ async function main() {
     registrationListener.close();
     await resultHandler.stop();
     heartbeatListener.close();
+    inventoryListener.close();
     expiryJob.stop();
     ttlChecker.stop();
     for (const sender of senderCache.values()) {
