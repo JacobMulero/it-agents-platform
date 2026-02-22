@@ -12,6 +12,7 @@ import { createApprovalRequestsRouter } from './routes/approval-requests.js';
 import { createAuditRouter } from './routes/audit-routes.js';
 import { createAlertsRouter } from './routes/alerts.js';
 import { createAlertRulesRouter } from './routes/alert-rules.js';
+import { createIncidentsRouter } from './routes/incidents.js';
 import { createMetricsRouter } from './routes/metrics.js';
 import { createTenantSettingsRouter } from './routes/tenant-settings-routes.js';
 import { createDiagnosticsRouter } from './routes/diagnostics.js';
@@ -33,6 +34,7 @@ import { listAlerts, findAlertById, updateAlert } from './repositories/alerts-re
 import { insertAlertRule, listAlertRules, findAlertRuleById, updateAlertRule, deleteAlertRule } from './repositories/alert-rules-repository.js';
 import { queryMetrics } from './repositories/metrics-repository.js';
 import { getApprovalPolicy, updateApprovalPolicy } from './services/approval-policy-service.js';
+import { listIncidents, getIncidentDetail, acknowledgeIncident } from './services/incidents/incident-service.js';
 import { withTenantContext } from './db/tenant-context.js';
 import type { CommandQueueDeps } from './services/command-queue-service.js';
 import type { ScheduledTaskServiceDeps } from './services/scheduled-task-service.js';
@@ -201,6 +203,13 @@ export function createApp(pool?: pg.Pool, deps?: AppDeps): express.Application {
       listAlerts: (tenantId, opts) => listAlerts(pool, tenantId, opts),
       findAlert: (tenantId, id) => findAlertById(pool, tenantId, id),
       acknowledgeAlert: (tenantId, id) => updateAlert(pool, tenantId, id, { status: 'acknowledged' }),
+    }));
+
+    // Incidents routes
+    app.use(createIncidentsRouter({
+      listIncidents: (tenantId, opts) => listIncidents({ pool }, tenantId, opts),
+      getIncidentDetail: (tenantId, id) => getIncidentDetail({ pool }, tenantId, id),
+      acknowledgeIncident: (tenantId, id) => acknowledgeIncident({ pool }, tenantId, id),
     }));
 
     // Alert rules routes

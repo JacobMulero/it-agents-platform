@@ -14,7 +14,18 @@ export interface CommandCompletedEvent {
   timestamp: string;
 }
 
+export interface IncidentEvent {
+  tenant_id: string;
+  incident_id: string;
+  severity: string;
+  status: string;
+  timestamp: string;
+}
+
 export interface AppEvents {
   agent_status_changed: AgentStatusChangedEvent;
   command_completed: CommandCompletedEvent;
+  incident_created: IncidentEvent;
+  incident_updated: IncidentEvent;
+  incident_resolved: IncidentEvent;
 }

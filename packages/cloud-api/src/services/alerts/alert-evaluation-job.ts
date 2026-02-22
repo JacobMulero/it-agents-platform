@@ -9,6 +9,7 @@ export interface EvaluationJobDeps {
   createAlert: (rule: AlertRule, agentId: string, value: number) => Promise<Partial<Alert>>;
   resolveAlert: (alertId: string) => Promise<Partial<Alert>>;
   emitAlertFired: (alert: Partial<Alert>, rule: AlertRule) => void;
+  correlateIncidents?: (tenantId: string) => Promise<void>;
   logger: {
     info: (msg: string | object, ...args: unknown[]) => void;
     warn: (msg: string | object, ...args: unknown[]) => void;
@@ -22,12 +23,24 @@ export class AlertEvaluationJob {
   async evaluate(): Promise<void> {
     try {
       const rules = await this.deps.listEnabledRules();
+      const tenantIds = new Set<string>();
 
       for (const rule of rules) {
         try {
+          tenantIds.add(rule.tenant_id);
           await this.evaluateRule(rule);
         } catch (err) {
           this.deps.logger.error({ rule_id: rule.id, err }, 'Error evaluating alert rule');
+        }
+      }
+
+      if (this.deps.correlateIncidents) {
+        for (const tenantId of tenantIds) {
+          try {
+            await this.deps.correlateIncidents(tenantId);
+          } catch (err) {
+            this.deps.logger.error({ tenantId, err }, 'Error correlating incidents');
+          }
         }
       }
     } catch (err) {

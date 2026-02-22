@@ -16,6 +16,10 @@ export type {
   MetricType,
 } from './metric.js';
 export type {
+  Incident,
+  IncidentStatus,
+} from './incident.js';
+export type {
   ApprovalRequest,
   ApprovalDecision,
   ApprovalStatus,

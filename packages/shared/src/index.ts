@@ -68,12 +68,20 @@ export type {
 } from './types/alert.js';
 
 export type {
+  Incident,
+  IncidentStatus,
+} from './types/incident.js';
+
+export type {
   WsEvent,
   WsEventType,
   AgentStatusChangedEvent,
   NewAlertEvent,
   ApprovalRequestedEvent,
   CommandCompletedEvent,
+  IncidentCreatedEvent,
+  IncidentUpdatedEvent,
+  IncidentResolvedEvent,
 } from './types/ws-events.js';
 
 export { AgentStatusEnum } from './enums/agent-status.js';

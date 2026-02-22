@@ -90,6 +90,8 @@ export interface Alert {
   threshold_value: number | null;
   /** Human-readable description of the alert */
   message: string;
+  /** Optional incident correlation */
+  incident_id?: string | null;
   /** AI analysis output from the agent (when auto_analyze fires) */
   ai_analysis: string | null;
   /** When AI analysis was received */

@@ -14,6 +14,7 @@ export interface TenantSettings {
     memory_threshold: number;
     disk_threshold: number;
   };
+  incident_correlation_window_minutes: number;
 }
 
 export interface Tenant {

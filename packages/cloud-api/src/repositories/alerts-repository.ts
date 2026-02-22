@@ -13,6 +13,7 @@ export interface AlertRow {
   metric_value: number | null;
   threshold_value: number | null;
   message: string;
+  incident_id: string | null;
   ai_analysis: string | null;
   analyzed_at: string | null;
   analysis_command_id: string | null;
@@ -36,6 +37,7 @@ function rowToAlert(row: AlertRow): Alert {
     metric_value: row.metric_value,
     threshold_value: row.threshold_value,
     message: row.message,
+    incident_id: row.incident_id,
     ai_analysis: row.ai_analysis,
     analyzed_at: row.analyzed_at ? new Date(row.analyzed_at).toISOString() : null,
     analysis_command_id: row.analysis_command_id,
@@ -138,6 +140,7 @@ export interface UpdateAlertInput {
   resolved_at?: string | null;
   acknowledged_at?: string | null;
   acknowledged_by?: string | null;
+  incident_id?: string | null;
   ai_analysis?: string | null;
   analyzed_at?: string | null;
   analysis_command_id?: string | null;
@@ -159,6 +162,7 @@ export async function updateAlert(
     if ('resolved_at' in input) { sets.push(`resolved_at = $${idx++}`); params.push(input.resolved_at ? new Date(input.resolved_at) : null); }
     if ('acknowledged_at' in input) { sets.push(`acknowledged_at = $${idx++}`); params.push(input.acknowledged_at ? new Date(input.acknowledged_at) : null); }
     if ('acknowledged_by' in input) { sets.push(`acknowledged_by = $${idx++}`); params.push(input.acknowledged_by); }
+    if ('incident_id' in input) { sets.push(`incident_id = $${idx++}`); params.push(input.incident_id ?? null); }
     if ('ai_analysis' in input) { sets.push(`ai_analysis = $${idx++}`); params.push(input.ai_analysis); }
     if ('analyzed_at' in input) { sets.push(`analyzed_at = $${idx++}`); params.push(input.analyzed_at ? new Date(input.analyzed_at) : null); }
     if ('analysis_command_id' in input) { sets.push(`analysis_command_id = $${idx++}`); params.push(input.analysis_command_id); }
@@ -188,5 +192,48 @@ export async function findActiveAlertByRuleAndAgent(
       [ruleId, agentId],
     );
     return rows[0] ? rowToAlert(rows[0]) : null;
+  });
+}
+
+export async function listAlertsByIncidentId(
+  pool: pg.Pool,
+  tenantId: string,
+  incidentId: string,
+): Promise<Alert[]> {
+  return withTenantContext(pool, tenantId, async (client) => {
+    const { rows } = await client.query<AlertRow>(
+      'SELECT * FROM alerts WHERE incident_id = $1 ORDER BY fired_at ASC',
+      [incidentId],
+    );
+    return rows.map(rowToAlert);
+  });
+}
+
+export async function listAlertsForCorrelation(
+  pool: pg.Pool,
+  tenantId: string,
+  since: Date,
+): Promise<Alert[]> {
+  return withTenantContext(pool, tenantId, async (client) => {
+    const { rows } = await client.query<AlertRow>(
+      `SELECT * FROM alerts\n       WHERE tenant_id = $1\n         AND status IN ('active', 'acknowledged')\n         AND fired_at >= $2\n       ORDER BY fired_at ASC`,
+      [tenantId, since],
+    );
+    return rows.map(rowToAlert);
+  });
+}
+
+export async function updateAlertsIncidentId(
+  pool: pg.Pool,
+  tenantId: string,
+  incidentId: string,
+  alertIds: string[],
+): Promise<void> {
+  if (alertIds.length === 0) return;
+  await withTenantContext(pool, tenantId, async (client) => {
+    await client.query(
+      'UPDATE alerts SET incident_id = $1 WHERE id = ANY($2::uuid[])',
+      [incidentId, alertIds],
+    );
   });
 }

@@ -25,6 +25,7 @@ async function asAppUserWithTenant<T>(
   try {
     await client.query('BEGIN');
     await client.query('SET LOCAL ROLE app_user');
+    await client.query(`SET LOCAL app.tenant_id = '${tenantId}'`);
     await client.query(`SET LOCAL rls.tenant_id = '${tenantId}'`);
     const result = await callback(client);
     await client.query('COMMIT');

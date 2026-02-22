@@ -33,6 +33,7 @@ function makeDeps(overrides: Partial<EvaluationJobDeps> = {}): EvaluationJobDeps
     createAlert: vi.fn().mockResolvedValue({ id: 'alert-1', status: 'active' }),
     resolveAlert: vi.fn().mockResolvedValue({ id: 'alert-1', status: 'resolved' }),
     emitAlertFired: vi.fn(),
+    correlateIncidents: vi.fn().mockResolvedValue(undefined),
     logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
     ...overrides,
   };
@@ -124,5 +125,17 @@ describe('AlertEvaluationJob', () => {
       expect.objectContaining({ id: 'alert-1' }),
       rule,
     );
+  });
+
+  it('should run correlation after evaluation cycle', async () => {
+    const rule = makeRule();
+    const deps = makeDeps({
+      listEnabledRules: vi.fn().mockResolvedValue([rule]),
+    });
+
+    const job = new AlertEvaluationJob(deps);
+    await job.evaluate();
+
+    expect(deps.correlateIncidents).toHaveBeenCalledWith(rule.tenant_id);
   });
 });

@@ -19,8 +19,7 @@ import type { DiagnosticReport } from '@it-agents/shared';
 import { saveDiagnosticResult, saveActions } from './repositories/diagnostic-repository.js';
 import { WsHandler } from './websocket/ws-handler.js';
 import { authenticateWsConnection } from './websocket/ws-auth.js';
-import { appEvents } from './events/event-emitter.js';
-import type { WsEvent } from '@it-agents/shared';
+import { registerWsBridge } from './websocket/ws-bridge.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 // Load .env from monorepo root
@@ -140,29 +139,7 @@ async function main() {
   });
 
   // Bridge appEvents to WebSocket clients
-  appEvents.on('command_completed', (payload) => {
-    const event: WsEvent = {
-      type: 'command_completed',
-      commandId: payload.command_id,
-      agentId: payload.agent_id,
-      status: payload.status,
-      exitCode: 0,
-      duration: 0,
-      timestamp: payload.timestamp,
-    };
-    wsHandler.broadcast(payload.tenant_id, event);
-  });
-
-  appEvents.on('agent_status_changed', (payload) => {
-    const event: WsEvent = {
-      type: 'agent_status_changed',
-      agentId: payload.agent_id,
-      oldStatus: payload.from,
-      newStatus: payload.to,
-      timestamp: payload.timestamp,
-    };
-    wsHandler.broadcast(payload.tenant_id, event);
-  });
+  registerWsBridge(wsHandler);
 
   server.listen(port, () => {
     logger.info(`HTTP server listening on port ${port}`);

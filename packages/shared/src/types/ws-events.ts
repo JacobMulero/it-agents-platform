@@ -36,10 +36,37 @@ export interface CommandCompletedEvent {
   timestamp: string;
 }
 
+export interface IncidentCreatedEvent {
+  type: 'incident.created';
+  incidentId: string;
+  severity: string;
+  status: string;
+  timestamp: string;
+}
+
+export interface IncidentUpdatedEvent {
+  type: 'incident.updated';
+  incidentId: string;
+  severity: string;
+  status: string;
+  timestamp: string;
+}
+
+export interface IncidentResolvedEvent {
+  type: 'incident.resolved';
+  incidentId: string;
+  severity: string;
+  status: string;
+  timestamp: string;
+}
+
 export type WsEvent =
   | AgentStatusChangedEvent
   | NewAlertEvent
   | ApprovalRequestedEvent
-  | CommandCompletedEvent;
+  | CommandCompletedEvent
+  | IncidentCreatedEvent
+  | IncidentUpdatedEvent
+  | IncidentResolvedEvent;
 
 export type WsEventType = WsEvent['type'];

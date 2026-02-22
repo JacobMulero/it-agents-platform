@@ -39,6 +39,7 @@ export class TenantService {
         memory_threshold: 90,
         disk_threshold: 85,
       },
+      incident_correlation_window_minutes: 5,
     };
 
     const tenant = await this.deps.createTenant({ name: input.name, settings });
