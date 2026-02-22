@@ -79,6 +79,8 @@ export async function cleanupTenant(
 ): Promise<void> {
     const client = await pool.connect();
     try {
+      await client.query('DELETE FROM webhook_deliveries WHERE tenant_id = $1', [tenantId]);
+      await client.query('DELETE FROM webhooks WHERE tenant_id = $1', [tenantId]);
       await client.query('DELETE FROM self_healing_logs WHERE tenant_id = $1', [tenantId]);
       await client.query('DELETE FROM self_healing_metrics WHERE tenant_id = $1', [tenantId]);
       await client.query('DELETE FROM notification_unsubscribe_tokens WHERE tenant_id = $1', [tenantId]);

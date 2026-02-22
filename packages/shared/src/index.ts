@@ -125,6 +125,13 @@ export type {
   NotificationDigestSummary,
   NotificationDigest,
 } from './types/notification.js';
+export type {
+  WebhookEventType,
+  WebhookPayload,
+  WebhookConfig,
+  WebhookConfigInput,
+  WebhookDeliveryLog,
+} from './types/webhook.js';
 
 export type {
   AlertSeverity,

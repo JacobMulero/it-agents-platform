@@ -123,3 +123,10 @@ export type {
   NotificationDigestSummary,
   NotificationDigest,
 } from './notification.js';
+export type {
+  WebhookEventType,
+  WebhookPayload,
+  WebhookConfig,
+  WebhookConfigInput,
+  WebhookDeliveryLog,
+} from './webhook.js';

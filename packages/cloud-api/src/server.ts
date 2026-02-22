@@ -23,6 +23,7 @@ import { createDependenciesRouter } from './routes/dependencies.js';
 import { createTenantSettingsRouter } from './routes/tenant-settings-routes.js';
 import { createDiagnosticsRouter } from './routes/diagnostics.js';
 import { createNotificationsRouter } from './routes/notifications.js';
+import { createWebhooksRouter } from './routes/webhooks.js';
 import { executeDiagnosticRecommendation } from './services/diagnostics/recommendation-execution-service.js';
 import { createRunbooksRouter } from './routes/runbooks.js';
 import { createRunbookExecutionEngine, createDefaultCommandExecutor } from './services/runbooks/runbook-execution-engine.js';
@@ -464,6 +465,8 @@ export function createApp(pool?: pg.Pool, deps?: AppDeps): express.Application {
       listLogs: (tenantId, filters) => notificationService.listLogs(tenantId, filters),
       unsubscribe: (tenantId, token) => notificationService.unsubscribe(tenantId, token),
     }));
+
+    app.use(createWebhooksRouter({ pool, logger: deps.logger }));
   }
 
   // Error handler
