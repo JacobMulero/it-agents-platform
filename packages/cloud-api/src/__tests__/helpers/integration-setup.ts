@@ -82,6 +82,7 @@ export async function cleanupTenant(
       await client.query('DELETE FROM self_healing_logs WHERE tenant_id = $1', [tenantId]);
       await client.query('DELETE FROM self_healing_metrics WHERE tenant_id = $1', [tenantId]);
       await client.query('DELETE FROM approval_audit_logs WHERE tenant_id = $1', [tenantId]);
+      await client.query('DELETE FROM audit_log WHERE tenant_id = $1', [tenantId]);
       await client.query('DELETE FROM approval_requests WHERE tenant_id = $1', [tenantId]);
       await client.query('DELETE FROM runbook_executions WHERE tenant_id = $1', [tenantId]);
       await client.query('DELETE FROM runbooks WHERE tenant_id = $1', [tenantId]);

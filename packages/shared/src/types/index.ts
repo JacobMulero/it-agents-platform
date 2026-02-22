@@ -64,3 +64,11 @@ export type {
   OperationalBreakdownRow,
   OperationalMetricsBreakdown,
 } from './operational-metrics.js';
+export type {
+  AuditActorType,
+  AuditAction,
+  AuditLogEntry,
+  AuditLogFilters,
+  ComplianceReport,
+  ComplianceReportSummary,
+} from './audit-log.js';

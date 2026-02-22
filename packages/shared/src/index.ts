@@ -65,6 +65,15 @@ export type {
 } from './types/operational-metrics.js';
 
 export type {
+  AuditActorType,
+  AuditAction,
+  AuditLogEntry,
+  AuditLogFilters,
+  ComplianceReport,
+  ComplianceReportSummary,
+} from './types/audit-log.js';
+
+export type {
   AlertSeverity,
   AlertStatus,
   AlertRuleType,

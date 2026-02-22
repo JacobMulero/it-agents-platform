@@ -10,6 +10,7 @@ import { createTasksRouter } from './routes/task-routes.js';
 import { createTemplatesRouter } from './routes/template-routes.js';
 import { createApprovalRequestsRouter } from './routes/approval-requests.js';
 import { createAuditRouter } from './routes/audit-routes.js';
+import { createAuditLogRouter } from './routes/audit-log.js';
 import { createAlertsRouter } from './routes/alerts.js';
 import { createAlertRulesRouter } from './routes/alert-rules.js';
 import { createIncidentsRouter } from './routes/incidents.js';
@@ -32,12 +33,14 @@ import {
 import { findPendingByTenant, findApprovalById } from './repositories/approval-request-repository.js';
 import { processDecision } from './services/approval-flow-service.js';
 import { findAuditLogs } from './services/approval-audit-service.js';
+import { listAuditLogs, exportAuditLogs } from './repositories/audit-log-repository.js';
 import { listAlerts, findAlertById, updateAlert } from './repositories/alerts-repository.js';
 import { insertAlertRule, listAlertRules, findAlertRuleById, updateAlertRule, deleteAlertRule } from './repositories/alert-rules-repository.js';
 import { queryMetrics } from './repositories/metrics-repository.js';
 import { getOperationalMetricsSummary, exportOperationalMetricsCsv } from './services/metrics/operational-metrics-service.js';
 import { getApprovalPolicy, updateApprovalPolicy } from './services/approval-policy-service.js';
 import { listIncidents, getIncidentDetail, acknowledgeIncident } from './services/incidents/incident-service.js';
+import { buildComplianceReport } from './services/audit-log-service.js';
 import { withTenantContext } from './db/tenant-context.js';
 import type { CommandQueueDeps } from './services/command-queue-service.js';
 import type { ScheduledTaskServiceDeps } from './services/scheduled-task-service.js';
@@ -233,6 +236,12 @@ export function createApp(pool?: pg.Pool, deps?: AppDeps): express.Application {
     // Audit routes
     app.use(createAuditRouter({
       findAuditLogs: (tenantId, filters) => findAuditLogs(pool, tenantId, filters),
+    }));
+
+    app.use(createAuditLogRouter({
+      listAuditLogs: (tenantId, filters) => listAuditLogs(pool, tenantId, filters),
+      exportAuditLogs: (tenantId, filters) => exportAuditLogs(pool, tenantId, filters),
+      buildComplianceReport: (tenantId, period) => buildComplianceReport(pool, tenantId, period),
     }));
 
     // Alert routes
