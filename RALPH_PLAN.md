@@ -76,3 +76,4 @@
 [2026-02-23] HIST-068 completada - tests SKIP (DB no disponible) - curl SKIP (API no disponible)
 [2026-02-23] HIST-070 completada - tests OK (HIST-070 skipped: DB no disponible) - curl SKIP (API no disponible)
 [2026-02-23] HIST-069 completada - tests OK (cloud-api HIST-069 skipped: DB no disponible) - curl SKIP (API no disponible)
+[2026-02-23] VERIFICACION FINAL - 8 bugs corregidos: enum type inconsistency (CASE WHEN $1::enum[]), FK order en cleanupTenant, sections::text[] cast, critical-only policy, fetchFn closure, inventory snapshot order, audit_log DELETE policy (migration 040), tenant settings reset en HIST-056 test. Suite completo: 728 tests cloud-api + 252 agent + 141 dashboard + 30 shared = 1151 tests OK
