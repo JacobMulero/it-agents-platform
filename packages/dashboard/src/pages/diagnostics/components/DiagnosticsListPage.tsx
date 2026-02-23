@@ -28,7 +28,7 @@ export function DiagnosticsListPage({ diagnostics, pagination, onPageChange }: D
 
   return (
     <div>
-      <table>
+      <table className="responsive-table">
         <thead>
           <tr>
             <th>Fecha</th>
@@ -42,12 +42,12 @@ export function DiagnosticsListPage({ diagnostics, pagination, onPageChange }: D
         <tbody>
           {diagnostics.map((d) => (
             <tr key={d.id}>
-              <td>{new Date(d.created_at).toLocaleString()}</td>
-              <td>{d.agent_name}</td>
-              <td>{d.trigger}</td>
-              <td>{d.status}</td>
-              <td>{d.confidence != null ? `${Math.round(d.confidence * 100)}%` : '-'}</td>
-              <td>{d.feedback === true ? 'Resuelto' : d.feedback === false ? 'No resuelto' : '-'}</td>
+              <td data-label="Fecha">{new Date(d.created_at).toLocaleString()}</td>
+              <td data-label="Agent">{d.agent_name}</td>
+              <td data-label="Trigger">{d.trigger}</td>
+              <td data-label="Estado">{d.status}</td>
+              <td data-label="Confianza">{d.confidence != null ? `${Math.round(d.confidence * 100)}%` : '-'}</td>
+              <td data-label="Feedback">{d.feedback === true ? 'Resuelto' : d.feedback === false ? 'No resuelto' : '-'}</td>
             </tr>
           ))}
         </tbody>

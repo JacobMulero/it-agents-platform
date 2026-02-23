@@ -19,7 +19,7 @@ export function UsersList({ users, currentUserId, onChangeRole, onDelete }: User
   }
 
   return (
-    <table>
+    <table className="responsive-table">
       <thead>
         <tr>
           <th>Email</th>
@@ -32,13 +32,13 @@ export function UsersList({ users, currentUserId, onChangeRole, onDelete }: User
       <tbody>
         {users.map((user) => (
           <tr key={user.id}>
-            <td>{user.email}</td>
-            <td>{user.display_name}</td>
-            <td>
+            <td data-label="Email">{user.email}</td>
+            <td data-label="Name">{user.display_name}</td>
+            <td data-label="Role">
               <span data-testid={`role-badge-${user.id}`} className="capitalize">{user.role}</span>
             </td>
-            <td>{new Date(user.created_at).toLocaleDateString()}</td>
-            <td>
+            <td data-label="Joined">{new Date(user.created_at).toLocaleDateString()}</td>
+            <td data-label="Actions">
               {user.id !== currentUserId && (
                 <div className="flex items-center gap-2">
                   <select

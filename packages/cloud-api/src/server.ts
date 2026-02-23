@@ -58,6 +58,7 @@ import { getApprovalPolicy, updateApprovalPolicy } from './services/approval-pol
 import { listIncidents, getIncidentDetail, acknowledgeIncident } from './services/incidents/incident-service.js';
 import { buildComplianceReport } from './services/audit-log-service.js';
 import { createNotificationService } from './services/notifications/notification-service.js';
+import { createPushNotificationService } from './services/notifications/push-notification-service.js';
 import { createReportService } from './services/reports/report-service.js';
 import { createChatIntegrationService } from './services/integrations/chat-integration-service.js';
 import { globalSearch } from './services/search/search-service.js';
@@ -484,6 +485,10 @@ export function createApp(pool?: pg.Pool, deps?: AppDeps): express.Application {
       pool,
       logger: deps.logger as { info: Function; warn?: Function; error: Function },
     });
+    const pushNotificationService = createPushNotificationService({
+      pool,
+      logger: deps.logger as { info?: Function; warn?: Function; error?: Function },
+    });
 
     app.use(createNotificationsRouter({
       getPreferences: (tenantId, userId) => notificationService.getPreferences(tenantId, userId),
@@ -491,6 +496,13 @@ export function createApp(pool?: pg.Pool, deps?: AppDeps): express.Application {
       sendTestEmail: (tenantId, userId) => notificationService.sendTestEmail(tenantId, userId),
       listLogs: (tenantId, filters) => notificationService.listLogs(tenantId, filters),
       unsubscribe: (tenantId, token) => notificationService.unsubscribe(tenantId, token),
+      getPushPublicKey: () => pushNotificationService.getPublicKey(),
+      registerPushSubscription: (tenantId, userId, subscription) =>
+        pushNotificationService.registerSubscription(tenantId, userId, subscription),
+      listPushSubscriptions: (tenantId, userId) => pushNotificationService.listSubscriptions(tenantId, userId),
+      removePushSubscription: (tenantId, userId, endpoint) =>
+        pushNotificationService.removeSubscription(tenantId, userId, endpoint),
+      sendTestPush: (tenantId, userId) => pushNotificationService.sendTestPush(tenantId, userId),
     }));
 
     const chatIntegrationService = createChatIntegrationService({

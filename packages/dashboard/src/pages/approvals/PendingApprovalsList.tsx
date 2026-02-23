@@ -38,7 +38,7 @@ export function PendingApprovalsList({ requests, onApprove, onReject }: PendingA
   }
 
   return (
-    <table>
+    <table className="responsive-table">
       <thead>
         <tr>
           <th>Riesgo</th>
@@ -51,17 +51,17 @@ export function PendingApprovalsList({ requests, onApprove, onReject }: PendingA
       <tbody>
         {requests.map((req) => (
           <tr key={req.id}>
-            <td>
+            <td data-label="Riesgo">
               <RiskLevelBadge level={req.risk_level} />
             </td>
-            <td>
+            <td data-label="Agent">
               {req.agent_name ?? req.agent_id}
             </td>
-            <td>{req.action}</td>
-            <td>
+            <td data-label="Accion">{req.action}</td>
+            <td data-label="Tiempo">
               {formatTimeRemaining(req.timeout_at)}
             </td>
-            <td>
+            <td data-label="Acciones">
               <button
                 onClick={() => onApprove(req.id)}
                 className="text-emerald-400 hover:text-emerald-300 text-sm font-medium mr-3 transition-colors"

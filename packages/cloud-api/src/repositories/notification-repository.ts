@@ -28,6 +28,7 @@ const DEFAULT_PREFERENCES: Omit<NotificationPreferences, 'tenant_id' | 'user_id'
   agent_offline: true,
   diagnostic_completed: true,
   self_healing_executed: true,
+  push_enabled: false,
   digest_enabled: false,
   digest_frequency: 'daily',
 };
@@ -63,8 +64,8 @@ export async function getOrCreateNotificationPreferences(
     const insert = await client.query<NotificationPreferences>(
       `INSERT INTO user_notification_preferences
         (tenant_id, user_id, alert_critical, alert_warning, approval_pending, agent_offline,
-         diagnostic_completed, self_healing_executed, digest_enabled, digest_frequency)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+         diagnostic_completed, self_healing_executed, push_enabled, digest_enabled, digest_frequency)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
        RETURNING *`,
       [
         tenantId,
@@ -75,6 +76,7 @@ export async function getOrCreateNotificationPreferences(
         DEFAULT_PREFERENCES.agent_offline,
         DEFAULT_PREFERENCES.diagnostic_completed,
         DEFAULT_PREFERENCES.self_healing_executed,
+        DEFAULT_PREFERENCES.push_enabled,
         DEFAULT_PREFERENCES.digest_enabled,
         DEFAULT_PREFERENCES.digest_frequency,
       ],
@@ -112,6 +114,7 @@ export async function updateNotificationPreferences(
       'agent_offline',
       'diagnostic_completed',
       'self_healing_executed',
+      'push_enabled',
       'digest_enabled',
       'digest_frequency',
     ];
@@ -366,5 +369,56 @@ export async function getUserEmail(
       [tenantId, userId],
     );
     return rows[0] ?? null;
+  });
+}
+
+export async function upsertPushSubscription(
+  pool: pg.Pool,
+  tenantId: string,
+  userId: string,
+  input: { endpoint: string; p256dh: string; auth: string },
+): Promise<{ id: string; endpoint: string; p256dh: string; auth: string }> {
+  return withTenantContext(pool, tenantId, async (client) => {
+    const { rows } = await client.query<{ id: string; endpoint: string; p256dh: string; auth: string }>(
+      `INSERT INTO user_push_subscriptions (tenant_id, user_id, endpoint, p256dh, auth)
+       VALUES ($1, $2, $3, $4, $5)
+       ON CONFLICT (tenant_id, user_id, endpoint)
+       DO UPDATE SET p256dh = EXCLUDED.p256dh, auth = EXCLUDED.auth, updated_at = NOW()
+       RETURNING id, endpoint, p256dh, auth`,
+      [tenantId, userId, input.endpoint, input.p256dh, input.auth],
+    );
+    return rows[0];
+  });
+}
+
+export async function listPushSubscriptions(
+  pool: pg.Pool,
+  tenantId: string,
+  userId: string,
+): Promise<Array<{ id: string; endpoint: string; p256dh: string; auth: string }>> {
+  return withTenantContext(pool, tenantId, async (client) => {
+    const { rows } = await client.query<{ id: string; endpoint: string; p256dh: string; auth: string }>(
+      `SELECT id, endpoint, p256dh, auth
+       FROM user_push_subscriptions
+       WHERE tenant_id = $1 AND user_id = $2
+       ORDER BY created_at DESC`,
+      [tenantId, userId],
+    );
+    return rows;
+  });
+}
+
+export async function deletePushSubscription(
+  pool: pg.Pool,
+  tenantId: string,
+  userId: string,
+  endpoint: string,
+): Promise<void> {
+  await withTenantContext(pool, tenantId, async (client) => {
+    await client.query(
+      `DELETE FROM user_push_subscriptions
+       WHERE tenant_id = $1 AND user_id = $2 AND endpoint = $3`,
+      [tenantId, userId, endpoint],
+    );
   });
 }

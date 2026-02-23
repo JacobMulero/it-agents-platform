@@ -1,3 +1,5 @@
+import { recordLastSync } from '../hooks/useNetworkStatus.js';
+
 export interface HttpClientConfig {
   getToken: () => Promise<string>;
   baseUrl: string;
@@ -29,7 +31,9 @@ export function createHttpClient(config: HttpClientConfig): HttpClient {
       throw new Error(`HTTP ${response.status}: ${response.statusText}`);
     }
 
-    return response.json() as Promise<T>;
+    const payload = await response.json() as T;
+    recordLastSync();
+    return payload;
   }
 
   return {

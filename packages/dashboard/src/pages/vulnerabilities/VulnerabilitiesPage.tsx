@@ -78,7 +78,7 @@ export function VulnerabilitiesPage() {
         />
       ) : (
         <div className="bg-slate-900 border border-slate-800 rounded-lg overflow-hidden">
-          <table role="grid" className="w-full text-sm">
+          <table role="grid" className="w-full text-sm responsive-table">
             <thead>
               <tr className="text-slate-400 border-b border-slate-800">
                 <th className="text-left py-3 px-4">CVE</th>
@@ -93,13 +93,13 @@ export function VulnerabilitiesPage() {
             <tbody>
               {data.map((row) => (
                 <tr key={row.id} className="border-b border-slate-800 text-slate-200">
-                  <td className="py-3 px-4 font-mono text-xs">{row.cve_id}</td>
-                  <td className="py-3 px-4">{row.agent_name ?? row.agent_id}</td>
-                  <td className="py-3 px-4">{row.package_name}</td>
-                  <td className="py-3 px-4">{row.package_version}</td>
-                  <td className="py-3 px-4">{row.cvss_score.toFixed(1)}</td>
-                  <td className="py-3 px-4 capitalize">{row.severity}</td>
-                  <td className="py-3 px-4 font-mono text-xs">{row.runbook_id ?? '—'}</td>
+                  <td data-label="CVE" className="py-3 px-4 font-mono text-xs">{row.cve_id}</td>
+                  <td data-label="Agente" className="py-3 px-4">{row.agent_name ?? row.agent_id}</td>
+                  <td data-label="Paquete" className="py-3 px-4">{row.package_name}</td>
+                  <td data-label="Version" className="py-3 px-4">{row.package_version}</td>
+                  <td data-label="CVSS" className="py-3 px-4">{row.cvss_score.toFixed(1)}</td>
+                  <td data-label="Severidad" className="py-3 px-4 capitalize">{row.severity}</td>
+                  <td data-label="Runbook" className="py-3 px-4 font-mono text-xs">{row.runbook_id ?? '—'}</td>
                 </tr>
               ))}
             </tbody>

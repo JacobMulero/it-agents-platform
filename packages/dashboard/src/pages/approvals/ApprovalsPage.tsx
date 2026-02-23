@@ -142,7 +142,7 @@ export function ApprovalsPage() {
         ) : auditLogs.length === 0 ? (
           <p className="text-slate-500 p-4">No hay decisiones registradas</p>
         ) : (
-          <table role="grid" className="w-full text-sm">
+          <table role="grid" className="w-full text-sm responsive-table">
             <thead>
               <tr className="text-slate-400 border-b border-slate-700">
                 <th className="text-left py-2 px-3">Evento</th>
@@ -153,9 +153,9 @@ export function ApprovalsPage() {
             <tbody>
               {auditLogs.map((log) => (
                 <tr key={log.id} className="border-b border-slate-800 text-slate-300">
-                  <td className="py-2 px-3">{log.event_type}</td>
-                  <td className="py-2 px-3 font-mono text-xs">{log.actor_id}</td>
-                  <td className="py-2 px-3">{new Date(log.created_at).toLocaleString()}</td>
+                  <td data-label="Evento" className="py-2 px-3">{log.event_type}</td>
+                  <td data-label="Actor" className="py-2 px-3 font-mono text-xs">{log.actor_id}</td>
+                  <td data-label="Fecha" className="py-2 px-3">{new Date(log.created_at).toLocaleString()}</td>
                 </tr>
               ))}
             </tbody>

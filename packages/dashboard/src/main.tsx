@@ -6,6 +6,7 @@ import { PublicClientApplication } from '@azure/msal-browser';
 import { MsalProvider } from '@azure/msal-react';
 import { msalConfig } from './auth/msal-config.js';
 import { router } from './router/index.js';
+import { registerServiceWorker } from './pwa/register.js';
 
 const msalInstance = new PublicClientApplication(msalConfig);
 
@@ -19,3 +20,5 @@ if (root) {
     </StrictMode>,
   );
 }
+
+void registerServiceWorker();

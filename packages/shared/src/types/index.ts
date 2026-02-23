@@ -124,6 +124,9 @@ export type {
   NotificationLogFilters,
   NotificationDigestSummary,
   NotificationDigest,
+  PushSubscriptionKeys,
+  PushSubscriptionPayload,
+  PushSubscriptionRecord,
 } from './notification.js';
 export type {
   WebhookEventType,

@@ -3,8 +3,9 @@ import { ApprovalSettingsSection } from './ApprovalSettingsSection.js';
 import { RetentionSettingsSection } from './RetentionSettingsSection.js';
 import { AlertSettingsSection } from './AlertSettingsSection.js';
 import { AiProviderSettingsSection, type AiProviderConfig } from './AiProviderSettingsSection.js';
+import { NotificationSettingsSection } from './NotificationSettingsSection.js';
 
-type Section = 'general' | 'approval' | 'retention' | 'alerts' | 'ai-provider';
+type Section = 'general' | 'approval' | 'retention' | 'alerts' | 'ai-provider' | 'notifications';
 
 interface Settings {
   general: { name: string; tenant_id: string; created_at: string };
@@ -25,6 +26,7 @@ const SECTIONS: { key: Section; label: string }[] = [
   { key: 'retention', label: 'Retention' },
   { key: 'alerts', label: 'Alerts' },
   { key: 'ai-provider', label: 'AI Provider' },
+  { key: 'notifications', label: 'Notifications' },
 ];
 
 export function SettingsPage({ settings, onSave }: SettingsPageProps) {
@@ -98,6 +100,10 @@ export function SettingsPage({ settings, onSave }: SettingsPageProps) {
             config={settings.ai_provider ?? null}
             onSave={(config) => onSave('ai_provider', config)}
           />
+        )}
+
+        {activeSection === 'notifications' && (
+          <NotificationSettingsSection />
         )}
       </main>
     </div>

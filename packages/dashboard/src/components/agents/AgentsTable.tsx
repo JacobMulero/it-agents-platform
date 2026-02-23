@@ -8,7 +8,7 @@ interface AgentsTableProps {
 
 export function AgentsTable({ agents, onAgentClick }: AgentsTableProps) {
   return (
-    <table role="grid">
+    <table role="grid" className="responsive-table">
       <thead>
         <tr>
           <th scope="col">Status</th>
@@ -27,11 +27,11 @@ export function AgentsTable({ agents, onAgentClick }: AgentsTableProps) {
             onClick={() => onAgentClick(agent.id)}
             className="cursor-pointer"
           >
-            <td><AgentStatusBadge status={agent.status} /></td>
-            <td className="font-medium">{agent.name}</td>
-            <td className="font-mono text-sm">{agent.hostname}</td>
-            <td>{agent.os}</td>
-            <td>
+            <td data-label="Status"><AgentStatusBadge status={agent.status} /></td>
+            <td data-label="Name" className="font-medium">{agent.name}</td>
+            <td data-label="Hostname" className="font-mono text-sm">{agent.hostname}</td>
+            <td data-label="OS">{agent.os}</td>
+            <td data-label="Groups">
               {agent.groups && agent.groups.length > 0 ? (
                 <div className="flex flex-wrap gap-1">
                   {agent.groups.map((group) => (
@@ -47,8 +47,8 @@ export function AgentsTable({ agents, onAgentClick }: AgentsTableProps) {
                 <span className="text-slate-500 text-sm">—</span>
               )}
             </td>
-            <td>{agent.last_heartbeat_at ?? '—'}</td>
-            <td className="font-mono text-sm">{agent.version}</td>
+            <td data-label="Last Heartbeat">{agent.last_heartbeat_at ?? '—'}</td>
+            <td data-label="Version" className="font-mono text-sm">{agent.version}</td>
           </tr>
         ))}
       </tbody>

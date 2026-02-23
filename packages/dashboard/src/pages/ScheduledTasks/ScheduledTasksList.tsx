@@ -87,7 +87,7 @@ export function ScheduledTasksList({ tasks, onCreateClick, onEditClick }: Schedu
           </button>
         ))}
       </div>
-      <table role="grid">
+      <table role="grid" className="responsive-table">
         <thead>
           <tr>
             <th>Name</th>
@@ -101,18 +101,18 @@ export function ScheduledTasksList({ tasks, onCreateClick, onEditClick }: Schedu
         <tbody>
           {filtered.map((task) => (
             <tr key={task.id}>
-              <td>{task.name}</td>
-              <td>{task.agent_name}</td>
-              <td className="font-mono text-sm">{formatSchedule(task.schedule)}</td>
-              <td>
+              <td data-label="Name">{task.name}</td>
+              <td data-label="Agent">{task.agent_name}</td>
+              <td data-label="Schedule" className="font-mono text-sm">{formatSchedule(task.schedule)}</td>
+              <td data-label="Last Result">
                 {task.last_status ? (
                   <span className={STATUS_CLASSES[task.last_status] ?? 'text-slate-400'}>{task.last_status}</span>
                 ) : (
                   <span className="text-slate-500">&mdash;</span>
                 )}
               </td>
-              <td>{task.enabled ? 'Active' : 'Paused'}</td>
-              <td>
+              <td data-label="Status">{task.enabled ? 'Active' : 'Paused'}</td>
+              <td data-label="">
                 {onEditClick && (
                   <button
                     onClick={() => onEditClick(task)}

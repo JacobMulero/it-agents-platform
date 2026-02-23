@@ -18,6 +18,7 @@ export interface NotificationPreferences {
   agent_offline: boolean;
   diagnostic_completed: boolean;
   self_healing_executed: boolean;
+  push_enabled: boolean;
   digest_enabled: boolean;
   digest_frequency: NotificationDigestFrequency;
   created_at: string;
@@ -31,6 +32,7 @@ export interface NotificationPreferencesUpdate {
   agent_offline?: boolean;
   diagnostic_completed?: boolean;
   self_healing_executed?: boolean;
+  push_enabled?: boolean;
   digest_enabled?: boolean;
   digest_frequency?: NotificationDigestFrequency;
 }
@@ -75,4 +77,26 @@ export interface NotificationDigest {
   period: NotificationDigestFrequency;
   range: { from: string; to: string };
   summary: NotificationDigestSummary;
+}
+
+export interface PushSubscriptionKeys {
+  p256dh: string;
+  auth: string;
+}
+
+export interface PushSubscriptionPayload {
+  endpoint: string;
+  expirationTime?: number | null;
+  keys: PushSubscriptionKeys;
+}
+
+export interface PushSubscriptionRecord {
+  id: string;
+  tenant_id: string;
+  user_id: string;
+  endpoint: string;
+  p256dh: string;
+  auth: string;
+  created_at: string;
+  updated_at: string;
 }

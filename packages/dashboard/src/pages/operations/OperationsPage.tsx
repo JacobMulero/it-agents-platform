@@ -118,7 +118,7 @@ export function OperationsPage() {
           {agentRows.length === 0 ? (
             <p className="text-slate-500 text-sm">No hay datos disponibles</p>
           ) : (
-            <table role="grid" className="w-full text-sm">
+            <table role="grid" className="w-full text-sm responsive-table">
               <thead>
                 <tr className="text-slate-400 border-b border-slate-700">
                   <th className="text-left py-2 px-3">Agente</th>
@@ -129,9 +129,9 @@ export function OperationsPage() {
               <tbody>
                 {agentRows.map((row) => (
                   <tr key={row.agent_id} className="border-b border-slate-800 text-slate-300">
-                    <td className="py-2 px-3">{row.agent_name}</td>
-                    <td className="py-2 px-3">{row.alert_count}</td>
-                    <td className="py-2 px-3">{formatMinutes(row.mttr_avg_ms)}</td>
+                    <td data-label="Agente" className="py-2 px-3">{row.agent_name}</td>
+                    <td data-label="Alertas" className="py-2 px-3">{row.alert_count}</td>
+                    <td data-label="MTTR (min)" className="py-2 px-3">{formatMinutes(row.mttr_avg_ms)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -144,7 +144,7 @@ export function OperationsPage() {
           {runbookRows.length === 0 ? (
             <p className="text-slate-500 text-sm">No hay datos disponibles</p>
           ) : (
-            <table role="grid" className="w-full text-sm">
+            <table role="grid" className="w-full text-sm responsive-table">
               <thead>
                 <tr className="text-slate-400 border-b border-slate-700">
                   <th className="text-left py-2 px-3">Runbook</th>
@@ -156,10 +156,10 @@ export function OperationsPage() {
               <tbody>
                 {runbookRows.map((row) => (
                   <tr key={row.runbook_id} className="border-b border-slate-800 text-slate-300">
-                    <td className="py-2 px-3">{row.runbook_name}</td>
-                    <td className="py-2 px-3">{row.executions}</td>
-                    <td className="py-2 px-3">{formatPercent(row.success_rate)}</td>
-                    <td className="py-2 px-3">{formatMinutes(row.avg_duration_ms)}</td>
+                    <td data-label="Runbook" className="py-2 px-3">{row.runbook_name}</td>
+                    <td data-label="Ejecuciones" className="py-2 px-3">{row.executions}</td>
+                    <td data-label="Exito %" className="py-2 px-3">{formatPercent(row.success_rate)}</td>
+                    <td data-label="Duracion (min)" className="py-2 px-3">{formatMinutes(row.avg_duration_ms)}</td>
                   </tr>
                 ))}
               </tbody>

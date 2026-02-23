@@ -150,7 +150,7 @@ export function ScheduledTaskDetail({ task, executions, onPause, onResume, onDel
       {executions.length === 0 ? (
         <p className="text-slate-500 text-sm">No executions yet</p>
       ) : (
-        <table role="grid">
+        <table role="grid" className="responsive-table">
           <thead>
             <tr>
               <th>Date</th>
@@ -163,12 +163,12 @@ export function ScheduledTaskDetail({ task, executions, onPause, onResume, onDel
             {executions.map((exec) => (
               <>
                 <tr key={exec.id}>
-                  <td>{new Date(exec.started_at).toLocaleString()}</td>
-                  <td>
+                  <td data-label="Date">{new Date(exec.started_at).toLocaleString()}</td>
+                  <td data-label="Status">
                     <span className={STATUS_CLASSES[exec.status]}>{exec.status}</span>
                   </td>
-                  <td>{formatDuration(exec.duration_ms)}</td>
-                  <td>
+                  <td data-label="Duration">{formatDuration(exec.duration_ms)}</td>
+                  <td data-label="Output">
                     {exec.output ? (
                       <button
                         onClick={() => toggleOutput(exec.id)}
@@ -183,7 +183,7 @@ export function ScheduledTaskDetail({ task, executions, onPause, onResume, onDel
                 </tr>
                 {exec.output && expandedOutputs.has(exec.id) && (
                   <tr key={`${exec.id}-output`}>
-                    <td colSpan={4}>
+                    <td colSpan={4} data-label="Output">
                       <pre className="bg-slate-950 text-emerald-400 font-mono text-xs p-3 rounded-lg whitespace-pre-wrap overflow-auto max-h-64">
                         {exec.output}
                       </pre>

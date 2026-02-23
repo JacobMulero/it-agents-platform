@@ -52,6 +52,33 @@ tbody tr {
   @apply border-b border-slate-700/50 transition-colors hover:bg-slate-800/50;
 }
 
+@media (max-width: 768px) {
+  table.responsive-table {
+    @apply block w-full;
+  }
+
+  table.responsive-table thead {
+    @apply hidden;
+  }
+
+  table.responsive-table tbody {
+    @apply block;
+  }
+
+  table.responsive-table tr {
+    @apply block mb-3 rounded-lg border border-slate-800 bg-slate-900/60;
+  }
+
+  table.responsive-table td {
+    @apply flex items-center justify-between px-3 py-2 text-sm;
+  }
+
+  table.responsive-table td::before {
+    content: attr(data-label);
+    @apply text-xs uppercase tracking-wide text-slate-500;
+  }
+}
+
 /* Scrollbar for dark theme */
 ::-webkit-scrollbar {
   @apply w-2;

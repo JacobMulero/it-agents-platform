@@ -23,7 +23,7 @@ export function CommandHistory({ commands }: CommandHistoryProps) {
   }
 
   return (
-    <table>
+    <table className="responsive-table">
       <thead>
         <tr>
           <th>Command</th>
@@ -35,7 +35,7 @@ export function CommandHistory({ commands }: CommandHistoryProps) {
       <tbody>
         {commands.map((cmd) => (
           <tr key={cmd.id} className="cursor-pointer">
-            <td colSpan={4} className="!p-0">
+            <td colSpan={4} data-label="Command" className="!p-0">
               <div onClick={() => setExpanded(expanded === cmd.id ? null : cmd.id)}
                 className="grid grid-cols-4 px-4 py-3">
                 <span className="font-mono text-sm">{cmd.command}</span>
