@@ -27,17 +27,35 @@ export async function getSystemMetrics(): Promise<HeartbeatMetrics> {
 
   const idleDelta = end.idle - start.idle;
   const totalDelta = end.total - start.total;
-  const cpuPercent = totalDelta > 0
-    ? Math.round(((totalDelta - idleDelta) / totalDelta) * 100 * 10) / 10
+  const rawCpuPercent = totalDelta > 0
+    ? ((totalDelta - idleDelta) / totalDelta) * 100
+    : 0;
+  const cpuPercent = Number.isFinite(rawCpuPercent)
+    ? Math.min(100, Math.max(0, Math.round(rawCpuPercent * 10) / 10))
     : 0;
 
   const totalMem = os.totalmem();
   const freeMem = os.freemem();
-  const memoryPercent = Math.round(((totalMem - freeMem) / totalMem) * 100 * 10) / 10;
+  const rawMemoryPercent = totalMem > 0 ? ((totalMem - freeMem) / totalMem) * 100 : 0;
+  const memoryPercent = Number.isFinite(rawMemoryPercent)
+    ? Math.min(100, Math.max(0, Math.round(rawMemoryPercent * 10) / 10))
+    : 0;
+
+  let uptimeSeconds = 0;
+  try {
+    uptimeSeconds = Math.floor(os.uptime());
+  } catch {
+    const processUptime = typeof process.uptime === 'function' ? process.uptime() : 0;
+    uptimeSeconds = Math.floor(processUptime);
+  }
+
+  if (!Number.isFinite(uptimeSeconds) || uptimeSeconds <= 0) {
+    uptimeSeconds = 1;
+  }
 
   return {
     cpu_percent: cpuPercent,
     memory_percent: memoryPercent,
-    uptime_seconds: Math.floor(os.uptime()),
+    uptime_seconds: uptimeSeconds,
   };
 }
