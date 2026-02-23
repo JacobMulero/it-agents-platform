@@ -24,6 +24,8 @@ export type {
   ApprovalDecision,
   ApprovalStatus,
   ApprovalPolicy,
+  ApprovalPolicyAllowlistEntry,
+  ApprovalPolicyConfig,
   RiskLevel,
 } from './approval.js';
 export type {
@@ -147,3 +149,9 @@ export type {
   ReportHistoryEntry,
   ReportHistoryFilters,
 } from './report.js';
+export type {
+  Group,
+  GroupInput,
+  GroupSummary,
+  AlertThresholdOverrides,
+} from './group.js';

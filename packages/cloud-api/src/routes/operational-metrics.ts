@@ -9,7 +9,7 @@ function isValidGroupBy(value: string): value is OperationalGroupBy {
 }
 
 export interface OperationalMetricsRouterDeps {
-  getOperationalMetrics: (tenantId: string, period: '7d' | '30d' | '90d', groupBy: OperationalGroupBy) => Promise<OperationalMetricsSummary>;
+  getOperationalMetrics: (tenantId: string, period: '7d' | '30d' | '90d', groupBy: OperationalGroupBy, group?: string) => Promise<OperationalMetricsSummary>;
   exportOperationalMetricsCsv: (tenantId: string, period: '7d' | '30d' | '90d') => Promise<string>;
 }
 
@@ -26,6 +26,7 @@ export function createOperationalMetricsRouter(deps: OperationalMetricsRouterDep
 
     const period = req.query.period as string | undefined;
     const groupBy = req.query.group_by as string | undefined;
+    const group = req.query.group as string | undefined;
 
     if (!period || !isValidOperationalPeriod(period)) {
       res.status(400).json({ error: { code: 'VALIDATION_ERROR', message: 'period must be one of 7d, 30d, 90d' } });
@@ -38,7 +39,7 @@ export function createOperationalMetricsRouter(deps: OperationalMetricsRouterDep
     }
 
     try {
-      const data = await deps.getOperationalMetrics(tenantId, period, groupBy);
+      const data = await deps.getOperationalMetrics(tenantId, period, groupBy, group);
       res.json({ data });
     } catch (error) {
       console.error('[operational-metrics] Error computing metrics:', error);

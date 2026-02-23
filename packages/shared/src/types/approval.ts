@@ -8,6 +8,17 @@ export type ApprovalPolicy =
   | 'critical-only'
   | 'autonomous';
 
+export interface ApprovalPolicyAllowlistEntry {
+  action: string;
+  description: string;
+}
+
+export interface ApprovalPolicyConfig {
+  mode: ApprovalPolicy;
+  allowlist?: ApprovalPolicyAllowlistEntry[];
+  default_timeout_minutes: number;
+}
+
 /** Risk level classification for actions */
 export type RiskLevel = 'low' | 'medium' | 'high' | 'critical';
 

@@ -26,6 +26,7 @@ import { createNotificationsRouter } from './routes/notifications.js';
 import { createWebhooksRouter } from './routes/webhooks.js';
 import { createReportsRouter } from './routes/reports.js';
 import { createIntegrationsRouter } from './routes/integrations.js';
+import { createGroupsRouter } from './routes/groups.js';
 import { executeDiagnosticRecommendation } from './services/diagnostics/recommendation-execution-service.js';
 import { createRunbooksRouter } from './routes/runbooks.js';
 import { createRunbookExecutionEngine, createDefaultCommandExecutor } from './services/runbooks/runbook-execution-engine.js';
@@ -201,6 +202,7 @@ export function createApp(pool?: pg.Pool, deps?: AppDeps): express.Application {
     app.use(createAgentsRouter(pool));
     app.use(createRegistrationTokensRouter(pool));
     app.use(createCommandsRouter(pool, queueDeps));
+    app.use(createGroupsRouter({ pool, queueDeps, logger: deps.logger }));
     app.use(createTasksRouter(taskServiceDeps));
     app.use(createTemplatesRouter(templateServiceDeps));
     app.use(createRunbooksRouter({
@@ -377,9 +379,9 @@ export function createApp(pool?: pg.Pool, deps?: AppDeps): express.Application {
 
     // Operational metrics routes
     app.use(createOperationalMetricsRouter({
-      getOperationalMetrics: (tenantId, period, groupBy) => getOperationalMetricsSummary(
+      getOperationalMetrics: (tenantId, period, groupBy, group) => getOperationalMetricsSummary(
         { pool },
-        { tenantId, period, groupBy },
+        { tenantId, period, groupBy, group },
       ),
       exportOperationalMetricsCsv: (tenantId, period) => exportOperationalMetricsCsv(
         { pool },

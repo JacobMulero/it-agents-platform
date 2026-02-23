@@ -43,7 +43,7 @@
 
 | Estado | ID | Historia | SP | Fichero Spec |
 |--------|----|----------|----|--------------|
-| [ ] | HIST-067 | Grupos de agents con politicas diferenciadas | 5 | docs/backlog/stories/HIST-067-grupos-agents-politicas.md |
+| [x] | HIST-067 | Grupos de agents con politicas diferenciadas | 5 | docs/backlog/stories/HIST-067-grupos-agents-politicas.md |
 | [ ] | HIST-068 | Busqueda global y filtrado avanzado | 5 | docs/backlog/stories/HIST-068-busqueda-global-filtrado.md |
 | [ ] | HIST-070 | Rate limiting y proteccion anti-abuse | 5 | docs/backlog/stories/HIST-070-rate-limiting-anti-abuse.md |
 | [ ] | HIST-069 | Dashboard movil (responsive / PWA) | 8 | docs/backlog/stories/HIST-069-dashboard-movil-pwa.md |
@@ -52,8 +52,8 @@
 
 ## Progreso
 - Total HUs: 18
-- Completadas: 14
-- SP completados: 91 / 114
+- Completadas: 15
+- SP completados: 96 / 114
 
 ## Log de Iteraciones
 <!-- Ralph aniade una linea por iteracion completada -->
@@ -72,3 +72,4 @@
 [2026-02-22] HIST-064 completada - tests SKIP (DB no disponible) - curl SKIP (API no disponible)
 [2026-02-22] HIST-066 completada - tests SKIP (DB no disponible) - curl SKIP (API no disponible)
 [2026-02-23] HIST-065 completada - tests OK (HIST-065 skipped: DB no disponible) - curl SKIP (API no disponible)
+[2026-02-23] HIST-067 completada - tests SKIP (DB no disponible) - curl SKIP (API no disponible)

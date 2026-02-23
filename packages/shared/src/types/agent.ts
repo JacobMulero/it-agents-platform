@@ -1,4 +1,5 @@
 import type { AgentStatusEnum } from '../enums/agent-status.js';
+import type { GroupSummary } from './group.js';
 
 /** Complete information about a registered agent */
 export interface AgentInfo {
@@ -22,6 +23,8 @@ export interface AgentInfo {
   last_heartbeat_at: string | null;
   /** ISO 8601 timestamp of registration */
   readonly registered_at: string;
+  /** Optional groups this agent belongs to */
+  groups?: GroupSummary[];
 }
 
 /** Payload sent by agent to register with the cloud */

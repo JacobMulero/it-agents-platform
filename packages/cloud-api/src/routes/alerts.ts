@@ -2,7 +2,7 @@ import { Router, type Router as RouterType, type Request, type Response } from '
 import type { Alert, AlertStatus, AlertSeverity } from '@it-agents/shared';
 
 export interface AlertsRouterDeps {
-  listAlerts: (tenantId: string, opts: { status?: AlertStatus; severity?: AlertSeverity; agent_id?: string }) => Promise<Alert[]>;
+  listAlerts: (tenantId: string, opts: { status?: AlertStatus; severity?: AlertSeverity; agent_id?: string; group?: string }) => Promise<Alert[]>;
   findAlert: (tenantId: string, id: string) => Promise<Alert | null>;
   acknowledgeAlert: (tenantId: string, id: string) => Promise<Alert | null>;
 }
@@ -23,6 +23,7 @@ export function createAlertsRouter(deps: AlertsRouterDeps): RouterType {
         status: req.query.status as AlertStatus | undefined,
         severity: req.query.severity as AlertSeverity | undefined,
         agent_id: req.query.agent_id as string | undefined,
+        group: req.query.group as string | undefined,
       });
       res.json({ data: alerts });
     } catch (error) {

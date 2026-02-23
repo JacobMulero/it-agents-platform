@@ -1,16 +1,7 @@
 import type pg from 'pg';
-import type { ApprovalPolicy } from '@it-agents/shared';
+import type { ApprovalPolicyConfig } from '@it-agents/shared';
 
-interface AllowlistEntry {
-  action: string;
-  description: string;
-}
-
-export interface ApprovalPolicyData {
-  mode: ApprovalPolicy;
-  allowlist?: AllowlistEntry[];
-  default_timeout_minutes: number;
-}
+export type ApprovalPolicyData = ApprovalPolicyConfig;
 
 const DEFAULT_POLICY: ApprovalPolicyData = {
   mode: 'critical-only',

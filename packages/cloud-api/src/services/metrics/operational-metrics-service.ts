@@ -14,6 +14,7 @@ import {
   fetchRunbookBreakdown,
   fetchExportRows,
 } from '../../repositories/operational-metrics-repository.js';
+import { listAgentIdsByGroupName } from '../../repositories/group-repository.js';
 
 const PERIOD_MAP: Record<string, { days: number; bucket: 'day' | 'week' | 'month' }> = {
   '7d': { days: 7, bucket: 'day' },
@@ -38,6 +39,7 @@ export interface OperationalMetricsParams {
   tenantId: string;
   period: '7d' | '30d' | '90d';
   groupBy: OperationalGroupBy;
+  group?: string;
 }
 
 export async function getOperationalMetricsSummary(
@@ -47,17 +49,20 @@ export async function getOperationalMetricsSummary(
   const periodConfig = PERIOD_MAP[params.period];
   const now = new Date();
   const from = new Date(now.getTime() - periodConfig.days * 24 * 60 * 60 * 1000);
+  const agentIds = params.group
+    ? await listAgentIdsByGroupName(deps.pool, params.tenantId, params.group)
+    : undefined;
 
   const [mttrStats, resolutionCounts, totals, trendRows] = await Promise.all([
-    fetchMttrStats(deps.pool, params.tenantId, from, now),
-    fetchResolutionCounts(deps.pool, params.tenantId, from, now),
-    fetchTotals(deps.pool, params.tenantId, from, now),
-    fetchMttrTrend(deps.pool, params.tenantId, from, now, periodConfig.bucket),
+    fetchMttrStats(deps.pool, params.tenantId, from, now, agentIds),
+    fetchResolutionCounts(deps.pool, params.tenantId, from, now, agentIds),
+    fetchTotals(deps.pool, params.tenantId, from, now, agentIds),
+    fetchMttrTrend(deps.pool, params.tenantId, from, now, periodConfig.bucket, agentIds),
   ]);
 
   const previousFrom = new Date(from.getTime() - periodConfig.days * 24 * 60 * 60 * 1000);
   const previousTo = from;
-  const previousMttr = await fetchMttrStats(deps.pool, params.tenantId, previousFrom, previousTo);
+  const previousMttr = await fetchMttrStats(deps.pool, params.tenantId, previousFrom, previousTo, agentIds);
 
   const currentAvg = mttrStats.avg_ms;
   const previousAvg = previousMttr.avg_ms;
@@ -68,7 +73,7 @@ export async function getOperationalMetricsSummary(
   let breakdownRows: OperationalMetricsSummary['breakdown']['rows'] = [];
 
   if (params.groupBy === 'agent') {
-    const rows = await fetchAgentBreakdown(deps.pool, params.tenantId, from, now);
+    const rows = await fetchAgentBreakdown(deps.pool, params.tenantId, from, now, agentIds);
     breakdownRows = rows.map((row) => ({
       group: 'agent',
       agent_id: row.agent_id,
@@ -77,7 +82,7 @@ export async function getOperationalMetricsSummary(
       mttr_avg_ms: row.mttr_avg_ms,
     }));
   } else if (params.groupBy === 'alert_type') {
-    const rows = await fetchAlertTypeBreakdown(deps.pool, params.tenantId, from, now);
+    const rows = await fetchAlertTypeBreakdown(deps.pool, params.tenantId, from, now, agentIds);
     breakdownRows = rows.map((row) => ({
       group: 'alert_type',
       alert_type: row.alert_type,
@@ -85,7 +90,7 @@ export async function getOperationalMetricsSummary(
       mttr_avg_ms: row.mttr_avg_ms,
     }));
   } else if (params.groupBy === 'runbook') {
-    const rows = await fetchRunbookBreakdown(deps.pool, params.tenantId, from, now);
+    const rows = await fetchRunbookBreakdown(deps.pool, params.tenantId, from, now, agentIds);
     breakdownRows = rows.map((row) => ({
       group: 'runbook',
       runbook_id: row.runbook_id,
@@ -145,7 +150,7 @@ export async function exportOperationalMetricsCsv(
   const now = new Date();
   const from = new Date(now.getTime() - periodConfig.days * 24 * 60 * 60 * 1000);
 
-  const rows = await fetchExportRows(deps.pool, params.tenantId, from, now);
+  const rows = await fetchExportRows(deps.pool, params.tenantId, from, now, undefined);
 
   const headers = [
     'alert_id',

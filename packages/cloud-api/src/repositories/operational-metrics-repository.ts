@@ -84,6 +84,7 @@ export async function fetchMttrStats(
   tenantId: string,
   from: Date,
   to: Date,
+  agentIds?: string[],
 ): Promise<MttrStatsRow> {
   return withTenantContext(pool, tenantId, async (client) => {
     const { rows } = await client.query<MttrStatsRow>(
@@ -92,12 +93,13 @@ export async function fetchMttrStats(
          percentile_cont(0.5) WITHIN GROUP (ORDER BY EXTRACT(EPOCH FROM (resolved_at - fired_at)) * 1000) AS p50_ms,
          percentile_cont(0.9) WITHIN GROUP (ORDER BY EXTRACT(EPOCH FROM (resolved_at - fired_at)) * 1000) AS p90_ms,
          percentile_cont(0.95) WITHIN GROUP (ORDER BY EXTRACT(EPOCH FROM (resolved_at - fired_at)) * 1000) AS p95_ms
-       FROM alerts
-       WHERE tenant_id = $1
-         AND fired_at >= $2 AND fired_at <= $3
+       FROM alerts al
+       WHERE al.tenant_id = $1
+         AND al.fired_at >= $2 AND al.fired_at <= $3
          AND resolved_at IS NOT NULL
-         AND status != 'suppressed'`,
-      [tenantId, from.toISOString(), to.toISOString()],
+         AND status != 'suppressed'
+         AND ($4::uuid[] IS NULL OR al.agent_id = ANY($4::uuid[]))`,
+      [tenantId, from.toISOString(), to.toISOString(), agentIds ?? null],
     );
     const row = rows[0] ?? { avg_ms: null, p50_ms: null, p90_ms: null, p95_ms: null };
     return {
@@ -114,6 +116,7 @@ export async function fetchResolutionCounts(
   tenantId: string,
   from: Date,
   to: Date,
+  agentIds?: string[],
 ): Promise<ResolutionCountsRow> {
   return withTenantContext(pool, tenantId, async (client) => {
     const { rows } = await client.query<ResolutionCountsRow>(
@@ -122,12 +125,13 @@ export async function fetchResolutionCounts(
          COUNT(*) FILTER (WHERE resolved_by = 'self-healing') AS self_healing,
          COUNT(*) FILTER (WHERE resolved_by = 'manual') AS manual,
          COUNT(*) FILTER (WHERE incident_id IS NOT NULL) AS escalated
-       FROM alerts
-       WHERE tenant_id = $1
-         AND fired_at >= $2 AND fired_at <= $3
+       FROM alerts al
+       WHERE al.tenant_id = $1
+         AND al.fired_at >= $2 AND al.fired_at <= $3
          AND resolved_at IS NOT NULL
-         AND status != 'suppressed'`,
-      [tenantId, from.toISOString(), to.toISOString()],
+         AND status != 'suppressed'
+         AND ($4::uuid[] IS NULL OR al.agent_id = ANY($4::uuid[]))`,
+      [tenantId, from.toISOString(), to.toISOString(), agentIds ?? null],
     );
     const row = rows[0] ?? { total_resolved: 0, self_healing: 0, manual: 0, escalated: 0 };
     return {
@@ -144,25 +148,29 @@ export async function fetchTotals(
   tenantId: string,
   from: Date,
   to: Date,
+  agentIds?: string[],
 ): Promise<TotalsRow> {
   return withTenantContext(pool, tenantId, async (client) => {
     const alerts = await client.query<{ count: number }>(
       `SELECT COUNT(*) AS count
-       FROM alerts
-       WHERE tenant_id = $1 AND fired_at >= $2 AND fired_at <= $3 AND status != 'suppressed'`,
-      [tenantId, from.toISOString(), to.toISOString()],
+       FROM alerts al
+       WHERE al.tenant_id = $1 AND al.fired_at >= $2 AND al.fired_at <= $3 AND al.status != 'suppressed'
+         AND ($4::uuid[] IS NULL OR al.agent_id = ANY($4::uuid[]))`,
+      [tenantId, from.toISOString(), to.toISOString(), agentIds ?? null],
     );
     const incidents = await client.query<{ count: number }>(
       `SELECT COUNT(*) AS count
        FROM incidents
-       WHERE tenant_id = $1 AND created_at >= $2 AND created_at <= $3`,
-      [tenantId, from.toISOString(), to.toISOString()],
+       WHERE tenant_id = $1 AND created_at >= $2 AND created_at <= $3
+         AND ($4::uuid[] IS NULL OR agent_ids && $4::uuid[])`,
+      [tenantId, from.toISOString(), to.toISOString(), agentIds ?? null],
     );
     const runbookExecutions = await client.query<{ count: number }>(
       `SELECT COUNT(*) AS count
-       FROM runbook_executions
-       WHERE tenant_id = $1 AND started_at >= $2 AND started_at <= $3`,
-      [tenantId, from.toISOString(), to.toISOString()],
+       FROM runbook_executions re
+       WHERE re.tenant_id = $1 AND re.started_at >= $2 AND re.started_at <= $3
+         AND ($4::uuid[] IS NULL OR re.agent_id = ANY($4::uuid[]))`,
+      [tenantId, from.toISOString(), to.toISOString(), agentIds ?? null],
     );
 
     return {
@@ -179,20 +187,22 @@ export async function fetchMttrTrend(
   from: Date,
   to: Date,
   bucket: 'day' | 'week' | 'month',
+  agentIds?: string[],
 ): Promise<TrendRow[]> {
   return withTenantContext(pool, tenantId, async (client) => {
     const { rows } = await client.query<TrendRow>(
       `SELECT
          date_trunc($4, fired_at) AS bucket,
          AVG(EXTRACT(EPOCH FROM (resolved_at - fired_at)) * 1000) AS avg_ms
-       FROM alerts
-       WHERE tenant_id = $1
-         AND fired_at >= $2 AND fired_at <= $3
+       FROM alerts al
+       WHERE al.tenant_id = $1
+         AND al.fired_at >= $2 AND al.fired_at <= $3
          AND resolved_at IS NOT NULL
          AND status != 'suppressed'
+         AND ($5::uuid[] IS NULL OR al.agent_id = ANY($5::uuid[]))
        GROUP BY bucket
        ORDER BY bucket ASC`,
-      [tenantId, from.toISOString(), to.toISOString(), bucket],
+      [tenantId, from.toISOString(), to.toISOString(), bucket, agentIds ?? null],
     );
     return rows.map((row) => ({
       bucket: row.bucket,
@@ -206,6 +216,7 @@ export async function fetchAgentBreakdown(
   tenantId: string,
   from: Date,
   to: Date,
+  agentIds?: string[],
 ): Promise<AgentBreakdownRow[]> {
   return withTenantContext(pool, tenantId, async (client) => {
     const { rows } = await client.query<AgentBreakdownRow>(
@@ -220,9 +231,10 @@ export async function fetchAgentBreakdown(
          AND al.fired_at >= $2 AND al.fired_at <= $3
          AND al.resolved_at IS NOT NULL
          AND al.status != 'suppressed'
+         AND ($4::uuid[] IS NULL OR al.agent_id = ANY($4::uuid[]))
        GROUP BY a.id, a.name
        ORDER BY alert_count DESC`,
-      [tenantId, from.toISOString(), to.toISOString()],
+      [tenantId, from.toISOString(), to.toISOString(), agentIds ?? null],
     );
     return rows.map((row) => ({
       agent_id: row.agent_id,
@@ -238,6 +250,7 @@ export async function fetchAlertTypeBreakdown(
   tenantId: string,
   from: Date,
   to: Date,
+  agentIds?: string[],
 ): Promise<AlertTypeBreakdownRow[]> {
   return withTenantContext(pool, tenantId, async (client) => {
     const { rows } = await client.query<AlertTypeBreakdownRow>(
@@ -251,9 +264,10 @@ export async function fetchAlertTypeBreakdown(
          AND al.fired_at >= $2 AND al.fired_at <= $3
          AND al.resolved_at IS NOT NULL
          AND al.status != 'suppressed'
+         AND ($4::uuid[] IS NULL OR al.agent_id = ANY($4::uuid[]))
        GROUP BY ar.type
        ORDER BY alert_count DESC`,
-      [tenantId, from.toISOString(), to.toISOString()],
+      [tenantId, from.toISOString(), to.toISOString(), agentIds ?? null],
     );
     return rows.map((row) => ({
       alert_type: row.alert_type,
@@ -268,6 +282,7 @@ export async function fetchRunbookBreakdown(
   tenantId: string,
   from: Date,
   to: Date,
+  agentIds?: string[],
 ): Promise<RunbookBreakdownRow[]> {
   return withTenantContext(pool, tenantId, async (client) => {
     const { rows } = await client.query<RunbookBreakdownRow>(
@@ -281,9 +296,10 @@ export async function fetchRunbookBreakdown(
        JOIN runbooks r ON r.id = e.runbook_id
        WHERE e.tenant_id = $1
          AND e.started_at >= $2 AND e.started_at <= $3
+         AND ($4::uuid[] IS NULL OR e.agent_id = ANY($4::uuid[]))
        GROUP BY r.id, r.name
        ORDER BY executions DESC`,
-      [tenantId, from.toISOString(), to.toISOString()],
+      [tenantId, from.toISOString(), to.toISOString(), agentIds ?? null],
     );
     return rows.map((row) => ({
       runbook_id: row.runbook_id,
@@ -300,6 +316,7 @@ export async function fetchExportRows(
   tenantId: string,
   from: Date,
   to: Date,
+  agentIds?: string[],
 ): Promise<ExportRow[]> {
   return withTenantContext(pool, tenantId, async (client) => {
     const { rows } = await client.query<ExportRow>(
@@ -328,8 +345,9 @@ export async function fetchExportRows(
        LEFT JOIN runbooks rb ON rb.id = re.runbook_id
        WHERE al.tenant_id = $1
          AND al.fired_at >= $2 AND al.fired_at <= $3
+         AND ($4::uuid[] IS NULL OR al.agent_id = ANY($4::uuid[]))
        ORDER BY al.fired_at DESC`,
-      [tenantId, from.toISOString(), to.toISOString()],
+      [tenantId, from.toISOString(), to.toISOString(), agentIds ?? null],
     );
     return rows.map((row) => ({
       ...row,

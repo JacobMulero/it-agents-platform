@@ -17,17 +17,46 @@ export function createAgentsRouter(pool: pg.Pool): RouterType {
     const page = Math.max(1, parseInt(req.query.page as string) || 1);
     const pageSize = Math.min(100, Math.max(1, parseInt(req.query.pageSize as string) || 20));
     const offset = (page - 1) * pageSize;
+    const groupFilter = req.query.group as string | undefined;
 
     try {
       const [agents, countResult] = await withTenantContext(
         pool,
         tenantId,
         async (client) => {
-          const agentsRes = await client.query(
-            'SELECT * FROM agents ORDER BY created_at DESC LIMIT $1 OFFSET $2',
-            [pageSize, offset],
+          const params: unknown[] = [tenantId];
+          let idx = 2;
+          let groupClause = '';
+
+          if (groupFilter) {
+            groupClause = `AND EXISTS (\n              SELECT 1 FROM agent_groups agf\n              JOIN groups gf ON gf.id = agf.group_id\n              WHERE agf.tenant_id = $1 AND agf.agent_id = a.id AND gf.name = $${idx}\n            )`;
+            params.push(groupFilter);
+            idx++;
+          }
+
+          const countRes = await client.query<{ total: number }>(
+            `SELECT COUNT(*)::int AS total FROM agents a WHERE a.tenant_id = $1 ${groupClause}`,
+            params,
           );
-          const countRes = await client.query('SELECT COUNT(*)::int AS total FROM agents');
+
+          const limitIdx = idx++;
+          const offsetIdx = idx;
+          const agentsRes = await client.query(
+            `SELECT a.*,
+              COALESCE(
+                jsonb_agg(DISTINCT jsonb_build_object('id', g.id, 'name', g.name, 'tags', g.tags))
+                  FILTER (WHERE g.id IS NOT NULL),
+                '[]'
+              ) AS groups
+             FROM agents a
+             LEFT JOIN agent_groups ag ON ag.agent_id = a.id AND ag.tenant_id = $1
+             LEFT JOIN groups g ON g.id = ag.group_id
+             WHERE a.tenant_id = $1 ${groupClause}
+             GROUP BY a.id
+             ORDER BY a.created_at DESC
+             LIMIT $${limitIdx} OFFSET $${offsetIdx}`,
+            [...params, pageSize, offset],
+          );
           return [agentsRes.rows, countRes.rows[0]] as const;
         },
       );
@@ -64,7 +93,20 @@ export function createAgentsRouter(pool: pg.Pool): RouterType {
 
     try {
       const agent = await withTenantContext(pool, tenantId, async (client) => {
-        const result = await client.query('SELECT * FROM agents WHERE id = $1', [agentId]);
+        const result = await client.query(
+          `SELECT a.*,
+            COALESCE(
+              jsonb_agg(DISTINCT jsonb_build_object('id', g.id, 'name', g.name, 'tags', g.tags))
+                FILTER (WHERE g.id IS NOT NULL),
+              '[]'
+            ) AS groups
+           FROM agents a
+           LEFT JOIN agent_groups ag ON ag.agent_id = a.id AND ag.tenant_id = $2
+           LEFT JOIN groups g ON g.id = ag.group_id
+           WHERE a.id = $1
+           GROUP BY a.id`,
+          [agentId, tenantId],
+        );
         return result.rows[0] ?? null;
       });
 

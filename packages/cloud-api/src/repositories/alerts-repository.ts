@@ -111,6 +111,7 @@ export interface ListAlertsOptions {
   status?: AlertStatus;
   severity?: AlertSeverity;
   agent_id?: string;
+  group?: string;
   limit?: number;
   offset?: number;
 }
@@ -128,6 +129,14 @@ export async function listAlerts(
     if (opts.status) { conditions.push(`status = $${idx++}`); params.push(opts.status); }
     if (opts.severity) { conditions.push(`severity = $${idx++}`); params.push(opts.severity); }
     if (opts.agent_id) { conditions.push(`agent_id = $${idx++}`); params.push(opts.agent_id); }
+    if (opts.group) {
+      conditions.push(`EXISTS (
+        SELECT 1 FROM agent_groups ag
+        JOIN groups g ON g.id = ag.group_id
+        WHERE ag.tenant_id = $1 AND ag.agent_id = alerts.agent_id AND g.name = $${idx++}
+      )`);
+      params.push(opts.group);
+    }
 
     const limit = Math.min(opts.limit ?? 100, 1000);
     const offset = opts.offset ?? 0;

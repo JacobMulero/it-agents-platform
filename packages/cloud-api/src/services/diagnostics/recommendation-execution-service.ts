@@ -1,6 +1,6 @@
 import type pg from 'pg';
-import { wildcardMatch } from '@it-agents/shared';
-import { getApprovalPolicy } from '../approval-policy-service.js';
+import { wildcardMatch, type ApprovalPolicyConfig } from '@it-agents/shared';
+import { getEffectiveApprovalPolicyForAgent } from '../groups/group-policy-service.js';
 import { enqueueCommand } from '../command-queue-service.js';
 import { createApprovalRequest } from '../../repositories/approval-request-repository.js';
 import { getDiagnostic, getDiagnosticAction, updateActionExecution } from '../../repositories/diagnostic-repository.js';
@@ -21,7 +21,7 @@ export type ExecuteRecommendationResult =
   | { status: 'conflict' };
 
 function requiresApproval(
-  policy: Awaited<ReturnType<typeof getApprovalPolicy>>,
+  policy: ApprovalPolicyConfig,
   riskLevel: string,
   actionText: string,
 ): boolean {
@@ -69,7 +69,7 @@ export async function executeDiagnosticRecommendation(
     return { status: 'conflict' };
   }
 
-  const policy = await getApprovalPolicy({ pool, tenantId: input.tenantId });
+  const policy = await getEffectiveApprovalPolicyForAgent({ pool, tenantId: input.tenantId, agentId: input.agentId });
   const approvalNeeded = !input.skipApproval && requiresApproval(policy, action.risk_level, commandText ?? action.description);
 
   if (approvalNeeded) {

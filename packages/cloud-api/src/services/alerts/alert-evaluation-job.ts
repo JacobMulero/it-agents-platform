@@ -9,6 +9,7 @@ export interface EvaluationJobDeps {
   createAlert: (rule: AlertRule, agentId: string, value: number) => Promise<Partial<Alert>>;
   resolveAlert: (alertId: string, resolvedBy?: AlertResolvedBy) => Promise<Partial<Alert>>;
   emitAlertFired: (alert: Partial<Alert>, rule: AlertRule) => void;
+  getAlertThresholdOverrides?: (tenantId: string, agentId: string) => Promise<Record<string, number> | null>;
   correlateIncidents?: (tenantId: string) => Promise<void>;
   logger: {
     info: (msg: string | object, ...args: unknown[]) => void;
@@ -16,6 +17,12 @@ export interface EvaluationJobDeps {
     error: (msg: string | object, ...args: unknown[]) => void;
   };
 }
+
+const OVERRIDE_KEY_BY_METRIC: Record<string, string> = {
+  'cpu.usage_percent': 'cpu_threshold',
+  'memory.usage_percent': 'memory_threshold',
+  'disk.usage_percent': 'disk_threshold',
+};
 
 export class AlertEvaluationJob {
   constructor(private readonly deps: EvaluationJobDeps) {}
@@ -69,16 +76,26 @@ export class AlertEvaluationJob {
       rule.duration_seconds,
     );
 
-    const result = evaluateThreshold(
-      rule.condition as { type: 'threshold'; operator: '>' | '>=' | '<' | '<=' | '=='; value: number },
-      points,
-    );
+    const baseCondition = rule.condition as { type: 'threshold'; operator: '>' | '>=' | '<' | '<=' | '=='; value: number };
+    let effectiveCondition = baseCondition;
+
+    if (this.deps.getAlertThresholdOverrides) {
+      const overrides = await this.deps.getAlertThresholdOverrides(rule.tenant_id, agentId);
+      const overrideKey = OVERRIDE_KEY_BY_METRIC[rule.metric_name];
+      const overrideValue = overrideKey ? overrides?.[overrideKey] : undefined;
+      if (typeof overrideValue === 'number') {
+        effectiveCondition = { ...baseCondition, value: overrideValue };
+      }
+    }
+
+    const result = evaluateThreshold(effectiveCondition, points);
 
     const existingAlert = await this.deps.findActiveAlert(rule.tenant_id, rule.id, agentId);
 
     if (result.triggered) {
       if (!existingAlert) {
-        const alert = await this.deps.createAlert(rule, agentId, result.value!);
+        const alertRule = effectiveCondition === baseCondition ? rule : { ...rule, condition: effectiveCondition };
+        const alert = await this.deps.createAlert(alertRule, agentId, result.value!);
         this.deps.emitAlertFired(alert, rule);
         this.deps.logger.info(
           { rule_id: rule.id, agent_id: agentId, value: result.value },

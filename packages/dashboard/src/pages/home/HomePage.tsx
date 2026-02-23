@@ -5,24 +5,27 @@ import { useApiClient } from '../../hooks/useApiClient.js';
 import { SummaryCard } from '../../components/home/SummaryCard.js';
 import { HealthOverview } from '../../components/home/HealthOverview.js';
 import { LoadingSpinner } from '../../components/LoadingSpinner.js';
+import { useGroupFilter } from '../../contexts/GroupFilterContext.js';
 
 export function HomePage() {
   const { agents, loading } = useAgents();
   const api = useApiClient();
   const navigate = useNavigate();
+  const { selectedGroup } = useGroupFilter();
   const [activeAlerts, setActiveAlerts] = useState(0);
   const [pendingApprovals, setPendingApprovals] = useState(0);
 
   useEffect(() => {
     // Fetch real counts (F1)
-    api.get<{ data: unknown[]; meta?: { total: number } }>('/alerts?status=active&limit=1')
+    const groupQuery = selectedGroup ? `&group=${encodeURIComponent(selectedGroup)}` : '';
+    api.get<{ data: unknown[]; meta?: { total: number } }>(`/alerts?status=active&limit=1${groupQuery}`)
       .then((res) => setActiveAlerts(res.meta?.total ?? res.data.length))
       .catch(() => {});
 
     api.get<unknown[]>('/approval-requests?status=pending&limit=100')
       .then((data) => setPendingApprovals(Array.isArray(data) ? data.length : 0))
       .catch(() => {});
-  }, [api]);
+  }, [api, selectedGroup]);
 
   if (loading) return <LoadingSpinner />;
 
