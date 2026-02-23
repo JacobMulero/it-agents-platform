@@ -25,6 +25,7 @@ import { createDiagnosticsRouter } from './routes/diagnostics.js';
 import { createNotificationsRouter } from './routes/notifications.js';
 import { createWebhooksRouter } from './routes/webhooks.js';
 import { createReportsRouter } from './routes/reports.js';
+import { createIntegrationsRouter } from './routes/integrations.js';
 import { executeDiagnosticRecommendation } from './services/diagnostics/recommendation-execution-service.js';
 import { createRunbooksRouter } from './routes/runbooks.js';
 import { createRunbookExecutionEngine, createDefaultCommandExecutor } from './services/runbooks/runbook-execution-engine.js';
@@ -54,6 +55,7 @@ import { listIncidents, getIncidentDetail, acknowledgeIncident } from './service
 import { buildComplianceReport } from './services/audit-log-service.js';
 import { createNotificationService } from './services/notifications/notification-service.js';
 import { createReportService } from './services/reports/report-service.js';
+import { createChatIntegrationService } from './services/integrations/chat-integration-service.js';
 import { withTenantContext } from './db/tenant-context.js';
 import type { CommandQueueDeps } from './services/command-queue-service.js';
 import type { ScheduledTaskServiceDeps } from './services/scheduled-task-service.js';
@@ -467,6 +469,22 @@ export function createApp(pool?: pg.Pool, deps?: AppDeps): express.Application {
       sendTestEmail: (tenantId, userId) => notificationService.sendTestEmail(tenantId, userId),
       listLogs: (tenantId, filters) => notificationService.listLogs(tenantId, filters),
       unsubscribe: (tenantId, token) => notificationService.unsubscribe(tenantId, token),
+    }));
+
+    const chatIntegrationService = createChatIntegrationService({
+      pool,
+      logger: deps.logger as { info?: (...args: unknown[]) => void; warn?: (...args: unknown[]) => void; error: (...args: unknown[]) => void },
+      publishToServiceBus: deps.publishToServiceBus,
+    });
+
+    app.use(createIntegrationsRouter({
+      getConfig: (tenantId) => chatIntegrationService.getConfig(tenantId),
+      updateConfig: (tenantId, updates) => chatIntegrationService.updateConfig(tenantId, updates),
+      sendSlackTest: (tenantId) => chatIntegrationService.sendSlackTest(tenantId),
+      sendTeamsTest: (tenantId) => chatIntegrationService.sendTeamsTest(tenantId),
+      handleSlackCommand: (tenantId, text) => chatIntegrationService.handleSlackCommand(tenantId, text),
+      handleTeamsCommand: (tenantId, text) => chatIntegrationService.handleTeamsCommand(tenantId, text),
+      applyDecision: (input) => chatIntegrationService.applyDecision(input),
     }));
 
     const reportService = createReportService({

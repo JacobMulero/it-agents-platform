@@ -131,6 +131,15 @@ export type {
   WebhookDeliveryLog,
 } from './webhook.js';
 export type {
+  ChatChannel,
+  ChatEventType,
+  ChatEventChannelOverride,
+  ChatEventChannelOverrides,
+  ChatIntegrationConfig,
+  ChatIntegrationConfigInput,
+  ChatNotificationInput,
+} from './chat-integration.js';
+export type {
   ReportFrequency,
   ReportSection,
   ReportSchedule,
