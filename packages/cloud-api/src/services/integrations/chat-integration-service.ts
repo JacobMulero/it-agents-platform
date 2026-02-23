@@ -213,7 +213,10 @@ function defaultEventChannels(): ChatEventChannelOverrides {
 }
 
 export function createChatIntegrationService(deps: ChatIntegrationServiceDeps) {
-  const fetchFn = deps.fetchFn ?? globalThis.fetch;
+  // Resolve fetchFn at call time to allow test stubs (e.g., vi.stubGlobal) to work
+  function getFetch(): typeof fetch {
+    return deps.fetchFn ?? globalThis.fetch;
+  }
 
   async function getConfig(tenantId: string): Promise<ChatIntegrationConfig> {
     const config = await getOrCreateChatIntegrationConfig(deps.pool, tenantId);
@@ -232,8 +235,9 @@ export function createChatIntegrationService(deps: ChatIntegrationServiceDeps) {
   }
 
   async function sendSlackPayload(url: string, payload: SlackMessage): Promise<{ ok: boolean; status: number }>{
-    if (!fetchFn) throw new Error('fetch not available');
-    const res = await fetchFn(url, {
+    const fn = getFetch();
+    if (!fn) throw new Error('fetch not available');
+    const res = await fn(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
@@ -242,8 +246,9 @@ export function createChatIntegrationService(deps: ChatIntegrationServiceDeps) {
   }
 
   async function sendTeamsPayload(url: string, payload: ReturnType<typeof wrapTeamsMessage>): Promise<{ ok: boolean; status: number }>{
-    if (!fetchFn) throw new Error('fetch not available');
-    const res = await fetchFn(url, {
+    const fn = getFetch();
+    if (!fn) throw new Error('fetch not available');
+    const res = await fn(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),

@@ -115,6 +115,8 @@ export async function cleanupTenant(
     await client.query('DELETE FROM task_executions WHERE tenant_id = $1', [tenantId]);
     await client.query('DELETE FROM scheduled_tasks WHERE tenant_id = $1', [tenantId]);
     await client.query('DELETE FROM prompt_templates WHERE tenant_id = $1', [tenantId]);
+    await client.query('DELETE FROM diagnostic_actions WHERE tenant_id = $1', [tenantId]);
+    await client.query('DELETE FROM diagnostics WHERE tenant_id = $1', [tenantId]);
     await client.query('DELETE FROM commands WHERE tenant_id = $1', [tenantId]);
     await client.query('DELETE FROM agent_configurations WHERE tenant_id = $1', [tenantId]);
     await client.query('DELETE FROM agents WHERE tenant_id = $1', [tenantId]);

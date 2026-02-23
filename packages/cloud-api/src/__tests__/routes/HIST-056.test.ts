@@ -26,6 +26,7 @@ async function cleanupDiagnosticsData(pool: pg.Pool, tenantId: string): Promise<
     await client.query('DELETE FROM alerts WHERE tenant_id = $1', [tenantId]);
     await client.query('DELETE FROM alert_rules WHERE tenant_id = $1', [tenantId]);
     await client.query('DELETE FROM agents WHERE tenant_id = $1', [tenantId]);
+    await client.query(`UPDATE tenants SET settings = '{}' WHERE id = $1`, [tenantId]);
   } finally {
     client.release();
   }

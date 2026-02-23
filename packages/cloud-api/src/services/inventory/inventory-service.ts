@@ -263,8 +263,9 @@ export async function ingestInventorySnapshot(
   deps: InventoryServiceDeps,
   payload: InventorySnapshotPayload,
 ): Promise<InventoryIngestionResult> {
-  const snapshot = normalizeSnapshot(payload.snapshot);
-  const snapshotHash = payload.snapshot_hash ?? computeSnapshotHash(snapshot);
+  // Normalize only for hashing and change comparison; store original order
+  const normalized = normalizeSnapshot(payload.snapshot);
+  const snapshotHash = payload.snapshot_hash ?? computeSnapshotHash(normalized);
 
   const latest = await findLatestInventorySnapshot(deps.pool, payload.tenant_id, payload.agent_id);
   if (latest && latest.snapshot_hash === snapshotHash) {
@@ -272,12 +273,12 @@ export async function ingestInventorySnapshot(
     return { stored: false, snapshot_id: latest.id, snapshot_hash: snapshotHash, changes: [] };
   }
 
-  const changes = computeChanges(latest?.snapshot ?? null, snapshot);
+  const changes = computeChanges(latest ? normalizeSnapshot(latest.snapshot) : null, normalized);
 
   const snapshotRow = await createInventorySnapshot(deps.pool, payload.tenant_id, {
     agent_id: payload.agent_id,
     collected_at: payload.collected_at,
-    snapshot,
+    snapshot: payload.snapshot,  // store original unsorted snapshot
     snapshot_hash: snapshotHash,
   });
 

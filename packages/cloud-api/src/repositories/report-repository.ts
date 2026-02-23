@@ -27,7 +27,9 @@ export async function createReportSchedule(
       `INSERT INTO report_schedules
         (tenant_id, frequency, recipients, sections, day_of_week, day_of_month, active)
        VALUES ($1, $2, $3, $4, $5, $6, $7)
-       RETURNING *`,
+       RETURNING id, tenant_id, frequency, recipients,
+                 sections::text[] AS sections,
+                 day_of_week, day_of_month, active, last_generated_at, created_at, updated_at`,
       [
         tenantId,
         input.frequency,
@@ -55,7 +57,10 @@ export async function listReportSchedules(
     }
     const where = conditions.join(' AND ');
     const { rows } = await client.query<ReportSchedule>(
-      `SELECT * FROM report_schedules WHERE ${where} ORDER BY created_at DESC`,
+      `SELECT id, tenant_id, frequency, recipients,
+              sections::text[] AS sections,
+              day_of_week, day_of_month, active, last_generated_at, created_at, updated_at
+       FROM report_schedules WHERE ${where} ORDER BY created_at DESC`,
       params,
     );
     return rows;
@@ -100,7 +105,9 @@ export async function insertReportHistory(
       `INSERT INTO report_history
         (tenant_id, schedule_id, frequency, recipients, sections, period_start, period_end, generated_at, html_content, pdf_base64, pdf_url, expires_at)
        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
-       RETURNING *`,
+       RETURNING id, tenant_id, schedule_id, frequency, recipients,
+                 sections::text[] AS sections,
+                 period_start, period_end, generated_at, html_content, pdf_base64, pdf_url, expires_at`,
       [
         tenantId,
         input.schedule_id ?? null,
@@ -135,7 +142,10 @@ export async function listReportHistory(
     );
 
     const dataResult = await client.query<ReportHistoryEntry>(
-      `SELECT * FROM report_history
+      `SELECT id, tenant_id, schedule_id, frequency, recipients,
+              sections::text[] AS sections,
+              period_start, period_end, generated_at, html_content, pdf_base64, pdf_url, expires_at
+       FROM report_history
        WHERE tenant_id = $1
        ORDER BY generated_at DESC
        LIMIT $2 OFFSET $3`,
@@ -153,7 +163,10 @@ export async function getReportHistoryById(
 ): Promise<ReportHistoryEntry | null> {
   return withTenantContext(pool, tenantId, async (client) => {
     const { rows } = await client.query<ReportHistoryEntry>(
-      'SELECT * FROM report_history WHERE tenant_id = $1 AND id = $2',
+      `SELECT id, tenant_id, schedule_id, frequency, recipients,
+              sections::text[] AS sections,
+              period_start, period_end, generated_at, html_content, pdf_base64, pdf_url, expires_at
+       FROM report_history WHERE tenant_id = $1 AND id = $2`,
       [tenantId, reportId],
     );
     return rows[0] ?? null;

@@ -65,7 +65,7 @@ export async function updateDiagnosticStatus(
   await withTenantContext(pool, tenantId, async (client) => {
     await client.query(
       `UPDATE diagnostics SET status = $1,
-       completed_at = CASE WHEN $1 IN ('completed','failed','timeout') THEN NOW() ELSE completed_at END
+       completed_at = CASE WHEN $1 = ANY(ARRAY['completed','failed','timeout']::diagnostic_status[]) THEN NOW() ELSE completed_at END
        WHERE id = $2`,
       [status, diagnosticId],
     );
@@ -240,7 +240,7 @@ export async function updateActionExecution(
       `UPDATE diagnostic_actions
        SET execution_status = $1,
            command_id = COALESCE($2, command_id),
-           executed_at = CASE WHEN $1 IN ('completed','failed') THEN NOW() ELSE executed_at END
+           executed_at = CASE WHEN $1 = ANY(ARRAY['completed','failed']::diagnostic_action_execution_status[]) THEN NOW() ELSE executed_at END
        WHERE diagnostic_id = $3 AND "order" = $4`,
       [status, commandId ?? null, diagnosticId, actionIndex],
     );

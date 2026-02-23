@@ -34,8 +34,8 @@ function requiresApproval(
     return !allowed;
   }
 
-  // critical-only
-  return ['high', 'critical'].includes(riskLevel);
+  // critical-only: only require approval for critical risk (not high)
+  return riskLevel === 'critical';
 }
 
 async function agentExists(pool: pg.Pool, tenantId: string, agentId: string): Promise<boolean> {
