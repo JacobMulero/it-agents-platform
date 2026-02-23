@@ -1,6 +1,7 @@
 import { Outlet, Link, useLocation } from 'react-router-dom';
 import { useMsal } from '@azure/msal-react';
 import { useGroupFilter } from '../contexts/GroupFilterContext.js';
+import { GlobalSearchBar } from './search/GlobalSearchBar.js';
 
 const NAV_ITEMS = [
   { label: 'Overview', path: '/' },
@@ -82,6 +83,9 @@ export function Layout() {
         </div>
       </nav>
       <div className="flex-1 flex flex-col">
+        <header className="sticky top-0 z-10 border-b border-slate-800 bg-slate-950/80 backdrop-blur px-6 py-3">
+          <GlobalSearchBar />
+        </header>
         <main className="flex-1 p-6 overflow-auto">
           <Outlet />
         </main>

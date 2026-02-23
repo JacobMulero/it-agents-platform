@@ -157,6 +157,17 @@ export type {
   GroupSummary,
   AlertThresholdOverrides,
 } from './types/group.js';
+export type {
+  SearchType,
+  DiagnosticRecordStatus,
+  SearchResultGroup,
+  SearchAgentResult,
+  SearchAlertResult,
+  SearchCommandResult,
+  SearchRunbookResult,
+  SearchDiagnosticResult,
+  GlobalSearchResults,
+} from './types/search.js';
 
 export type {
   AlertSeverity,

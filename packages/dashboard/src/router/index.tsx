@@ -15,6 +15,7 @@ import { VulnerabilitiesPage } from '../pages/vulnerabilities/index.js';
 import { DiagnosticPageWrapper } from '../pages/diagnostics/DiagnosticPageWrapper.js';
 import { UsersPageWrapper } from '../pages/settings/UsersPageWrapper.js';
 import { SettingsPageWrapper } from '../pages/settings/SettingsPageWrapper.js';
+import { GlobalSearchPage } from '../pages/search/GlobalSearchPage.js';
 
 export const router = createBrowserRouter([
   {
@@ -44,6 +45,7 @@ export const router = createBrowserRouter([
       { path: 'agents/:id/diagnostics', element: <DiagnosticPageWrapper /> },
       { path: 'settings', element: <SettingsPageWrapper /> },
       { path: 'settings/users', element: <UsersPageWrapper /> },
+      { path: 'search', element: <GlobalSearchPage /> },
     ],
   },
 ]);

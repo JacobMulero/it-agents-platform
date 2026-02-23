@@ -27,6 +27,7 @@ import { createWebhooksRouter } from './routes/webhooks.js';
 import { createReportsRouter } from './routes/reports.js';
 import { createIntegrationsRouter } from './routes/integrations.js';
 import { createGroupsRouter } from './routes/groups.js';
+import { createSearchRouter } from './routes/search.js';
 import { executeDiagnosticRecommendation } from './services/diagnostics/recommendation-execution-service.js';
 import { createRunbooksRouter } from './routes/runbooks.js';
 import { createRunbookExecutionEngine, createDefaultCommandExecutor } from './services/runbooks/runbook-execution-engine.js';
@@ -57,6 +58,7 @@ import { buildComplianceReport } from './services/audit-log-service.js';
 import { createNotificationService } from './services/notifications/notification-service.js';
 import { createReportService } from './services/reports/report-service.js';
 import { createChatIntegrationService } from './services/integrations/chat-integration-service.js';
+import { globalSearch } from './services/search/search-service.js';
 import { withTenantContext } from './db/tenant-context.js';
 import type { CommandQueueDeps } from './services/command-queue-service.js';
 import type { ScheduledTaskServiceDeps } from './services/scheduled-task-service.js';
@@ -209,6 +211,9 @@ export function createApp(pool?: pg.Pool, deps?: AppDeps): express.Application {
       pool,
       publishToServiceBus: deps.publishToServiceBus,
       logger: runbookLogger,
+    }));
+    app.use(createSearchRouter({
+      globalSearch: (tenantId, options) => globalSearch(pool, tenantId, options),
     }));
 
     // Approval routes

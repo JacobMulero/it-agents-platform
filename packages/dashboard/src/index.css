@@ -27,6 +27,10 @@ a {
   @apply text-slate-300 no-underline hover:text-slate-100 transition-colors;
 }
 
+mark {
+  @apply bg-amber-400/30 text-slate-100 rounded-sm px-1;
+}
+
 /* Table defaults */
 table {
   @apply w-full;
