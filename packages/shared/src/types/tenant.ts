@@ -4,6 +4,11 @@ export interface TenantLimits {
   command_timeout_ms: number;
   ai_quota_monthly: number;
   storage_mb: number;
+  max_api_requests_per_minute: number;
+  max_service_bus_messages_per_minute: number;
+  max_heartbeats_per_minute: number;
+  max_metric_batches_per_minute: number;
+  max_command_results_per_minute: number;
 }
 
 export interface TenantSettings {
@@ -32,4 +37,9 @@ export const DEFAULT_TENANT_LIMITS: TenantLimits = {
   command_timeout_ms: 300000,
   ai_quota_monthly: 50,
   storage_mb: 1024,
+  max_api_requests_per_minute: 1000,
+  max_service_bus_messages_per_minute: 5000,
+  max_heartbeats_per_minute: 3,
+  max_metric_batches_per_minute: 10,
+  max_command_results_per_minute: 20,
 };

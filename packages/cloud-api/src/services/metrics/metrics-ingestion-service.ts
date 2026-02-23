@@ -18,6 +18,10 @@ export interface IngestionServiceDeps {
     warn: (msg: string | object, ...args: unknown[]) => void;
     error: (msg: string | object, ...args: unknown[]) => void;
   };
+  rateLimiter?: {
+    checkServiceBusLimit?: (tenantId: string) => Promise<{ allowed: boolean }>;
+    checkAgentMetricLimit?: (tenantId: string, agentId: string) => Promise<{ allowed: boolean }>;
+  };
   aiDecisionLogger?: {
     recordDecision: (input: {
       tenant_id: string;
@@ -37,7 +41,7 @@ export interface IngestionServiceDeps {
 }
 
 export interface IngestionServiceConfig {
-  /** Max batches accepted per agent per window (default: 60) */
+  /** Max batches accepted per agent per window (default: 10) */
   rateLimitPerAgent?: number;
   /** Rate limit window in ms (default: 60000 = 1 minute) */
   rateLimitWindowMs?: number;
@@ -67,14 +71,36 @@ export class MetricsIngestionService {
     private readonly deps: IngestionServiceDeps,
     config: IngestionServiceConfig = {},
   ) {
-    this.maxPerWindow = config.rateLimitPerAgent ?? 60;
+    this.maxPerWindow = config.rateLimitPerAgent ?? 10;
     this.windowMs = config.rateLimitWindowMs ?? 60_000;
   }
 
   async ingest(batch: MetricsBatch): Promise<void> {
     try {
-      // Rate limit check
-      if (!this.checkRateLimit(batch.agent_id)) {
+      if (this.deps.rateLimiter?.checkServiceBusLimit) {
+        const sbDecision = await this.deps.rateLimiter.checkServiceBusLimit(batch.tenant_id);
+        if (!sbDecision.allowed) {
+          this.deps.logger.warn(
+            { tenant_id: batch.tenant_id, agent_id: batch.agent_id },
+            'Rate limit exceeded for tenant service bus messages, dropping metrics batch',
+          );
+          return;
+        }
+      }
+
+      if (this.deps.rateLimiter?.checkAgentMetricLimit) {
+        const agentDecision = await this.deps.rateLimiter.checkAgentMetricLimit(batch.tenant_id, batch.agent_id);
+        if (!agentDecision.allowed) {
+          this.deps.logger.warn(
+            { tenant_id: batch.tenant_id, agent_id: batch.agent_id },
+            'Rate limit exceeded for agent metrics, dropping batch',
+          );
+          return;
+        }
+      }
+
+      // Rate limit check (fallback when external limiter is not provided)
+      if (!this.deps.rateLimiter && !this.checkRateLimit(batch.agent_id)) {
         this.deps.logger.warn(
           { agent_id: batch.agent_id },
           'Rate limit exceeded for agent, dropping batch',

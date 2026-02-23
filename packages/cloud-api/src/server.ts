@@ -28,6 +28,8 @@ import { createReportsRouter } from './routes/reports.js';
 import { createIntegrationsRouter } from './routes/integrations.js';
 import { createGroupsRouter } from './routes/groups.js';
 import { createSearchRouter } from './routes/search.js';
+import { createTenantUsageRouter } from './routes/tenant-usage.js';
+import { createRateLimitMiddleware } from './middleware/rate-limit.js';
 import { executeDiagnosticRecommendation } from './services/diagnostics/recommendation-execution-service.js';
 import { createRunbooksRouter } from './routes/runbooks.js';
 import { createRunbookExecutionEngine, createDefaultCommandExecutor } from './services/runbooks/runbook-execution-engine.js';
@@ -64,11 +66,13 @@ import type { CommandQueueDeps } from './services/command-queue-service.js';
 import type { ScheduledTaskServiceDeps } from './services/scheduled-task-service.js';
 import type { ExecuteTemplateServiceDeps } from './services/prompt-template-service.js';
 import { createReportSchedule, getReportHistoryById, listReportHistory } from './repositories/report-repository.js';
+import { RateLimitService } from './services/rate-limits/rate-limit-service.js';
 
 export interface AppDeps {
   publishToServiceBus: (topicName: string, message: Record<string, unknown>) => Promise<void>;
-  logger: { info: Function; error: Function };
+  logger: { info: Function; warn?: Function; error: Function };
   pendingDiagnostics?: Map<string, string>; // diagnosticId → tenantId
+  rateLimiter?: RateLimitService;
 }
 
 export function createApp(pool?: pg.Pool, deps?: AppDeps): express.Application {
@@ -161,6 +165,17 @@ export function createApp(pool?: pg.Pool, deps?: AppDeps): express.Application {
       }
       next();
     });
+
+    const rateLimiter = deps.rateLimiter ?? new RateLimitService({
+      pool,
+      logger: {
+        info: deps.logger.info,
+        warn: deps.logger.warn ?? deps.logger.info,
+        error: deps.logger.error,
+      },
+    });
+
+    app.use(createRateLimitMiddleware(rateLimiter));
 
     const queueDeps: CommandQueueDeps = {
       pool,
@@ -507,6 +522,10 @@ export function createApp(pool?: pg.Pool, deps?: AppDeps): express.Application {
     }));
 
     app.use(createWebhooksRouter({ pool, logger: deps.logger }));
+
+    app.use(createTenantUsageRouter({
+      getUsage: (tenantId) => rateLimiter.getTenantUsage(tenantId),
+    }));
   }
 
   // Error handler

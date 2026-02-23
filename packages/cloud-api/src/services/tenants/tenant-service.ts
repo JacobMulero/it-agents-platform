@@ -11,6 +11,7 @@ export interface TenantServiceDeps {
   countAgents: (tenantId: string) => Promise<number>;
   countAiUsage: (tenantId: string) => Promise<number>;
   provision: (tenantId: string) => Promise<void>;
+  upsertTenantLimits?: (tenantId: string, limits: TenantLimits) => Promise<void>;
   logger: { info: (...args: unknown[]) => void; warn: (...args: unknown[]) => void; error: (...args: unknown[]) => void };
 }
 
@@ -44,6 +45,9 @@ export class TenantService {
 
     const tenant = await this.deps.createTenant({ name: input.name, settings });
     await this.deps.provision(tenant.id);
+    if (this.deps.upsertTenantLimits) {
+      await this.deps.upsertTenantLimits(tenant.id, limits);
+    }
 
     this.deps.logger.info('Tenant created', { tenantId: tenant.id, name: input.name });
     return tenant;
@@ -70,6 +74,9 @@ export class TenantService {
   async update(id: string, data: Record<string, unknown>): Promise<{ id: string }> {
     if (data.limits) {
       this.validateLimits(data.limits as TenantLimits);
+      if (this.deps.upsertTenantLimits) {
+        await this.deps.upsertTenantLimits(id, data.limits as TenantLimits);
+      }
     }
     return this.deps.updateTenant(id, data);
   }
@@ -89,5 +96,10 @@ export class TenantService {
     if (limits.command_timeout_ms < 5000 || limits.command_timeout_ms > 600000) throw new Error('command_timeout_ms must be between 5000 and 600000');
     if (limits.ai_quota_monthly < 0) throw new Error('ai_quota_monthly must be >= 0');
     if (limits.storage_mb < 100) throw new Error('storage_mb must be >= 100');
+    if (limits.max_api_requests_per_minute < 1) throw new Error('max_api_requests_per_minute must be >= 1');
+    if (limits.max_service_bus_messages_per_minute < 1) throw new Error('max_service_bus_messages_per_minute must be >= 1');
+    if (limits.max_heartbeats_per_minute < 1) throw new Error('max_heartbeats_per_minute must be >= 1');
+    if (limits.max_metric_batches_per_minute < 1) throw new Error('max_metric_batches_per_minute must be >= 1');
+    if (limits.max_command_results_per_minute < 1) throw new Error('max_command_results_per_minute must be >= 1');
   }
 }

@@ -36,6 +36,13 @@ export async function seedTenant(
      ON CONFLICT (id) DO NOTHING`,
     [tenantId, opts.name, opts.maxAgents ?? 10],
   );
+
+  await pool.query(
+    `INSERT INTO tenant_limits (tenant_id, max_agents)
+     VALUES ($1, $2)
+     ON CONFLICT (tenant_id) DO NOTHING`,
+    [tenantId, opts.maxAgents ?? 10],
+  );
 }
 
 export interface SeedAgentOpts {
@@ -88,6 +95,10 @@ export async function cleanupTenant(
       await client.query('DELETE FROM user_notification_preferences WHERE tenant_id = $1', [tenantId]);
       await client.query('DELETE FROM tenant_email_configs WHERE tenant_id = $1', [tenantId]);
       await client.query('DELETE FROM tenant_chat_integrations WHERE tenant_id = $1', [tenantId]);
+      await client.query('DELETE FROM rate_limit_alerts WHERE tenant_id = $1', [tenantId]);
+      await client.query('DELETE FROM rate_limit_events WHERE tenant_id = $1', [tenantId]);
+      await client.query('DELETE FROM tenant_storage_usage WHERE tenant_id = $1', [tenantId]);
+      await client.query('DELETE FROM tenant_limits WHERE tenant_id = $1', [tenantId]);
       await client.query('DELETE FROM report_history WHERE tenant_id = $1', [tenantId]);
       await client.query('DELETE FROM report_schedules WHERE tenant_id = $1', [tenantId]);
       await client.query('DELETE FROM approval_audit_logs WHERE tenant_id = $1', [tenantId]);

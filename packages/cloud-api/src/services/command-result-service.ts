@@ -14,6 +14,10 @@ export interface CommandResultDeps {
   maxDbOutputBytes?: number;
   recommendationEvaluationDelayMs?: number;
   scheduleRecommendationEvaluation?: (fn: () => Promise<void>) => void;
+  rateLimiter?: {
+    checkServiceBusLimit: (tenantId: string) => Promise<{ allowed: boolean }>;
+    checkAgentCommandResultLimit: (tenantId: string, agentId: string) => Promise<{ allowed: boolean }>;
+  };
 }
 
 const TERMINAL_STATUSES: CommandStatus[] = ['success', 'failure', 'timeout', 'expired', 'cancelled'];
@@ -47,6 +51,20 @@ export async function processCommandResult(
         'Result for command already in terminal state',
       );
       return { processed: false, reason: 'already_terminal' };
+    }
+
+    if (deps.rateLimiter) {
+      const sbDecision = await deps.rateLimiter.checkServiceBusLimit(command.tenant_id);
+      if (!sbDecision.allowed) {
+        logger.warn({ commandId: result.command_id, tenantId: command.tenant_id }, 'Rate limit exceeded for tenant service bus messages, dropping command result');
+        return { processed: false, reason: 'rate_limited' };
+      }
+
+      const agentDecision = await deps.rateLimiter.checkAgentCommandResultLimit(command.tenant_id, result.agent_id);
+      if (!agentDecision.allowed) {
+        logger.warn({ commandId: result.command_id, agentId: result.agent_id, tenantId: command.tenant_id }, 'Rate limit exceeded for agent command results, dropping command result');
+        return { processed: false, reason: 'rate_limited' };
+      }
     }
 
     // Sanitize output (replace non-UTF8 bytes)

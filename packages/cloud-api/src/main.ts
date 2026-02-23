@@ -22,6 +22,7 @@ import { saveDiagnosticResult, saveActions } from './repositories/diagnostic-rep
 import { WsHandler } from './websocket/ws-handler.js';
 import { authenticateWsConnection } from './websocket/ws-auth.js';
 import { registerWsBridge } from './websocket/ws-bridge.js';
+import { RateLimitService } from './services/rate-limits/rate-limit-service.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 // Load .env from monorepo root
@@ -87,6 +88,8 @@ async function main() {
 
   const responseSender = getSender(TOPIC_RESPONSES);
 
+  const rateLimiter = new RateLimitService({ pool, logger });
+
   // 6. Start HTTP server with all routes
   const app = createApp(pool, {
     publishToServiceBus: async (topicName: string, message: Record<string, unknown>) => {
@@ -95,6 +98,7 @@ async function main() {
     },
     logger,
     pendingDiagnostics,
+    rateLimiter,
   });
 
   const server = createServer(app);
@@ -163,10 +167,10 @@ async function main() {
 
   const resultHandler = startResultHandler(
     sbClient as unknown as import('./handlers/command-result-handler.js').ServiceBusClient,
-    { pool, logger },
+    { pool, logger, rateLimiter },
   );
 
-  const heartbeatListener = startHeartbeatListener(sbClient, { pool, logger });
+  const heartbeatListener = startHeartbeatListener(sbClient, { pool, logger, rateLimiter });
   const inventoryListener = startInventoryListener(sbClient, { pool, logger });
 
   // Diagnostic response listener: receives DiagnosticReport from agents

@@ -41,7 +41,21 @@ describe('tenant-service', () => {
     const deps = createDeps();
     const service = new TenantService(deps);
 
-    await service.create({ name: 'Big Corp', limits: { max_agents: 100, retention_days: 30, command_timeout_ms: 300000, ai_quota_monthly: 200, storage_mb: 10240 } });
+    await service.create({
+      name: 'Big Corp',
+      limits: {
+        max_agents: 100,
+        retention_days: 30,
+        command_timeout_ms: 300000,
+        ai_quota_monthly: 200,
+        storage_mb: 10240,
+        max_api_requests_per_minute: 2000,
+        max_service_bus_messages_per_minute: 8000,
+        max_heartbeats_per_minute: 5,
+        max_metric_batches_per_minute: 20,
+        max_command_results_per_minute: 40,
+      },
+    });
 
     expect(deps.createTenant).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -64,7 +78,21 @@ describe('tenant-service', () => {
     const service = new TenantService(deps);
 
     await expect(
-      service.create({ name: 'Bad Corp', limits: { max_agents: 0, retention_days: 7, command_timeout_ms: 300000, ai_quota_monthly: 50, storage_mb: 1024 } }),
+      service.create({
+        name: 'Bad Corp',
+        limits: {
+          max_agents: 0,
+          retention_days: 7,
+          command_timeout_ms: 300000,
+          ai_quota_monthly: 50,
+          storage_mb: 1024,
+          max_api_requests_per_minute: 1000,
+          max_service_bus_messages_per_minute: 5000,
+          max_heartbeats_per_minute: 3,
+          max_metric_batches_per_minute: 10,
+          max_command_results_per_minute: 20,
+        },
+      }),
     ).rejects.toThrow('max_agents must be >= 1');
   });
 

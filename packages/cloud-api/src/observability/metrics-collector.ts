@@ -13,12 +13,16 @@ interface HistogramObservation {
 export class MetricsCollector {
   private requestCounters: Counter[] = [];
   private durationObservations: HistogramObservation[] = [];
+  private rateLimitCounters: Counter[] = [];
+  private rateLimitTenants = new Set<string>();
   private activeRequests = 0;
   private static readonly BUCKETS = [5, 10, 25, 50, 100, 250, 500, 1000, 2500, 5000, 10000];
 
   reset(): void {
     this.requestCounters = [];
     this.durationObservations = [];
+    this.rateLimitCounters = [];
+    this.rateLimitTenants = new Set<string>();
     this.activeRequests = 0;
   }
 
@@ -73,6 +77,21 @@ export class MetricsCollector {
     this.activeRequests = Math.max(0, this.activeRequests - 1);
   }
 
+  recordRateLimitHit(tenantId: string, key: string): void {
+    const existing = this.rateLimitCounters.find(
+      (c) => c.labels.tenant_id === tenantId && c.labels.key === key,
+    );
+    if (existing) {
+      existing.value++;
+    } else {
+      this.rateLimitCounters.push({
+        labels: { tenant_id: tenantId, key },
+        value: 1,
+      });
+    }
+    this.rateLimitTenants.add(tenantId);
+  }
+
   getMetrics(): string {
     const lines: string[] = [];
 
@@ -104,6 +123,23 @@ export class MetricsCollector {
     lines.push('# HELP http_active_requests Number of active HTTP requests');
     lines.push('# TYPE http_active_requests gauge');
     lines.push(`http_active_requests ${this.activeRequests}`);
+
+    // rate_limit_hits
+    lines.push('# HELP rate_limit_hits Total number of rate limit hits');
+    lines.push('# TYPE rate_limit_hits counter');
+    for (const counter of this.rateLimitCounters) {
+      const labels = Object.entries(counter.labels)
+        .map(([k, v]) => `${k}="${v}"`)
+        .join(',');
+      lines.push(`rate_limit_hits{${labels}} ${counter.value}`);
+    }
+
+    // rate_limit_tenant_id
+    lines.push('# HELP rate_limit_tenant_id Tenants that triggered rate limiting');
+    lines.push('# TYPE rate_limit_tenant_id gauge');
+    for (const tenantId of this.rateLimitTenants) {
+      lines.push(`rate_limit_tenant_id{tenant_id="${tenantId}"} 1`);
+    }
 
     return lines.join('\n');
   }

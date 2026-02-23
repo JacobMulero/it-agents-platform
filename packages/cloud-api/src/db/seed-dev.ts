@@ -33,6 +33,13 @@ export async function seedDevData(pool: pg.Pool, logger: Logger): Promise<void> 
     logger.info(`Seed: created dev tenant "${DEV_TENANT_NAME}" (${DEV_TENANT_ID})`);
   }
 
+  await pool.query(
+    `INSERT INTO tenant_limits (tenant_id, max_agents)
+     VALUES ($1, 100)
+     ON CONFLICT (tenant_id) DO NOTHING`,
+    [DEV_TENANT_ID],
+  );
+
   // Registration token (RLS enabled, but pool connects as superuser which bypasses RLS)
   const tokenResult = await pool.query(
     `INSERT INTO registration_tokens (id, tenant_id, token_hash, type, max_uses, expires_at, label)

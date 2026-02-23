@@ -7,6 +7,10 @@ export interface ResultHandlerDeps {
   pool: pg.Pool;
   logger: { info: Function; warn: Function; error: Function };
   maxDbOutputBytes?: number;
+  rateLimiter?: {
+    checkServiceBusLimit: (tenantId: string) => Promise<{ allowed: boolean }>;
+    checkAgentCommandResultLimit: (tenantId: string, agentId: string) => Promise<{ allowed: boolean }>;
+  };
 }
 
 export interface ServiceBusMessage {
@@ -29,7 +33,7 @@ export interface ServiceBusClient {
 export async function handleResultMessage(
   message: ServiceBusMessage,
   deps: ResultHandlerDeps,
-): Promise<void> {
+): Promise<{ processed: boolean; reason?: string }> {
   const { logger } = deps;
 
   let result: CommandResult;
@@ -40,13 +44,14 @@ export async function handleResultMessage(
     }
   } catch (error) {
     logger.error({ error: (error as Error).message }, 'Failed to parse command result message');
-    return; // ACK - don't retry malformed messages
+    return { processed: false, reason: 'invalid_message' }; // ACK - don't retry malformed messages
   }
 
-  await processCommandResult(result, {
+  return processCommandResult(result, {
     pool: deps.pool,
     logger: deps.logger,
     maxDbOutputBytes: deps.maxDbOutputBytes,
+    rateLimiter: deps.rateLimiter,
   });
 }
 
