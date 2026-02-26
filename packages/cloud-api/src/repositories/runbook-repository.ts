@@ -267,7 +267,7 @@ export async function updateRunbookExecution(
       params.push(updates.completed_at ? new Date(updates.completed_at) : null);
     }
 
-    if (updates.status && ['completed', 'failed', 'cancelled'].includes(updates.status)) {
+    if (updates.status && ['completed', 'failed', 'cancelled'].includes(updates.status) && !('completed_at' in updates)) {
       fields.push('completed_at = NOW()');
     }
 

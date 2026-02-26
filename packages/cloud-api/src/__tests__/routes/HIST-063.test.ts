@@ -14,7 +14,8 @@ import {
   INTEG_TENANT_B,
 } from '../helpers/integration-setup.js';
 import { withTenantContext } from '../../db/tenant-context.js';
-import { createNotificationService, renderNotificationTemplate } from '../../services/notifications/notification-service.js';
+import { createNotificationService, renderNotificationTemplate, type EmailProvider } from '../../services/notifications/notification-service.js';
+import { getTenantEmailConfig } from '../../repositories/notification-repository.js';
 
 type SeededUser = { id: string; email: string; entra_id: string };
 
@@ -272,12 +273,20 @@ describeIfDb('HIST-063: notificaciones por email', () => {
     const user = await seedUser(pool, INTEG_TENANT_A, 'provider@tenant-a.test');
     await seedEmailConfig(pool, INTEG_TENANT_A, { provider: 'azure' });
 
+    // Use a factory that resolves real config (to pick provider_type) but stubs the send
     const service = createNotificationService({
       pool,
       logger: silentLogger,
       now: () => new Date('2026-02-22T13:00:00Z'),
       sleep: async () => {},
-      emailProviderFactory: undefined,
+      emailProviderFactory: async (tenantId: string): Promise<EmailProvider> => {
+        const config = await getTenantEmailConfig(pool, tenantId);
+        return {
+          type: config?.provider_type ?? 'smtp',
+          from: config?.azure_from_address ?? config?.smtp_from_address ?? 'noreply@test.local',
+          send: async () => {},
+        };
+      },
     });
 
     await service.sendTestEmail(INTEG_TENANT_A, user.id);
@@ -294,7 +303,14 @@ describeIfDb('HIST-063: notificaciones por email', () => {
     const user = await seedUser(pool, INTEG_TENANT_A, 'test@tenant-a.test');
     await seedEmailConfig(pool, INTEG_TENANT_A);
 
-    const res = await request(app)
+    // Rebuild app with a stubbed email provider to avoid real SMTP connections
+    const testApp = createApp(pool, {
+      publishToServiceBus: createMockPublish(),
+      logger: silentLogger,
+      emailProviderFactory: async () => ({ type: 'smtp', from: 'noreply@test.local', send: async () => {} }),
+    });
+
+    const res = await request(testApp)
       .post('/notifications/test')
       .set('X-Tenant-Id', INTEG_TENANT_A)
       .set('X-User-Id', user.id)

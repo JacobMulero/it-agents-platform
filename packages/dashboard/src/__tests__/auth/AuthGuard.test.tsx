@@ -4,17 +4,17 @@ import { AuthGuard } from '../../auth/AuthGuard.js';
 
 let msalState = {
   isAuthenticated: true,
-  inProgress: 'none' as string,
+  inProgress: false,
   loginRedirect: vi.fn(),
 };
 
-vi.mock('@azure/msal-react', () => ({
-  useMsal: () => ({
+vi.mock('../../auth/MsalContext.js', () => ({
+  useAppMsal: () => ({
     instance: { loginRedirect: (...args: unknown[]) => msalState.loginRedirect(...args) },
     accounts: msalState.isAuthenticated ? [{ name: 'Test User' }] : [],
     inProgress: msalState.inProgress,
+    isAuthenticated: msalState.isAuthenticated,
   }),
-  useIsAuthenticated: () => msalState.isAuthenticated,
 }));
 
 describe('AuthGuard', () => {
@@ -22,14 +22,14 @@ describe('AuthGuard', () => {
     cleanup();
     msalState = {
       isAuthenticated: true,
-      inProgress: 'none',
+      inProgress: false,
       loginRedirect: vi.fn(),
     };
   });
 
   it('should render children when user is authenticated', () => {
     msalState.isAuthenticated = true;
-    msalState.inProgress = 'none';
+    msalState.inProgress = false;
 
     render(
       <AuthGuard>
@@ -42,7 +42,7 @@ describe('AuthGuard', () => {
 
   it('should redirect to login when user is NOT authenticated', () => {
     msalState.isAuthenticated = false;
-    msalState.inProgress = 'none';
+    msalState.inProgress = false;
 
     render(
       <AuthGuard>
@@ -56,7 +56,7 @@ describe('AuthGuard', () => {
 
   it('should show loading state while authentication is in progress', () => {
     msalState.isAuthenticated = false;
-    msalState.inProgress = 'login';
+    msalState.inProgress = true;
 
     render(
       <AuthGuard>

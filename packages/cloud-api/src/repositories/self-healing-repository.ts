@@ -116,6 +116,68 @@ export async function findLatestSelfHealingExecution(
   });
 }
 
+export interface EscalationResult {
+  count: number;
+  disabled: boolean;
+}
+
+/**
+ * Increment the consecutive remediation failure counter for an alert rule.
+ * If the counter reaches the threshold (default 3), auto-disable remediation
+ * by setting the policy to 'notify-only' and recording the disabled timestamp.
+ */
+export async function incrementRemediationFailure(
+  pool: pg.Pool,
+  tenantId: string,
+  ruleId: string,
+  threshold = 3,
+): Promise<EscalationResult> {
+  return withTenantContext(pool, tenantId, async (client) => {
+    const { rows } = await client.query<{ remediation_failure_count: number }>(
+      `UPDATE alert_rules
+       SET remediation_failure_count = remediation_failure_count + 1,
+           updated_at = NOW()
+       WHERE id = $1 AND tenant_id = $2
+       RETURNING remediation_failure_count`,
+      [ruleId, tenantId],
+    );
+    const count = rows[0]?.remediation_failure_count ?? 0;
+
+    if (count >= threshold) {
+      await client.query(
+        `UPDATE alert_rules
+         SET remediation_policy = 'notify-only',
+             remediation_disabled_at = NOW(),
+             updated_at = NOW()
+         WHERE id = $1 AND tenant_id = $2`,
+        [ruleId, tenantId],
+      );
+      return { count, disabled: true };
+    }
+
+    return { count, disabled: false };
+  });
+}
+
+/**
+ * Reset the consecutive remediation failure counter (called on successful execution).
+ */
+export async function resetRemediationFailureCount(
+  pool: pg.Pool,
+  tenantId: string,
+  ruleId: string,
+): Promise<void> {
+  await withTenantContext(pool, tenantId, async (client) => {
+    await client.query(
+      `UPDATE alert_rules
+       SET remediation_failure_count = 0,
+           updated_at = NOW()
+       WHERE id = $1 AND tenant_id = $2`,
+      [ruleId, tenantId],
+    );
+  });
+}
+
 export async function markSelfHealingResolved(
   pool: pg.Pool,
   tenantId: string,

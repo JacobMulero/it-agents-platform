@@ -1,5 +1,5 @@
 import type pg from 'pg';
-import type { CommandStatus } from '@it-agents/shared';
+import type { CommandStatus, CommandType } from '@it-agents/shared';
 
 export interface CommandRow {
   id: string;
@@ -19,6 +19,7 @@ export interface CommandRow {
   created_at: string;
   updated_at: string;
   metadata: Record<string, unknown> | null;
+  type: CommandType;
 }
 
 export interface CreateCommandData {
@@ -29,6 +30,7 @@ export interface CreateCommandData {
   ttl_seconds?: number;
   idempotency_key?: string;
   metadata?: Record<string, unknown>;
+  type?: CommandType;
 }
 
 export async function createCommand(
@@ -37,10 +39,11 @@ export async function createCommand(
 ): Promise<CommandRow> {
   const timeout = data.timeout_seconds ?? 300;
   const ttl = data.ttl_seconds ?? 3600;
+  const type = data.type ?? 'command';
 
   const { rows } = await client.query<CommandRow>(
-    `INSERT INTO commands (agent_id, tenant_id, command, timeout_seconds, ttl_seconds, idempotency_key, metadata, expires_at)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, NOW() + make_interval(secs => $8))
+    `INSERT INTO commands (agent_id, tenant_id, command, timeout_seconds, ttl_seconds, idempotency_key, metadata, expires_at, type)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, NOW() + make_interval(secs => $8), $9)
      RETURNING *`,
     [
       data.agent_id,
@@ -51,6 +54,7 @@ export async function createCommand(
       data.idempotency_key ?? null,
       data.metadata ? JSON.stringify(data.metadata) : null,
       ttl,
+      type,
     ],
   );
   return rows[0];

@@ -2,6 +2,16 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { createHeartbeatService } from '../../../services/heartbeat/heartbeat-service.js';
 import type { HeartbeatServiceDeps } from '../../../services/heartbeat/heartbeat-service.js';
 
+vi.mock('../../../services/heartbeat/system-metrics.js', () => ({
+  getSystemMetrics: vi.fn(async () => ({
+    cpu_percent: 25,
+    memory_percent: 50,
+    disk_percent: 60,
+    network_bytes: 1000,
+    uptime_seconds: 3600,
+  })),
+}));
+
 function createDeps(overrides: Partial<HeartbeatServiceDeps> = {}): HeartbeatServiceDeps {
   return {
     agentId: 'agent-001',

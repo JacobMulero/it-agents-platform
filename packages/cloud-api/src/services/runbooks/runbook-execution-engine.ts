@@ -124,7 +124,7 @@ export function createRunbookExecutionEngine(deps: RunbookExecutionEngineDeps) {
 
     if (currentIndex >= steps.length) {
       if (!shouldCompleteStatus(execution.status)) {
-        await deps.store.updateExecution(tenantId, executionId, { status: 'completed' });
+        await deps.store.updateExecution(tenantId, executionId, { status: 'completed', completed_at: new Date().toISOString() });
       }
       return;
     }
@@ -176,6 +176,7 @@ export function createRunbookExecutionEngine(deps: RunbookExecutionEngineDeps) {
             status: 'cancelled',
             step_results: stepResults,
             current_step: i,
+            completed_at: new Date().toISOString(),
           });
           return;
         } else {
@@ -266,6 +267,7 @@ export function createRunbookExecutionEngine(deps: RunbookExecutionEngineDeps) {
         status: 'failed',
         step_results: stepResults,
         current_step: i,
+        completed_at: new Date().toISOString(),
       });
       return;
     }
@@ -274,6 +276,7 @@ export function createRunbookExecutionEngine(deps: RunbookExecutionEngineDeps) {
       status: 'completed',
       current_step: steps.length,
       step_results: stepResults,
+      completed_at: new Date().toISOString(),
     });
   }
 
@@ -292,6 +295,7 @@ export function createRunbookExecutionEngine(deps: RunbookExecutionEngineDeps) {
     if (decision === 'rejected') {
       await deps.store.updateExecution(tenantId, executionId, {
         status: 'cancelled',
+        completed_at: new Date().toISOString(),
       });
       return;
     }

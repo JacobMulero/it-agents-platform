@@ -127,6 +127,12 @@ function normalizeSteps(steps: Partial<RunbookStep>[]): { steps?: RunbookStep[];
     });
   }
 
+  const orders = normalized.map(s => s.order);
+  const uniqueOrders = new Set(orders);
+  if (uniqueOrders.size !== orders.length) {
+    return { error: 'step order values must be unique' };
+  }
+
   normalized.sort((a, b) => a.order - b.order);
   return { steps: normalized };
 }
@@ -220,6 +226,10 @@ export async function executeRunbook(
     return { error: 'NOT_FOUND', message: 'Runbook not found' };
   }
 
+  if (!runbook.enabled) {
+    return { error: 'RUNBOOK_DISABLED', message: 'Cannot execute a disabled runbook' };
+  }
+
   const agent = await withTenantContext(deps.pool, input.tenantId, async (client) => {
     const res = await client.query('SELECT id FROM agents WHERE id = $1', [input.agentId]);
     return res.rows[0] ?? null;
@@ -267,8 +277,16 @@ export async function executeRunbook(
 
   Promise.resolve(
     engine.runExecution({ tenantId: input.tenantId, executionId: execution.id, runbook }),
-  ).catch((error) => {
+  ).catch(async (error) => {
     deps.logger.error({ error: (error as Error).message, executionId: execution.id }, 'Runbook execution failed');
+    try {
+      await updateRunbookExecution(deps.pool, input.tenantId, execution.id, {
+        status: 'failed',
+        completed_at: new Date().toISOString(),
+      });
+    } catch (updateError) {
+      deps.logger.error({ error: (updateError as Error).message, executionId: execution.id }, 'Failed to update execution status after error');
+    }
   });
 
   return { execution };

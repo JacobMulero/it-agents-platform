@@ -17,8 +17,9 @@ import { describeIfDb } from '../helpers/db-availability.js';
 
 const METRICS = {
   cpu_percent: 45.2,
-  memory_used_mb: 6144,
-  memory_total_mb: 16384,
+  memory_percent: 37.5,
+  disk_percent: 55.0,
+  network_bytes: 9876543,
   uptime_seconds: 864000,
 };
 
@@ -44,6 +45,7 @@ describeIfDb('integration: heartbeat-lifecycle', () => {
   beforeEach(async () => {
     const client = await pool.connect();
     try {
+      await client.query('DELETE FROM agent_metrics WHERE tenant_id = $1', [INTEG_TENANT_A]);
       await client.query('DELETE FROM commands WHERE tenant_id = $1', [INTEG_TENANT_A]);
       await client.query('DELETE FROM agent_configurations WHERE tenant_id = $1', [INTEG_TENANT_A]);
       await client.query('DELETE FROM agents WHERE tenant_id = $1', [INTEG_TENANT_A]);

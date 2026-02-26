@@ -9,6 +9,7 @@ export default defineConfig({
     alias: {
       '@it-agents/shared': path.resolve(__dirname, '../shared/src/index.ts'),
     },
+    dedupe: ['react', 'react-dom'],
   },
   server: {
     port: 5173,

@@ -1,4 +1,5 @@
 import os from 'node:os';
+import { execSync } from 'node:child_process';
 import type { HeartbeatMetrics } from '@it-agents/shared';
 
 interface CpuTimes {
@@ -17,6 +18,47 @@ function getCpuTimes(): CpuTimes {
   }
 
   return { idle, total };
+}
+
+function getDiskPercent(): number {
+  try {
+    const output = execSync("df -P / | tail -1 | awk '{print $5}'", {
+      encoding: 'utf8',
+      timeout: 5000,
+    }).trim();
+    const parsed = parseInt(output.replace('%', ''), 10);
+    return Number.isFinite(parsed) ? Math.min(100, Math.max(0, parsed)) : 0;
+  } catch {
+    return 0;
+  }
+}
+
+function getNetworkBytes(): number {
+  try {
+    const interfaces = os.networkInterfaces();
+    // Sum rx+tx from /proc/net/dev on Linux, or use netstat on macOS
+    if (process.platform === 'linux') {
+      const output = execSync(
+        "cat /proc/net/dev | tail -n +3 | awk '{rx+=$2; tx+=$10} END {print rx+tx}'",
+        { encoding: 'utf8', timeout: 5000 },
+      ).trim();
+      const bytes = parseInt(output, 10);
+      return Number.isFinite(bytes) ? Math.max(0, bytes) : 0;
+    }
+    // macOS fallback: netstat
+    if (process.platform === 'darwin') {
+      const output = execSync(
+        "netstat -ib | awk 'NR>1 && $1!~/:/ {rx+=$7; tx+=$10} END {print rx+tx}'",
+        { encoding: 'utf8', timeout: 5000 },
+      ).trim();
+      const bytes = parseInt(output, 10);
+      return Number.isFinite(bytes) ? Math.max(0, bytes) : 0;
+    }
+    // Unsupported platform: return 0 (not an error)
+    return 0;
+  } catch {
+    return 0;
+  }
 }
 
 export async function getSystemMetrics(): Promise<HeartbeatMetrics> {
@@ -56,6 +98,8 @@ export async function getSystemMetrics(): Promise<HeartbeatMetrics> {
   return {
     cpu_percent: cpuPercent,
     memory_percent: memoryPercent,
+    disk_percent: getDiskPercent(),
+    network_bytes: getNetworkBytes(),
     uptime_seconds: uptimeSeconds,
   };
 }

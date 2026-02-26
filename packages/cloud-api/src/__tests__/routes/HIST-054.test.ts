@@ -486,4 +486,157 @@ describeIfDb('HIST-054: self-healing orchestrator', () => {
     );
     expect(logs.rows[0].reason).toBe('agent_offline');
   });
+
+  it('escalation: incrementa failure count tras fallo de runbook', async () => {
+    const agent = await seedAgent(pool, INTEG_TENANT_A, { status: 'online' });
+    const runbookId = await seedRunbook(pool, INTEG_TENANT_A);
+    const ruleId = await seedAlertRule(pool, INTEG_TENANT_A, {
+      remediation_runbook_id: runbookId,
+      remediation_policy: 'auto-execute',
+      remediation_cooldown_minutes: 0,
+    });
+    const alertId = await seedAlert(pool, { tenantId: INTEG_TENANT_A, agentId: agent.id, ruleId });
+
+    const orchestrator = createSelfHealingOrchestrator({
+      pool,
+      publishToServiceBus,
+      logger: silentLogger,
+      commandExecutor: async () => ({
+        command_id: 'cmd-esc-1',
+        output: 'error',
+        exit_code: 1,
+        status: 'failure',
+      }),
+    });
+
+    await orchestrator.handleAlertFired({ tenantId: INTEG_TENANT_A, alertId });
+
+    const { rows } = await pool.query<{ remediation_failure_count: number }>(
+      'SELECT remediation_failure_count FROM alert_rules WHERE id = $1',
+      [ruleId],
+    );
+    expect(rows[0].remediation_failure_count).toBe(1);
+  });
+
+  it('escalation: resetea failure count tras ejecucion exitosa', async () => {
+    const agent = await seedAgent(pool, INTEG_TENANT_A, { status: 'online' });
+    const runbookId = await seedRunbook(pool, INTEG_TENANT_A);
+    const ruleId = await seedAlertRule(pool, INTEG_TENANT_A, {
+      remediation_runbook_id: runbookId,
+      remediation_policy: 'auto-execute',
+      remediation_cooldown_minutes: 0,
+    });
+
+    // Pre-set failure count to 2
+    await pool.query(
+      'UPDATE alert_rules SET remediation_failure_count = 2 WHERE id = $1',
+      [ruleId],
+    );
+
+    const alertId = await seedAlert(pool, { tenantId: INTEG_TENANT_A, agentId: agent.id, ruleId });
+
+    const orchestrator = createSelfHealingOrchestrator({
+      pool,
+      publishToServiceBus,
+      logger: silentLogger,
+      commandExecutor: async () => ({
+        command_id: 'cmd-esc-ok',
+        output: 'ok',
+        exit_code: 0,
+        status: 'success',
+      }),
+    });
+
+    await orchestrator.handleAlertFired({ tenantId: INTEG_TENANT_A, alertId });
+
+    const { rows } = await pool.query<{ remediation_failure_count: number }>(
+      'SELECT remediation_failure_count FROM alert_rules WHERE id = $1',
+      [ruleId],
+    );
+    expect(rows[0].remediation_failure_count).toBe(0);
+  });
+
+  it('escalation: auto-deshabilita remediacion tras 3 fallos consecutivos', async () => {
+    const agent = await seedAgent(pool, INTEG_TENANT_A, { status: 'online' });
+    const runbookId = await seedRunbook(pool, INTEG_TENANT_A);
+    const ruleId = await seedAlertRule(pool, INTEG_TENANT_A, {
+      remediation_runbook_id: runbookId,
+      remediation_policy: 'auto-execute',
+      remediation_cooldown_minutes: 0,
+    });
+
+    const failingOrchestrator = createSelfHealingOrchestrator({
+      pool,
+      publishToServiceBus,
+      logger: silentLogger,
+      commandExecutor: async () => ({
+        command_id: 'cmd-esc-fail',
+        output: 'error',
+        exit_code: 1,
+        status: 'failure',
+      }),
+    });
+
+    // Execute 3 consecutive failures
+    for (let i = 0; i < 3; i++) {
+      const alertId = await seedAlert(pool, { tenantId: INTEG_TENANT_A, agentId: agent.id, ruleId });
+      await failingOrchestrator.handleAlertFired({ tenantId: INTEG_TENANT_A, alertId });
+    }
+
+    const { rows } = await pool.query<{
+      remediation_failure_count: number;
+      remediation_policy: string;
+      remediation_disabled_at: string | null;
+    }>(
+      'SELECT remediation_failure_count, remediation_policy, remediation_disabled_at FROM alert_rules WHERE id = $1',
+      [ruleId],
+    );
+
+    expect(rows[0].remediation_failure_count).toBe(3);
+    expect(rows[0].remediation_policy).toBe('notify-only');
+    expect(rows[0].remediation_disabled_at).not.toBeNull();
+  });
+
+  it('escalation: tras auto-deshabilitacion, nuevas alertas se saltan remediacion', async () => {
+    const agent = await seedAgent(pool, INTEG_TENANT_A, { status: 'online' });
+    const runbookId = await seedRunbook(pool, INTEG_TENANT_A);
+    const ruleId = await seedAlertRule(pool, INTEG_TENANT_A, {
+      remediation_runbook_id: runbookId,
+      remediation_policy: 'auto-execute',
+      remediation_cooldown_minutes: 0,
+    });
+
+    // Simulate already-disabled rule
+    await pool.query(
+      `UPDATE alert_rules
+       SET remediation_failure_count = 3,
+           remediation_policy = 'notify-only',
+           remediation_disabled_at = NOW()
+       WHERE id = $1`,
+      [ruleId],
+    );
+
+    const alertId = await seedAlert(pool, { tenantId: INTEG_TENANT_A, agentId: agent.id, ruleId });
+
+    const orchestrator = createSelfHealingOrchestrator({
+      pool,
+      publishToServiceBus,
+      logger: silentLogger,
+      commandExecutor: async () => ({
+        command_id: 'cmd-should-not-run',
+        output: 'ok',
+        exit_code: 0,
+        status: 'success',
+      }),
+    });
+
+    const result = await orchestrator.handleAlertFired({ tenantId: INTEG_TENANT_A, alertId });
+
+    expect(result?.decision).toBe('skipped');
+    expect(result?.reason).toBe('remediation_disabled');
+
+    // No runbook execution should have been created
+    const executions = await pool.query('SELECT 1 FROM runbook_executions WHERE trigger_id = $1', [alertId]);
+    expect(executions.rowCount ?? 0).toBe(0);
+  });
 });

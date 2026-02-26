@@ -23,8 +23,9 @@ vi.mock('../../hooks/useGroupFilter.js', () => ({
   useGroupFilter: () => ({ groups: [], selectedGroup: null, setSelectedGroup: vi.fn(), loading: false, error: null }),
 }));
 
-vi.mock('@azure/msal-react', () => ({
-  useMsal: () => ({ instance: { logoutRedirect: vi.fn() }, accounts: [{ name: 'Test User' }] }),
+vi.mock('../../auth/MsalContext.js', () => ({
+  useAppMsal: () => ({ instance: { logoutRedirect: vi.fn() }, accounts: [{ name: 'Test User' }], inProgress: false, isAuthenticated: true }),
+  useAuthToken: () => ({ getToken: async () => 'token' }),
 }));
 
 vi.mock('../../components/search/GlobalSearchBar.js', () => ({

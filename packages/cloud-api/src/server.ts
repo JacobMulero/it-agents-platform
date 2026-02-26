@@ -29,6 +29,9 @@ import { createIntegrationsRouter } from './routes/integrations.js';
 import { createGroupsRouter } from './routes/groups.js';
 import { createSearchRouter } from './routes/search.js';
 import { createTenantUsageRouter } from './routes/tenant-usage.js';
+import { createTenantsRouter } from './routes/tenants.js';
+import { createUsersRouter } from './routes/users.js';
+import { createUpdatesRouter } from './routes/updates.js';
 import { createRateLimitMiddleware } from './middleware/rate-limit.js';
 import { executeDiagnosticRecommendation } from './services/diagnostics/recommendation-execution-service.js';
 import { createRunbooksRouter } from './routes/runbooks.js';
@@ -74,6 +77,7 @@ export interface AppDeps {
   logger: { info: Function; warn?: Function; error: Function };
   pendingDiagnostics?: Map<string, string>; // diagnosticId → tenantId
   rateLimiter?: RateLimitService;
+  emailProviderFactory?: (tenantId: string) => Promise<import('./services/notifications/notification-service.js').EmailProvider>;
 }
 
 export function createApp(pool?: pg.Pool, deps?: AppDeps): express.Application {
@@ -484,6 +488,7 @@ export function createApp(pool?: pg.Pool, deps?: AppDeps): express.Application {
     const notificationService = createNotificationService({
       pool,
       logger: deps.logger as { info: Function; warn?: Function; error: Function },
+      emailProviderFactory: deps.emailProviderFactory,
     });
     const pushNotificationService = createPushNotificationService({
       pool,
@@ -537,6 +542,106 @@ export function createApp(pool?: pg.Pool, deps?: AppDeps): express.Application {
 
     app.use(createTenantUsageRouter({
       getUsage: (tenantId) => rateLimiter.getTenantUsage(tenantId),
+    }));
+
+    // Tenant management routes
+    app.use(createTenantsRouter({
+      create: async (input) => withTenantContext(pool, 'system', async (client) => {
+        const { rows } = await client.query<{ id: string; name: string }>(
+          'INSERT INTO tenants (name, limits) VALUES ($1, $2) RETURNING id, name',
+          [input.name, JSON.stringify(input.limits ?? {})],
+        );
+        return rows[0];
+      }),
+      list: async () => {
+        const { rows } = await pool.query('SELECT id, name, created_at FROM tenants ORDER BY name');
+        return rows;
+      },
+      getById: async (id) => withTenantContext(pool, id, async (client) => {
+        const { rows } = await client.query('SELECT * FROM tenants WHERE id = $1', [id]);
+        if (rows.length === 0) throw new Error('Tenant not found');
+        return rows[0];
+      }),
+      update: async (id, data) => withTenantContext(pool, id, async (client) => {
+        await client.query('UPDATE tenants SET name = COALESCE($1, name), settings = COALESCE($2, settings) WHERE id = $3', [data.name, data.settings ? JSON.stringify(data.settings) : null, id]);
+        return { id };
+      }),
+      remove: async (id) => { await pool.query('DELETE FROM tenants WHERE id = $1', [id]); },
+    }));
+
+    // User management routes
+    app.use(createUsersRouter({
+      invite: async (tenantId, email, role) => withTenantContext(pool, tenantId, async (client) => {
+        const { rows } = await client.query<{ id: string; email: string; role: string }>(
+          'INSERT INTO users (tenant_id, email, role) VALUES ($1, $2, $3) RETURNING id, email, role',
+          [tenantId, email, role],
+        );
+        return rows[0];
+      }),
+      listUsers: async (tenantId) => withTenantContext(pool, tenantId, async (client) => {
+        const { rows } = await client.query('SELECT id, email, role, created_at FROM users WHERE tenant_id = $1', [tenantId]);
+        return rows;
+      }),
+      changeRole: async (tenantId, userId, newRole) => withTenantContext(pool, tenantId, async (client) => {
+        await client.query('UPDATE users SET role = $1 WHERE id = $2 AND tenant_id = $3', [newRole, userId, tenantId]);
+        return { id: userId, role: newRole };
+      }),
+      remove: async (tenantId, userId) => withTenantContext(pool, tenantId, async (client) => {
+        await client.query('DELETE FROM users WHERE id = $1 AND tenant_id = $2', [userId, tenantId]);
+      }),
+      getMe: async (tenantId, userId) => withTenantContext(pool, tenantId, async (client) => {
+        const { rows } = await client.query('SELECT * FROM users WHERE id = $1 AND tenant_id = $2', [userId, tenantId]);
+        return rows[0] ?? null;
+      }),
+    }));
+
+    // Agent update routes
+    app.use(createUpdatesRouter({
+      triggerUpdate: async (tenantId, agentId, input) => withTenantContext(pool, tenantId, async (client) => {
+        const agent = await client.query('SELECT id FROM agents WHERE id = $1 AND tenant_id = $2', [agentId, tenantId]);
+        if (agent.rows.length === 0) throw new Error('Agent not found');
+        const { rows } = await client.query<{ id: string }>(
+          `INSERT INTO agent_updates (tenant_id, agent_id, version, download_url, checksum_sha256, status)
+           VALUES ($1, $2, $3, $4, $5, 'pending') RETURNING id`,
+          [tenantId, agentId, input.version, input.downloadUrl, input.checksumSha256],
+        );
+        await deps.publishToServiceBus('agent-commands', { type: 'update', agent_id: agentId, update_id: rows[0].id });
+        return { updateId: rows[0].id };
+      }),
+      triggerBulkUpdate: async (tenantId, agentIds, input) => {
+        if (agentIds.length > 100) throw new Error('Bulk update limited to 100 agents');
+        const results = await Promise.all(
+          agentIds.map(async (agentId) => {
+            try {
+              const result = await withTenantContext(pool, tenantId, async (client) => {
+                const { rows } = await client.query<{ id: string }>(
+                  `INSERT INTO agent_updates (tenant_id, agent_id, version, download_url, checksum_sha256, status)
+                   VALUES ($1, $2, $3, $4, $5, 'pending') RETURNING id`,
+                  [tenantId, agentId, input.version, input.downloadUrl, input.checksumSha256],
+                );
+                return { agent_id: agentId, update_id: rows[0].id, status: 'queued' };
+              });
+              return result;
+            } catch {
+              return { agent_id: agentId, update_id: null, status: 'failed' };
+            }
+          }),
+        );
+        return { results };
+      },
+      processStatusReport: async (updateId, status, errorMessage) => {
+        await pool.query(
+          'UPDATE agent_updates SET status = $1, error_message = $2, updated_at = NOW() WHERE id = $3',
+          [status, errorMessage ?? null, updateId],
+        );
+      },
+      getUpdates: async (tenantId, agentId) => withTenantContext(pool, tenantId, async (client) => {
+        const { rows } = await client.query(
+          'SELECT * FROM agent_updates WHERE tenant_id = $1 AND agent_id = $2 ORDER BY created_at DESC LIMIT 20',
+          [tenantId, agentId],
+        );
+        return rows;
+      }),
     }));
   }
 

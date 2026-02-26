@@ -5,6 +5,14 @@ import { ScheduledTasksPage } from '../../../pages/ScheduledTasks/index.js';
 
 afterEach(cleanup);
 
+vi.mock('../../../hooks/useApiClient.js', () => ({
+  useApiClient: () => ({
+    get: vi.fn().mockResolvedValue({ data: [] }),
+    post: vi.fn().mockResolvedValue({}),
+    put: vi.fn().mockResolvedValue({}),
+  }),
+}));
+
 vi.mock('../../../hooks/useScheduledTasks.js', () => ({
   useScheduledTasks: () => ({
     tasks: [
@@ -41,7 +49,7 @@ describe('ScheduledTasksPage', () => {
         <ScheduledTasksPage />
       </MemoryRouter>,
     );
-    expect(screen.getByText('Scheduled Tasks')).toBeDefined();
+    expect(screen.getByText('Tareas programadas')).toBeDefined();
     expect(screen.getByText('Disk Cleanup')).toBeDefined();
   });
 });

@@ -30,6 +30,8 @@ export interface IntegrationsRouterDeps {
     decidedBy: string;
     comment?: string;
   }) => Promise<{ ok: boolean; message: string }>;
+  verifySlackSignature?: (req: Request) => boolean;
+  verifyTeamsToken?: (req: Request) => boolean;
 }
 
 function validateConfig(body: unknown): { valid: true; value: ChatIntegrationConfigInput } | { valid: false; error: string } {
@@ -218,6 +220,11 @@ export function createIntegrationsRouter(deps: IntegrationsRouterDeps): Router {
       return;
     }
 
+    if (deps.verifySlackSignature && !deps.verifySlackSignature(req)) {
+      res.status(401).json({ error: { code: 'INVALID_SIGNATURE', message: 'Invalid Slack signature' } });
+      return;
+    }
+
     const text = (req.body?.text ?? req.body?.command ?? '').toString();
     if (!text) {
       res.status(400).json({ error: { code: 'VALIDATION_ERROR', message: 'Missing command text' } });
@@ -239,6 +246,11 @@ export function createIntegrationsRouter(deps: IntegrationsRouterDeps): Router {
       return;
     }
 
+    if (deps.verifyTeamsToken && !deps.verifyTeamsToken(req)) {
+      res.status(401).json({ error: { code: 'INVALID_TOKEN', message: 'Invalid Teams token' } });
+      return;
+    }
+
     const text = (req.body?.text ?? req.body?.command ?? '').toString();
     if (!text) {
       res.status(400).json({ error: { code: 'VALIDATION_ERROR', message: 'Missing command text' } });
@@ -257,6 +269,11 @@ export function createIntegrationsRouter(deps: IntegrationsRouterDeps): Router {
     const tenantId = req.tenantId;
     if (!tenantId) {
       res.status(403).json({ error: { code: 'FORBIDDEN', message: 'No tenant context' } });
+      return;
+    }
+
+    if (deps.verifySlackSignature && !deps.verifySlackSignature(req)) {
+      res.status(401).json({ error: { code: 'INVALID_SIGNATURE', message: 'Invalid Slack signature' } });
       return;
     }
 
@@ -292,6 +309,11 @@ export function createIntegrationsRouter(deps: IntegrationsRouterDeps): Router {
     const tenantId = req.tenantId;
     if (!tenantId) {
       res.status(403).json({ error: { code: 'FORBIDDEN', message: 'No tenant context' } });
+      return;
+    }
+
+    if (deps.verifyTeamsToken && !deps.verifyTeamsToken(req)) {
+      res.status(401).json({ error: { code: 'INVALID_TOKEN', message: 'Invalid Teams token' } });
       return;
     }
 

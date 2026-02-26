@@ -10,8 +10,9 @@ export interface HeartbeatMessage {
   timestamp: string;
   metrics: {
     cpu_percent: number;
-    memory_used_mb: number;
-    memory_total_mb: number;
+    memory_percent: number;
+    disk_percent: number;
+    network_bytes: number;
     uptime_seconds: number;
   };
 }
@@ -60,6 +61,26 @@ export async function processHeartbeat(
       return { success: false as const, reason: 'UPDATE_FAILED' };
     }
 
+    // Persist heartbeat metrics into agent_metrics
+    const metricRows = heartbeatMetricsToRows(msg, tsValidation.adjustedTimestamp);
+    if (metricRows.length > 0) {
+      const values: unknown[] = [];
+      const placeholders: string[] = [];
+      metricRows.forEach((r, i) => {
+        const b = i * 9;
+        placeholders.push(
+          `($${b + 1}, $${b + 2}, $${b + 3}, $${b + 4}, $${b + 5}, $${b + 6}, $${b + 7}, $${b + 8}, $${b + 9})`,
+        );
+        values.push(r.tenant_id, r.agent_id, r.metric_name, r.metric_value, r.metric_unit, r.source, JSON.stringify(r.tags), r.anomalies, r.collected_at);
+      });
+      await client.query(
+        `INSERT INTO agent_metrics
+           (tenant_id, agent_id, metric_name, metric_value, metric_unit, source, tags, anomalies, collected_at)
+         VALUES ${placeholders.join(', ')}`,
+        values,
+      );
+    }
+
     const statusChanged = previousStatus !== updated.status;
     if (statusChanged) {
       appEvents.emit('agent_status_changed', {
@@ -90,4 +111,35 @@ async function getAgentStatus(
     [agentId],
   );
   return rows[0]?.status ?? null;
+}
+
+interface MetricInsertRow {
+  tenant_id: string;
+  agent_id: string;
+  metric_name: string;
+  metric_value: number;
+  metric_unit: string;
+  source: string;
+  tags: Record<string, string>;
+  anomalies: string[];
+  collected_at: string;
+}
+
+function heartbeatMetricsToRows(msg: HeartbeatMessage, collectedAt: string): MetricInsertRow[] {
+  const base = {
+    tenant_id: msg.tenant_id,
+    agent_id: msg.agent_id,
+    source: 'heartbeat',
+    tags: {},
+    anomalies: [],
+    collected_at: collectedAt,
+  };
+
+  return [
+    { ...base, metric_name: 'cpu_percent', metric_value: msg.metrics.cpu_percent, metric_unit: 'percent' },
+    { ...base, metric_name: 'memory_percent', metric_value: msg.metrics.memory_percent, metric_unit: 'percent' },
+    { ...base, metric_name: 'disk_percent', metric_value: msg.metrics.disk_percent, metric_unit: 'percent' },
+    { ...base, metric_name: 'network_bytes', metric_value: msg.metrics.network_bytes, metric_unit: 'bytes' },
+    { ...base, metric_name: 'uptime_seconds', metric_value: msg.metrics.uptime_seconds, metric_unit: 'seconds' },
+  ];
 }

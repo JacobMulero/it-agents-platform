@@ -1,7 +1,7 @@
-import { useMsal } from '@azure/msal-react';
+import { useAppMsal } from '../auth/MsalContext.js';
 
 export function DashboardPage() {
-  const { accounts } = useMsal();
+  const { accounts } = useAppMsal();
   const userName = accounts[0]?.name ?? 'User';
 
   return (

@@ -10,11 +10,30 @@ const { mockInstance, mockAccounts } = vi.hoisted(() => ({
   mockAccounts: [{ username: 'user@test.com', name: 'Test User' }],
 }));
 
-vi.mock('@azure/msal-react', () => ({
-  useMsal: () => ({
+vi.mock('../../auth/MsalContext.js', () => ({
+  useAppMsal: () => ({
     instance: mockInstance,
     accounts: mockAccounts,
+    inProgress: false,
+    isAuthenticated: true,
   }),
+  useAuthToken: () => {
+    const { useCallback } = require('react');
+    const getToken = useCallback(async () => {
+      const account = mockAccounts[0];
+      try {
+        const response = await mockInstance.acquireTokenSilent({
+          scopes: ['api://test/access'],
+          account: account ?? undefined,
+        });
+        return response.accessToken;
+      } catch {
+        mockInstance.acquireTokenRedirect({ scopes: ['api://test/access'] });
+        throw new Error('Token acquisition failed, redirecting to login');
+      }
+    }, []);
+    return { getToken };
+  },
 }));
 
 vi.mock('../../auth/msal-config.js', () => ({

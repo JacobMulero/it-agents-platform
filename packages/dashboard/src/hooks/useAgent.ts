@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import type { AgentInfo } from '@it-agents/shared';
 import { useApiClient } from './useApiClient.js';
 
@@ -6,6 +6,7 @@ interface UseAgentResult {
   agent: AgentInfo | null;
   loading: boolean;
   error: string | null;
+  updateName: (name: string) => Promise<void>;
 }
 
 export function useAgent(agentId: string): UseAgentResult {
@@ -27,5 +28,10 @@ export function useAgent(agentId: string): UseAgentResult {
     return () => { cancelled = true; };
   }, [agentId, api]);
 
-  return { agent, loading, error };
+  const updateName = useCallback(async (name: string) => {
+    await api.patch(`/agents/${agentId}`, { name });
+    setAgent((prev) => prev ? { ...prev, name } : prev);
+  }, [agentId, api]);
+
+  return { agent, loading, error, updateName };
 }

@@ -77,12 +77,18 @@ services:
     environment:
       AZURE_SERVICEBUS_CONNECTION_STRING: ${AZURE_SERVICEBUS_CONNECTION_STRING}
       REGISTRATION_TOKEN: ${REGISTRATION_TOKEN:-dev-registration-token-2026}
+      OLLAMA_HOST: http://host.docker.internal:11434
+      PI_PROVIDER: ${PI_PROVIDER:-ollama}
+      PI_MODEL: ${PI_MODEL:-mistral:latest}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     depends_on:
       cloud-api:
         condition: service_healthy
     volumes:
       - ./packages/agent/src:/app/packages/agent/src
       - ./packages/shared/src:/app/packages/shared/src
+      - ./packages/agent/pi-models.json:/root/.pi/agent/models.json
       - agent_data:/root/.it-agents
 
 volumes:

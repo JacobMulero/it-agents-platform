@@ -1,6 +1,7 @@
 import { Router, type Router as RouterType, type Request, type Response } from 'express';
 import type pg from 'pg';
 import { withTenantContext } from '../db/tenant-context.js';
+import { updateAgentName } from '../repositories/agent-repository.js';
 
 export function createAgentsRouter(pool: pg.Pool): RouterType {
   const router: RouterType = Router();
@@ -42,7 +43,12 @@ export function createAgentsRouter(pool: pg.Pool): RouterType {
           const limitIdx = idx++;
           const offsetIdx = idx;
           const agentsRes = await client.query(
-            `SELECT a.*,
+            `SELECT a.id, a.tenant_id, a.name, a.hostname, a.fingerprint,
+                    COALESCE(a.os_info->>'os', '') AS os,
+                    a.version, a.status, a.last_heartbeat_at,
+                    a.ip_address,
+                    a.created_at AS registered_at,
+                    a.updated_at,
               COALESCE(
                 jsonb_agg(DISTINCT jsonb_build_object('id', g.id, 'name', g.name, 'tags', g.tags))
                   FILTER (WHERE g.id IS NOT NULL),
@@ -94,7 +100,12 @@ export function createAgentsRouter(pool: pg.Pool): RouterType {
     try {
       const agent = await withTenantContext(pool, tenantId, async (client) => {
         const result = await client.query(
-          `SELECT a.*,
+          `SELECT a.id, a.tenant_id, a.name, a.hostname, a.fingerprint,
+                  COALESCE(a.os_info->>'os', '') AS os,
+                  a.version, a.status, a.last_heartbeat_at,
+                  a.ip_address,
+                  a.created_at AS registered_at,
+                  a.updated_at,
             COALESCE(
               jsonb_agg(DISTINCT jsonb_build_object('id', g.id, 'name', g.name, 'tags', g.tags))
                 FILTER (WHERE g.id IS NOT NULL),
@@ -122,6 +133,53 @@ export function createAgentsRouter(pool: pg.Pool): RouterType {
       console.error('[agents] Error getting agent:', error);
       res.status(500).json({
         error: { code: 'INTERNAL_ERROR', message: 'Failed to get agent' },
+      });
+    }
+  });
+
+  router.patch('/agents/:id', async (req: Request, res: Response) => {
+    const tenantId = req.tenantId;
+    if (!tenantId) {
+      res.status(403).json({
+        error: { code: 'FORBIDDEN', message: 'No tenant context' },
+      });
+      return;
+    }
+
+    const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    const agentId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+    if (!UUID_RE.test(agentId)) {
+      res.status(404).json({
+        error: { code: 'NOT_FOUND', message: 'Agent not found' },
+      });
+      return;
+    }
+
+    const rawName = typeof req.body?.name === 'string' ? req.body.name.trim() : '';
+    if (!rawName || rawName.length > 255) {
+      res.status(400).json({
+        error: { code: 'VALIDATION_ERROR', message: 'Name must be between 1 and 255 characters' },
+      });
+      return;
+    }
+
+    try {
+      const updated = await withTenantContext(pool, tenantId, async (client) => {
+        return updateAgentName(client, agentId, rawName);
+      });
+
+      if (!updated) {
+        res.status(404).json({
+          error: { code: 'NOT_FOUND', message: 'Agent not found' },
+        });
+        return;
+      }
+
+      res.json({ data: { id: agentId, name: rawName } });
+    } catch (error) {
+      console.error('[agents] Error updating agent name:', error);
+      res.status(500).json({
+        error: { code: 'INTERNAL_ERROR', message: 'Failed to update agent' },
       });
     }
   });

@@ -121,4 +121,95 @@ describeIfDb('GET /agents routes', () => {
 
     expect(res.status).toBe(404);
   });
+
+  it('GET /agents/:id should return registered_at as ISO timestamp', async () => {
+    const app = createTestApp(TENANT_A);
+    const res = await request(app).get(`/agents/${AGENT_A1}`);
+
+    expect(res.status).toBe(200);
+    expect(res.body.data.registered_at).toBeDefined();
+    expect(new Date(res.body.data.registered_at).toString()).not.toBe('Invalid Date');
+  });
+
+  it('GET /agents/:id should return os as string (not object)', async () => {
+    const app = createTestApp(TENANT_A);
+    const res = await request(app).get(`/agents/${AGENT_A1}`);
+
+    expect(res.status).toBe(200);
+    expect(typeof res.body.data.os).toBe('string');
+  });
+
+  it('GET /agents should return registered_at for each agent', async () => {
+    const app = createTestApp(TENANT_A);
+    const res = await request(app).get('/agents');
+
+    expect(res.status).toBe(200);
+    for (const agent of res.body.data) {
+      expect(agent.registered_at).toBeDefined();
+      expect(new Date(agent.registered_at).toString()).not.toBe('Invalid Date');
+    }
+  });
+
+  it('PATCH /agents/:id should update the agent name', async () => {
+    const app = createTestApp(TENANT_A);
+    const res = await request(app)
+      .patch(`/agents/${AGENT_A1}`)
+      .send({ name: 'Servidor Producción 1' });
+
+    expect(res.status).toBe(200);
+    expect(res.body.data.name).toBe('Servidor Producción 1');
+
+    // Verify the name persisted
+    const getRes = await request(app).get(`/agents/${AGENT_A1}`);
+    expect(getRes.body.data.name).toBe('Servidor Producción 1');
+  });
+
+  it('PATCH /agents/:id should reject empty name', async () => {
+    const app = createTestApp(TENANT_A);
+    const res = await request(app)
+      .patch(`/agents/${AGENT_A1}`)
+      .send({ name: '   ' });
+
+    expect(res.status).toBe(400);
+    expect(res.body.error.code).toBe('VALIDATION_ERROR');
+  });
+
+  it('PATCH /agents/:id should reject name longer than 255 chars', async () => {
+    const app = createTestApp(TENANT_A);
+    const res = await request(app)
+      .patch(`/agents/${AGENT_A1}`)
+      .send({ name: 'x'.repeat(256) });
+
+    expect(res.status).toBe(400);
+    expect(res.body.error.code).toBe('VALIDATION_ERROR');
+  });
+
+  it('PATCH /agents/:id should return 404 for agent of another tenant', async () => {
+    const app = createTestApp(TENANT_A);
+    const res = await request(app)
+      .patch(`/agents/${AGENT_B1}`)
+      .send({ name: 'Hacked' });
+
+    expect(res.status).toBe(404);
+    expect(res.body.error.code).toBe('NOT_FOUND');
+  });
+
+  it('PATCH /agents/:id should return 404 for invalid UUID', async () => {
+    const app = createTestApp(TENANT_A);
+    const res = await request(app)
+      .patch('/agents/not-a-uuid')
+      .send({ name: 'Test' });
+
+    expect(res.status).toBe(404);
+  });
+
+  it('PATCH /agents/:id should trim whitespace from name', async () => {
+    const app = createTestApp(TENANT_A);
+    const res = await request(app)
+      .patch(`/agents/${AGENT_A2}`)
+      .send({ name: '  Servidor DB  ' });
+
+    expect(res.status).toBe(200);
+    expect(res.body.data.name).toBe('Servidor DB');
+  });
 });

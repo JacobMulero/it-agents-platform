@@ -10,6 +10,7 @@ export type {
   CommandPayload,
   CommandResult,
   CommandStatus,
+  CommandType,
 } from './types/command.js';
 
 export type {

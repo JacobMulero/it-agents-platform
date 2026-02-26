@@ -1,5 +1,6 @@
 import { sanitizeCommand } from './command-sanitizer.js';
 import { executeCommand } from './command-executor.js';
+import { executePrompt } from './prompt-executor.js';
 import type { ExecutionResult } from './command-executor.js';
 import type { IdempotencyStore } from './idempotency-store.js';
 import type { CommandPayload, CommandResult } from '@it-agents/shared';
@@ -35,41 +36,49 @@ export async function handleCommand(
   // Register idempotency key before execution
   idempotencyStore.add(payload.id);
 
-  // Sanitize
-  const sanitizeResult = sanitizeCommand(payload.command);
-  if (!sanitizeResult.valid) {
-    logger.warn({ commandId: payload.id, reason: sanitizeResult.reason }, 'Command rejected by sanitizer');
+  const isPrompt = payload.type === 'prompt';
 
-    const result: CommandResult = {
-      command_id: payload.id,
-      agent_id: payload.agent_id,
-      status: 'failure',
-      output: '',
-      exit_code: -1,
-      error_message: sanitizeResult.reason,
-      started_at: new Date().toISOString(),
-      completed_at: new Date().toISOString(),
-      duration_ms: 0,
-    };
+  // Sanitize (only for shell commands, not prompts)
+  if (!isPrompt) {
+    const sanitizeResult = sanitizeCommand(payload.command);
+    if (!sanitizeResult.valid) {
+      logger.warn({ commandId: payload.id, reason: sanitizeResult.reason }, 'Command rejected by sanitizer');
 
-    try {
-      await sendResult(result);
-    } catch (error) {
-      logger.error({ commandId: payload.id, error: (error as Error).message }, 'Failed to send rejection result');
+      const result: CommandResult = {
+        command_id: payload.id,
+        agent_id: payload.agent_id,
+        status: 'failure',
+        output: '',
+        exit_code: -1,
+        error_message: sanitizeResult.reason,
+        started_at: new Date().toISOString(),
+        completed_at: new Date().toISOString(),
+        duration_ms: 0,
+      };
+
+      try {
+        await sendResult(result);
+      } catch (error) {
+        logger.error({ commandId: payload.id, error: (error as Error).message }, 'Failed to send rejection result');
+      }
+
+      return { handled: true, rejected: true, result };
     }
-
-    return { handled: true, rejected: true, result };
   }
 
   // Execute
   onBusy();
-  logger.info({ commandId: payload.id, command: payload.command }, 'Executing command');
+  logger.info({ commandId: payload.id, command: payload.command, type: isPrompt ? 'prompt' : 'command' }, isPrompt ? 'Executing prompt' : 'Executing command');
 
   let execResult: ExecutionResult;
   try {
-    execResult = await executeCommand(payload.command, payload.timeout_seconds, {
-      maxOutputBytes: deps.maxOutputBytes,
-    });
+    if (isPrompt) {
+      execResult = await executePrompt(payload.command, payload.timeout_seconds);
+    } else {
+      execResult = await executeCommand(payload.command, payload.timeout_seconds, {
+        maxOutputBytes: deps.maxOutputBytes,
+      });
+    }
   } catch (error) {
     onIdle();
     execResult = {

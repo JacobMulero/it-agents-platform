@@ -95,3 +95,38 @@ export async function exportAuditLogs(
     return rows;
   });
 }
+
+export async function insertAuditLog(
+  pool: pg.Pool,
+  tenantId: string,
+  entry: {
+    actor_type: AuditActorType;
+    actor_id: string | null;
+    action: AuditAction;
+    resource_type: string;
+    resource_id: string | null;
+    details?: Record<string, unknown>;
+    ip_address?: string | null;
+    user_agent?: string | null;
+  },
+): Promise<AuditLogRow> {
+  return withTenantContext(pool, tenantId, async (client) => {
+    const { rows } = await client.query<AuditLogRow>(
+      `INSERT INTO audit_log (tenant_id, actor_type, actor_id, action, resource_type, resource_id, details, ip_address, user_agent)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+       RETURNING *`,
+      [
+        tenantId,
+        entry.actor_type,
+        entry.actor_id,
+        entry.action,
+        entry.resource_type,
+        entry.resource_id,
+        JSON.stringify(entry.details ?? {}),
+        entry.ip_address ?? null,
+        entry.user_agent ?? null,
+      ],
+    );
+    return rows[0];
+  });
+}

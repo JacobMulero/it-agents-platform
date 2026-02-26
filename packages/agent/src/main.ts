@@ -16,12 +16,8 @@ import { createHeartbeatService } from './services/heartbeat/heartbeat-service.j
 import { handleCommand } from './services/command-executor/command-handler.js';
 import { createIdempotencyStore } from './services/command-executor/idempotency-store.js';
 import { DiagnosticHandler } from './services/diagnostics/index.js';
-import { exec } from 'node:child_process';
-import { writeFile, rm } from 'node:fs/promises';
-import { promisify } from 'node:util';
+import { executePrompt } from './services/command-executor/prompt-executor.js';
 import type { CommandPayload, CommandResult, AgentDiagnosticRequest, DiagnosticReport } from '@it-agents/shared';
-
-const execPromise = promisify(exec);
 
 const logger = {
   info: (...args: unknown[]) => console.log('[agent]', ...args),
@@ -133,19 +129,11 @@ async function main() {
   const resultSender = sbManager.createSender('agent-responses');
   const idempotencyStore = createIdempotencyStore();
 
-  // Create diagnostic handler with opencode integration
+  // Create diagnostic handler with pi-coding-agent integration
   const diagnosticHandler = new DiagnosticHandler({
     executePrompt: async (prompt: string): Promise<string> => {
-      const tmpFile = path.join(os.tmpdir(), `diag-${randomUUID()}.txt`);
-      await writeFile(tmpFile, prompt, 'utf8');
-      try {
-        const { stdout } = await execPromise(`opencode run --non-interactive "${tmpFile}"`, {
-          timeout: 120_000,
-        });
-        return stdout;
-      } finally {
-        await rm(tmpFile, { force: true });
-      }
+      const result = await executePrompt(prompt, 120);
+      return result.stdout;
     },
     sendResponse: async (correlationId: string, report: DiagnosticReport): Promise<void> => {
       await resultSender.sendMessages({

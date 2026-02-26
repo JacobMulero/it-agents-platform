@@ -15,6 +15,14 @@ RUN pnpm install --frozen-lockfile
 
 # --- Stage 2: app ---
 FROM deps AS app
+
+# Install pi-coding-agent CLI + its runtime deps (fd, ripgrep)
+# koffi native module requires build tools on Alpine
+RUN apk add --no-cache ripgrep fd && \
+    apk add --no-cache --virtual .build-deps cmake make g++ python3 && \
+    npm install -g @mariozechner/pi-coding-agent && \
+    apk del .build-deps
+
 COPY . .
 
 EXPOSE 3001

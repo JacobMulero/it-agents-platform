@@ -1,3 +1,6 @@
+/** Execution mode: shell command or AI prompt */
+export type CommandType = 'command' | 'prompt';
+
 /** Possible states for a command */
 export type CommandStatus =
   | 'pending'
@@ -23,6 +26,8 @@ export interface CommandPayload {
   readonly created_at: string;
   /** Optional metadata for traceability */
   metadata?: Record<string, unknown>;
+  /** Execution type: shell command (default) or AI prompt */
+  type?: CommandType;
 }
 
 /** Result reported by agent after command execution */

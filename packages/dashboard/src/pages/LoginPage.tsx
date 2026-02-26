@@ -1,8 +1,8 @@
-import { useMsal } from '@azure/msal-react';
+import { useAppMsal } from '../auth/MsalContext.js';
 import { loginRequest } from '../auth/msal-config.js';
 
 export function LoginPage() {
-  const { instance } = useMsal();
+  const { instance } = useAppMsal();
 
   const handleLogin = () => {
     instance.loginRedirect(loginRequest);

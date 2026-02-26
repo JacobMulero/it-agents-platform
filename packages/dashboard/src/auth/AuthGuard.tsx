@@ -1,5 +1,5 @@
 import { useEffect, type ReactNode } from 'react';
-import { useMsal, useIsAuthenticated } from '@azure/msal-react';
+import { useAppMsal } from './MsalContext.js';
 import { loginRequest } from './msal-config.js';
 
 interface AuthGuardProps {
@@ -7,16 +7,15 @@ interface AuthGuardProps {
 }
 
 export function AuthGuard({ children }: AuthGuardProps) {
-  const { instance, inProgress } = useMsal();
-  const isAuthenticated = useIsAuthenticated();
+  const { instance, inProgress, isAuthenticated } = useAppMsal();
 
   useEffect(() => {
-    if (!isAuthenticated && inProgress === 'none') {
+    if (!isAuthenticated && !inProgress) {
       instance.loginRedirect(loginRequest);
     }
   }, [isAuthenticated, inProgress, instance]);
 
-  if (inProgress !== 'none') {
+  if (inProgress) {
     return <div>Authenticating...</div>;
   }
 

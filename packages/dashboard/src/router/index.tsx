@@ -1,4 +1,4 @@
-import { createBrowserRouter } from 'react-router-dom';
+import { createBrowserRouter, type RouteObject } from 'react-router-dom';
 import { AuthGuard } from '../auth/AuthGuard.js';
 import { Layout } from '../components/Layout.js';
 import { RealtimeProvider } from '../realtime/RealtimeProvider.js';
@@ -18,7 +18,7 @@ import { UsersPageWrapper } from '../pages/settings/UsersPageWrapper.js';
 import { SettingsPageWrapper } from '../pages/settings/SettingsPageWrapper.js';
 import { GlobalSearchPage } from '../pages/search/GlobalSearchPage.js';
 
-export const router = createBrowserRouter([
+const routes: RouteObject[] = [
   {
     path: '/login',
     element: <LoginPage />,
@@ -50,4 +50,6 @@ export const router = createBrowserRouter([
       { path: 'search', element: <GlobalSearchPage /> },
     ],
   },
-]);
+];
+
+export const router: ReturnType<typeof createBrowserRouter> = createBrowserRouter(routes);

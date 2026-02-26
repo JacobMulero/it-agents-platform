@@ -18,8 +18,9 @@ function makeMessage(overrides: Partial<HeartbeatMessage> = {}): HeartbeatMessag
     timestamp: new Date().toISOString(),
     metrics: {
       cpu_percent: 45.2,
-      memory_used_mb: 2048,
-      memory_total_mb: 8192,
+      memory_percent: 62.5,
+      disk_percent: 55.0,
+      network_bytes: 1234567,
       uptime_seconds: 86400,
     },
     ...overrides,
@@ -130,5 +131,27 @@ describe('heartbeat-processor', () => {
       expect(result.reason).toBe('AGENT_NOT_FOUND');
     }
     expect(mocks.deps.logger.warn).toHaveBeenCalled();
+  });
+
+  it('should insert heartbeat metrics into agent_metrics table', async () => {
+    router.add('SELECT status FROM agents WHERE id', [{ status: 'online' }]);
+    router.add('UPDATE agents', [{ id: AGENT_ID, tenant_id: TENANT_ID, status: 'online' }]);
+
+    await processHeartbeat(makeMessage(), mocks.deps);
+
+    const insertCall = router.calls.find((c) => c.text.includes('INSERT INTO agent_metrics'));
+    expect(insertCall).toBeDefined();
+    // Should contain cpu_percent and memory_percent metric values
+    expect(insertCall!.values).toContain('cpu_percent');
+    expect(insertCall!.values).toContain('memory_percent');
+  });
+
+  it('should NOT insert metrics when agent is not found', async () => {
+    router.add('SELECT status FROM agents WHERE id', []);
+
+    await processHeartbeat(makeMessage(), mocks.deps);
+
+    const insertCall = router.calls.find((c) => c.text.includes('INSERT INTO agent_metrics'));
+    expect(insertCall).toBeUndefined();
   });
 });

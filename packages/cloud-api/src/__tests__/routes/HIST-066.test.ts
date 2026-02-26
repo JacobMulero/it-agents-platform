@@ -117,7 +117,7 @@ describeIfDb('HIST-066: informes periodicos automatizados', () => {
     expect(history.body.data[0].frequency).toBe('weekly');
   });
 
-  it('Email HTML con graficos inline como PNG base64', async () => {
+  it('Email HTML con datos reales en tablas', async () => {
     const res = await request(app)
       .post('/reports/generate')
       .set('X-Tenant-Id', INTEG_TENANT_A)
@@ -134,7 +134,8 @@ describeIfDb('HIST-066: informes periodicos automatizados', () => {
       );
     });
 
-    expect(rows[0].html_content).toContain('data:image/png;base64');
+    expect(rows[0].html_content).toContain('Resumen de salud');
+    expect(rows[0].html_content).toContain('Tendencia MTTR');
   });
 
   it('Adjunto PDF con el mismo contenido para archivo', async () => {

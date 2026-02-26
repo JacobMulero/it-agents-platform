@@ -1,5 +1,6 @@
 import type pg from 'pg';
 import { randomUUID } from 'node:crypto';
+import type { CommandType } from '@it-agents/shared';
 import {
   createCommand,
   findCommandByIdempotencyKey,
@@ -15,6 +16,7 @@ export interface QueueCommandInput {
   ttl_seconds?: number;
   idempotency_key?: string;
   metadata?: Record<string, unknown>;
+  type?: CommandType;
 }
 
 export interface CommandQueueDeps {
@@ -51,6 +53,7 @@ export async function enqueueCommand(
       ttl_seconds: input.ttl_seconds,
       idempotency_key: idempotencyKey,
       metadata: input.metadata,
+      type: input.type,
     };
 
     const command = await createCommand(client, data);
@@ -65,6 +68,7 @@ export async function enqueueCommand(
         command: command.command,
         timeout_seconds: command.timeout_seconds,
         created_at: command.created_at,
+        type: command.type,
       });
     } catch (error) {
       logger.error({ commandId: command.id, error: (error as Error).message }, 'Failed to publish command to Service Bus');

@@ -43,10 +43,10 @@ export function CommandsPage() {
   async function handleSubmit(data: CommandSubmitData) {
     if (data.agentIds.length === 1) {
       const agentName = agentNameMap.get(data.agentIds[0]) ?? 'Unknown';
-      await submitCommand(data.agentIds[0], agentName, data.command, data.timeout);
+      await submitCommand(data.agentIds[0], agentName, data.command, data.timeout, data.type);
     } else {
       const agentList = data.agentIds.map((id) => ({ id, name: agentNameMap.get(id) ?? 'Unknown' }));
-      await submitBulk(agentList, data.command, data.timeout);
+      await submitBulk(agentList, data.command, data.timeout, data.type);
     }
 
     // Refresh history after submit
@@ -77,6 +77,7 @@ export function CommandsPage() {
           exitCode={cmd.exitCode}
           duration={cmd.duration}
           errorMessage={cmd.errorMessage}
+          type={cmd.type}
         />
       ))}
       <div className="mt-6">

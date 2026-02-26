@@ -71,6 +71,10 @@ export interface AlertRule {
   remediation_policy: RemediationPolicy;
   /** Cooldown window before re-executing remediation (minutes) */
   remediation_cooldown_minutes: number;
+  /** Consecutive remediation failure count (resets on success) */
+  remediation_failure_count: number;
+  /** When remediation was auto-disabled due to repeated failures */
+  remediation_disabled_at: string | null;
   created_at: string;
   updated_at: string;
 }

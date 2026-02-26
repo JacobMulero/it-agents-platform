@@ -8,19 +8,22 @@ import {
   listCommandsByAgent,
   cancelCommand,
 } from '../repositories/command-repository.js';
-import type { CommandStatus } from '@it-agents/shared';
+import { checkPromptInjection } from '../utils/prompt-injection-guard.js';
+import type { CommandStatus, CommandType } from '@it-agents/shared';
 
 const MAX_COMMAND_LENGTH = 4096;
 const MIN_TIMEOUT = 1;
 const MAX_TIMEOUT = 3600;
 const MIN_TTL = 60;
 const MAX_TTL = 86400;
+const VALID_COMMAND_TYPES: CommandType[] = ['command', 'prompt'];
 
 interface CommandBody {
   command?: string;
   timeout_seconds?: number;
   ttl_seconds?: number;
   idempotency_key?: string;
+  type?: CommandType;
 }
 
 function validateCommandBody(body: CommandBody): string | null {
@@ -39,6 +42,13 @@ function validateCommandBody(body: CommandBody): string | null {
     if (typeof body.ttl_seconds !== 'number' || body.ttl_seconds < MIN_TTL || body.ttl_seconds > MAX_TTL) {
       return `ttl_seconds must be between ${MIN_TTL} and ${MAX_TTL}`;
     }
+  }
+  if (body.type !== undefined && !VALID_COMMAND_TYPES.includes(body.type)) {
+    return `type must be one of: ${VALID_COMMAND_TYPES.join(', ')}`;
+  }
+  const injectionCheck = checkPromptInjection(body.command, { maxLength: MAX_COMMAND_LENGTH });
+  if (injectionCheck) {
+    return injectionCheck;
   }
   return null;
 }
@@ -81,6 +91,7 @@ export function createCommandsRouter(pool: pg.Pool, queueDeps: CommandQueueDeps)
         timeout_seconds: req.body.timeout_seconds,
         ttl_seconds: req.body.ttl_seconds,
         idempotency_key: req.body.idempotency_key,
+        type: req.body.type,
       });
 
       res.status(created ? 201 : 200).json({
@@ -88,6 +99,7 @@ export function createCommandsRouter(pool: pg.Pool, queueDeps: CommandQueueDeps)
           command_id: command.id,
           agent_id: command.agent_id,
           status: command.status,
+          type: command.type,
         },
       });
     } catch (error) {
@@ -190,7 +202,7 @@ export function createCommandsRouter(pool: pg.Pool, queueDeps: CommandQueueDeps)
       return;
     }
 
-    const { agent_ids, command, timeout_seconds, ttl_seconds } = req.body;
+    const { agent_ids, command, timeout_seconds, ttl_seconds, type } = req.body;
 
     if (!Array.isArray(agent_ids) || agent_ids.length === 0) {
       res.status(400).json({ error: { code: 'VALIDATION_ERROR', message: 'agent_ids must be a non-empty array' } });
@@ -201,13 +213,13 @@ export function createCommandsRouter(pool: pg.Pool, queueDeps: CommandQueueDeps)
       return;
     }
 
-    const bodyError = validateCommandBody({ command, timeout_seconds, ttl_seconds });
+    const bodyError = validateCommandBody({ command, timeout_seconds, ttl_seconds, type });
     if (bodyError) {
       res.status(400).json({ error: { code: 'VALIDATION_ERROR', message: bodyError } });
       return;
     }
 
-    const results: Array<{ agent_id: string; command_id?: string; status?: string; error?: string }> = [];
+    const results: Array<{ agent_id: string; command_id?: string; status?: string; type?: string; error?: string }> = [];
     let hasError = false;
 
     for (const agentId of agent_ids) {
@@ -218,8 +230,9 @@ export function createCommandsRouter(pool: pg.Pool, queueDeps: CommandQueueDeps)
           command,
           timeout_seconds,
           ttl_seconds,
+          type,
         });
-        results.push({ agent_id: agentId, command_id: cmd.id, status: cmd.status });
+        results.push({ agent_id: agentId, command_id: cmd.id, status: cmd.status, type: cmd.type });
       } catch {
         hasError = true;
         results.push({ agent_id: agentId, error: 'Failed to enqueue command' });

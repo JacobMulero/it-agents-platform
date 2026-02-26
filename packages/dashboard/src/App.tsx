@@ -1,7 +1,6 @@
+import { RouterProvider } from 'react-router-dom';
+import { router } from './router/index.js';
+
 export function App() {
-  return (
-    <div>
-      <h1>IT Agents Dashboard</h1>
-    </div>
-  );
+  return <RouterProvider router={router} />;
 }

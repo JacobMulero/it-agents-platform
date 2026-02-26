@@ -9,6 +9,7 @@ import {
   listRunbookExecutions,
 } from '../services/runbooks/runbook-service.js';
 import type { RunbookServiceDeps } from '../services/runbooks/runbook-service.js';
+import { checkPromptInjection } from '../utils/prompt-injection-guard.js';
 import type { RunbookExecutionStatus } from '@it-agents/shared';
 
 const MIN_TIMEOUT = 10;
@@ -48,6 +49,10 @@ function validateRunbookBody(body: RunbookBody): string | null {
   for (const step of body.steps) {
     if (!step.prompt || typeof step.prompt !== 'string' || step.prompt.trim().length === 0) {
       return 'each step must have a non-empty prompt';
+    }
+    const injectionCheck = checkPromptInjection(step.prompt, { maxLength: 4096 });
+    if (injectionCheck) {
+      return injectionCheck;
     }
     if (step.timeout_seconds !== undefined) {
       if (typeof step.timeout_seconds !== 'number' || step.timeout_seconds < MIN_TIMEOUT || step.timeout_seconds > MAX_TIMEOUT) {
@@ -145,6 +150,19 @@ export function createRunbooksRouter(serviceDeps: RunbookServiceDeps): RouterTyp
     if (!tenantId) {
       res.status(403).json({ error: { code: 'FORBIDDEN', message: 'No tenant context' } });
       return;
+    }
+
+    // Validate prompt injection in updated steps if provided
+    if (Array.isArray(req.body.steps)) {
+      for (const step of req.body.steps) {
+        if (step.prompt && typeof step.prompt === 'string') {
+          const injectionCheck = checkPromptInjection(step.prompt, { maxLength: 4096 });
+          if (injectionCheck) {
+            res.status(400).json({ error: { code: 'VALIDATION_ERROR', message: injectionCheck } });
+            return;
+          }
+        }
+      }
     }
 
     try {

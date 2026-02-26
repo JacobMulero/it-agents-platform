@@ -27,6 +27,8 @@ export interface AlertRuleRow {
   remediation_runbook_id: string | null;
   remediation_policy: RemediationPolicy;
   remediation_cooldown_minutes: number;
+  remediation_failure_count: number;
+  remediation_disabled_at: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -50,6 +52,8 @@ function rowToAlertRule(row: AlertRuleRow): AlertRule {
     remediation_runbook_id: row.remediation_runbook_id,
     remediation_policy: row.remediation_policy ?? 'notify-only',
     remediation_cooldown_minutes: row.remediation_cooldown_minutes ?? 30,
+    remediation_failure_count: row.remediation_failure_count ?? 0,
+    remediation_disabled_at: row.remediation_disabled_at ? new Date(row.remediation_disabled_at).toISOString() : null,
     created_at: new Date(row.created_at).toISOString(),
     updated_at: new Date(row.updated_at).toISOString(),
   };
@@ -138,6 +142,8 @@ export interface UpdateAlertRuleInput {
   remediation_runbook_id?: string | null;
   remediation_policy?: RemediationPolicy;
   remediation_cooldown_minutes?: number;
+  remediation_failure_count?: number;
+  remediation_disabled_at?: string | null;
 }
 
 export async function updateAlertRule(
@@ -161,6 +167,8 @@ export async function updateAlertRule(
     if ('remediation_runbook_id' in input) { sets.push(`remediation_runbook_id = $${idx++}`); params.push(input.remediation_runbook_id ?? null); }
     if (input.remediation_policy !== undefined) { sets.push(`remediation_policy = $${idx++}`); params.push(input.remediation_policy); }
     if (input.remediation_cooldown_minutes !== undefined) { sets.push(`remediation_cooldown_minutes = $${idx++}`); params.push(input.remediation_cooldown_minutes); }
+    if (input.remediation_failure_count !== undefined) { sets.push(`remediation_failure_count = $${idx++}`); params.push(input.remediation_failure_count); }
+    if ('remediation_disabled_at' in input) { sets.push(`remediation_disabled_at = $${idx++}`); params.push(input.remediation_disabled_at ? new Date(input.remediation_disabled_at) : null); }
 
     params.push(id); // WHERE id = $N
 

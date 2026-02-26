@@ -29,8 +29,9 @@ function buildHeartbeat(agentId: string, tenantId: string) {
     timestamp: new Date().toISOString(),
     metrics: {
       cpu_percent: 10,
-      memory_used_mb: 128,
-      memory_total_mb: 1024,
+      memory_percent: 12.5,
+      disk_percent: 40.0,
+      network_bytes: 555000,
       uptime_seconds: 120,
     },
   };

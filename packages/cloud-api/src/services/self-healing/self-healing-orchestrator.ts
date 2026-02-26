@@ -14,6 +14,8 @@ import {
   insertSelfHealingLog,
   insertSelfHealingMetric,
   findLatestSelfHealingExecution,
+  incrementRemediationFailure,
+  resetRemediationFailureCount,
 } from '../../repositories/self-healing-repository.js';
 import { createRunbookExecutionEngine, createDefaultCommandExecutor, type CommandExecutor } from '../runbooks/runbook-execution-engine.js';
 import { createApprovalRequest, findApprovalById } from '../../repositories/approval-request-repository.js';
@@ -209,6 +211,10 @@ export function createSelfHealingOrchestrator(deps: SelfHealingOrchestratorDeps)
         remediation_status: 'succeeded',
         remediation_error: null,
       });
+
+      // Reset consecutive failure counter on success
+      await resetRemediationFailureCount(deps.pool, alert.tenant_id, rule.id);
+
       return buildDecision('executed', 'policy:auto-execute', { executionId: execution.id });
     }
 
@@ -220,6 +226,14 @@ export function createSelfHealingOrchestrator(deps: SelfHealingOrchestratorDeps)
       remediation_status: 'failed',
       remediation_error: lastFailure?.error ?? 'runbook_failed',
     });
+
+    // Increment consecutive failure counter; auto-disable after threshold
+    const escalation = await incrementRemediationFailure(deps.pool, alert.tenant_id, rule.id);
+    if (escalation.disabled) {
+      deps.logger.warn(
+        `Self-healing auto-disabled for rule ${rule.id} (tenant ${alert.tenant_id}) after ${escalation.count} consecutive failures`,
+      );
+    }
 
     return buildDecision('failed', 'runbook_failed', { executionId: execution.id });
   }
@@ -233,6 +247,13 @@ export function createSelfHealingOrchestrator(deps: SelfHealingOrchestratorDeps)
 
     if (!rule.remediation_runbook_id) {
       const decision = buildDecision('skipped', 'no_runbook');
+      await logDecision(alert, rule, decision);
+      return decision;
+    }
+
+    // Skip if remediation was auto-disabled due to repeated failures
+    if (rule.remediation_disabled_at) {
+      const decision = buildDecision('skipped', 'remediation_disabled');
       await logDecision(alert, rule, decision);
       return decision;
     }

@@ -9,7 +9,7 @@ import { ErrorState } from '../../components/shared/ErrorState.js';
 export function AgentDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { agent, loading, error } = useAgent(id!);
+  const { agent, loading, error, updateName } = useAgent(id!);
   const { metrics, range, setRange } = useAgentMetrics(id!);
 
   if (loading) {
@@ -30,7 +30,7 @@ export function AgentDetailPage() {
       <button onClick={() => navigate('/agents')} className="text-sm text-slate-400 hover:text-slate-200 mb-4 inline-block transition-colors">
         &larr; Back to agents
       </button>
-      <AgentInfoCard agent={agent} />
+      <AgentInfoCard agent={agent} onNameChange={updateName} />
       <div className="mt-6">
         <AgentMetricsPanel metrics={metrics} range={range} onRangeChange={setRange} />
       </div>

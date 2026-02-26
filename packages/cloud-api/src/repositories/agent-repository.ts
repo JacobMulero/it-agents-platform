@@ -90,6 +90,18 @@ export async function findExpiredAgents(
   return rows;
 }
 
+export async function updateAgentName(
+  client: pg.PoolClient,
+  agentId: string,
+  name: string,
+): Promise<boolean> {
+  const { rowCount } = await client.query(
+    `UPDATE agents SET name = $2, updated_at = NOW() WHERE id = $1`,
+    [agentId, name],
+  );
+  return (rowCount ?? 0) > 0;
+}
+
 export async function markAgentOffline(
   client: pg.PoolClient,
   agentId: string,

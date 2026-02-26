@@ -4,6 +4,10 @@ export interface HeartbeatMetrics {
   cpu_percent: number;
   /** Memory usage percentage (0-100) */
   memory_percent: number;
+  /** Root disk usage percentage (0-100) */
+  disk_percent: number;
+  /** Total network bytes transferred (rx + tx) since boot */
+  network_bytes: number;
   /** System uptime in seconds */
   uptime_seconds: number;
 }

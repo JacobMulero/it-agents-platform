@@ -1,7 +1,19 @@
 import { describe, it, expect, vi } from 'vitest';
+
+vi.mock('../../../services/command-executor/prompt-executor.js', () => ({
+  executePrompt: vi.fn(async () => ({
+    status: 'success',
+    exit_code: 0,
+    stdout: 'AI result',
+    stderr: '',
+    duration_ms: 500,
+  })),
+}));
+
 import { handleCommand } from '../../../services/command-executor/command-handler.js';
 import type { CommandHandlerDeps } from '../../../services/command-executor/command-handler.js';
 import { createIdempotencyStore } from '../../../services/command-executor/idempotency-store.js';
+import { executePrompt } from '../../../services/command-executor/prompt-executor.js';
 import type { CommandPayload } from '@it-agents/shared';
 
 function createDeps(overrides: Partial<CommandHandlerDeps> = {}): CommandHandlerDeps {
@@ -94,5 +106,72 @@ describe('command-handler', () => {
     expect(handled).toBe(true);
     expect(result?.status).toBe('success');
     expect(deps.logger.error).toHaveBeenCalled();
+  });
+
+  it('routes prompt type to executePrompt instead of executeCommand', async () => {
+    const deps = createDeps();
+    const promptPayload: CommandPayload = {
+      ...basePayload,
+      id: 'cmd-prompt-1',
+      command: 'Analyze disk usage and report findings',
+      type: 'prompt',
+    };
+
+    const { handled, result } = await handleCommand(promptPayload, deps);
+
+    expect(handled).toBe(true);
+    expect(result?.status).toBe('success');
+    expect(result?.output).toBe('AI result');
+    expect(executePrompt).toHaveBeenCalledWith('Analyze disk usage and report findings', 10);
+    expect(deps.sendResult).toHaveBeenCalledTimes(1);
+  });
+
+  it('skips sanitization for prompt type', async () => {
+    const deps = createDeps();
+    const promptPayload: CommandPayload = {
+      ...basePayload,
+      id: 'cmd-prompt-2',
+      command: 'Check processes | grep node && analyze',
+      type: 'prompt',
+    };
+
+    const { handled, rejected } = await handleCommand(promptPayload, deps);
+
+    expect(handled).toBe(true);
+    expect(rejected).toBeUndefined();
+    expect(executePrompt).toHaveBeenCalled();
+  });
+
+  it('prompt with pipe characters is NOT rejected (no sanitization)', async () => {
+    const deps = createDeps();
+    const promptPayload: CommandPayload = {
+      ...basePayload,
+      id: 'cmd-prompt-3',
+      command: 'ls; rm -rf / | cat',
+      type: 'prompt',
+    };
+
+    const { handled, rejected } = await handleCommand(promptPayload, deps);
+
+    expect(handled).toBe(true);
+    expect(rejected).toBeUndefined();
+  });
+
+  it('defaults to command type when type is undefined (backward compat)', async () => {
+    vi.mocked(executePrompt).mockClear();
+    const deps = createDeps();
+    const noTypePayload: CommandPayload = {
+      ...basePayload,
+      id: 'cmd-noType',
+      command: 'echo compat',
+    };
+    // type is undefined
+
+    const { handled, result } = await handleCommand(noTypePayload, deps);
+
+    expect(handled).toBe(true);
+    expect(result?.status).toBe('success');
+    expect(result?.output.trim()).toBe('compat');
+    expect(executePrompt).not.toHaveBeenCalled();
   });
 });

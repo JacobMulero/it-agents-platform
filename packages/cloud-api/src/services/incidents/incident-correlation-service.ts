@@ -92,7 +92,9 @@ export async function correlateIncidents(
   const groups = groupAlerts(alerts);
 
   for (const [key, group] of groups.entries()) {
-    const [metricName, severity] = key.split('::');
+    const separatorIndex = key.lastIndexOf('::');
+    const metricName = key.substring(0, separatorIndex);
+    const severity = key.substring(separatorIndex + 2);
     const reason = buildCorrelationReason(metricName, severity as AlertSeverity);
     const uniqueAgents = new Set(group.map((alert) => alert.agent_id));
 

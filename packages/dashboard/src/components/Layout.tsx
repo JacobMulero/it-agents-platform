@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Outlet, Link, useLocation } from 'react-router-dom';
-import { useMsal } from '@azure/msal-react';
+import { useAppMsal } from '../auth/MsalContext.js';
 import { useGroupFilter } from '../contexts/GroupFilterContext.js';
 import { GlobalSearchBar } from './search/GlobalSearchBar.js';
 import { useIsMobile } from '../hooks/useIsMobile.js';
@@ -29,7 +29,7 @@ const MOBILE_NAV_ITEMS = [
 
 export function Layout() {
   useOfflineSync();
-  const { instance, accounts } = useMsal();
+  const { instance, accounts } = useAppMsal();
   const location = useLocation();
   const isMobile = useIsMobile();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);

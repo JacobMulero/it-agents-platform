@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { AgentInfo } from '@it-agents/shared';
+import type { AgentInfo, CommandType } from '@it-agents/shared';
 import { AgentSelector } from './AgentSelector.js';
 import { TemplateSelector, type TemplateItem } from './TemplateSelector.js';
 
@@ -7,6 +7,7 @@ export interface CommandSubmitData {
   agentIds: string[];
   command: string;
   timeout: number;
+  type: CommandType;
   templateId?: string;
   templateParams?: Record<string, string>;
 }
@@ -31,15 +32,23 @@ export function CommandForm({
   agentStatuses,
 }: CommandFormProps) {
   const [mode, setMode] = useState<TabMode>('free');
+  const [executionType, setExecutionType] = useState<CommandType>('command');
   const [command, setCommand] = useState('');
   const [timeout, setTimeout_] = useState(60);
+
+  const isPrompt = executionType === 'prompt';
 
   const canSubmitFree =
     selectedAgents.length > 0 && command.trim().length > 0 && !disabled;
 
+  function handleExecutionTypeChange(type: CommandType) {
+    setExecutionType(type);
+    setTimeout_(type === 'prompt' ? 120 : 60);
+  }
+
   function handleSubmitFree() {
     if (!canSubmitFree) return;
-    onSubmit({ agentIds: selectedAgents, command: command.trim(), timeout });
+    onSubmit({ agentIds: selectedAgents, command: command.trim(), timeout, type: executionType });
   }
 
   function handleTemplateSelect(template: TemplateItem, params: Record<string, string>) {
@@ -48,6 +57,7 @@ export function CommandForm({
       agentIds: selectedAgents,
       command: template.prompt,
       timeout: template.timeout_seconds,
+      type: 'command',
       templateId: template.id,
       templateParams: params,
     });
@@ -106,16 +116,42 @@ export function CommandForm({
       <div className="pt-3">
         {mode === 'free' ? (
           <>
+            {/* Execution type toggle */}
+            <div className="flex gap-1 mb-3">
+              <button
+                onClick={() => handleExecutionTypeChange('command')}
+                className={`px-3 py-1 text-xs font-medium rounded-md transition-colors ${
+                  !isPrompt
+                    ? 'bg-blue-600 text-white'
+                    : 'bg-slate-700 text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                Comando
+              </button>
+              <button
+                onClick={() => handleExecutionTypeChange('prompt')}
+                className={`px-3 py-1 text-xs font-medium rounded-md transition-colors ${
+                  isPrompt
+                    ? 'bg-purple-600 text-white'
+                    : 'bg-slate-700 text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                Prompt IA
+              </button>
+            </div>
+
             <textarea
-              placeholder="Enter a command..."
+              placeholder={isPrompt ? 'Escribe un prompt en lenguaje natural...' : 'Enter a command...'}
               value={command}
               onChange={(e) => setCommand(e.target.value)}
               className="w-full min-h-[80px] font-mono text-sm"
             />
-            <p className="text-xs text-slate-500 mt-1">
-              Nota: No se permiten pipes (|), redirecciones (&gt;, &lt;) ni chaining
-              (&amp;&amp;, ||, ;)
-            </p>
+            {!isPrompt && (
+              <p className="text-xs text-slate-500 mt-1">
+                Nota: No se permiten pipes (|), redirecciones (&gt;, &lt;) ni chaining
+                (&amp;&amp;, ||, ;)
+              </p>
+            )}
             <div className="flex items-center gap-3 mt-3">
               <label className="text-sm text-slate-400 flex items-center gap-2">
                 Timeout (s):
@@ -131,7 +167,11 @@ export function CommandForm({
               <button
                 onClick={handleSubmitFree}
                 disabled={!canSubmitFree}
-                className="bg-blue-600 hover:bg-blue-700 disabled:bg-slate-700 disabled:text-slate-500 text-white rounded-md px-6 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed"
+                className={`${
+                  isPrompt
+                    ? 'bg-purple-600 hover:bg-purple-700'
+                    : 'bg-blue-600 hover:bg-blue-700'
+                } disabled:bg-slate-700 disabled:text-slate-500 text-white rounded-md px-6 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed`}
               >
                 Execute
               </button>

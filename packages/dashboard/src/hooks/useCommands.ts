@@ -1,6 +1,6 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
 import { useApiClient } from './useApiClient.js';
-import type { CommandStatus } from '@it-agents/shared';
+import type { CommandStatus, CommandType } from '@it-agents/shared';
 
 interface CommandRow {
   id: string;
@@ -13,6 +13,7 @@ interface CommandRow {
   started_at: string | null;
   completed_at: string | null;
   created_at: string;
+  type?: CommandType;
 }
 
 export interface ActiveCommand {
@@ -25,6 +26,7 @@ export interface ActiveCommand {
   exitCode?: number;
   duration?: number;
   errorMessage?: string;
+  type: CommandType;
 }
 
 export interface HistoryEntry {
@@ -35,6 +37,7 @@ export interface HistoryEntry {
   created_at: string;
   duration_ms: number;
   output: string;
+  type: CommandType;
 }
 
 const TERMINAL_STATUSES: CommandStatus[] = ['success', 'failure', 'timeout', 'expired', 'cancelled'];
@@ -60,8 +63,8 @@ interface UseCommandsResult {
   historyLoading: boolean;
   submitting: boolean;
   submitError: string | null;
-  submitCommand: (agentId: string, agentName: string, command: string, timeout: number) => Promise<void>;
-  submitBulk: (agents: Array<{ id: string; name: string }>, command: string, timeout: number) => Promise<void>;
+  submitCommand: (agentId: string, agentName: string, command: string, timeout: number, type?: CommandType) => Promise<void>;
+  submitBulk: (agents: Array<{ id: string; name: string }>, command: string, timeout: number, type?: CommandType) => Promise<void>;
   loadHistory: (agentId: string, agentNames: Map<string, string>) => Promise<void>;
 }
 
@@ -133,13 +136,13 @@ export function useCommands(): UseCommandsResult {
   );
 
   const submitCommand = useCallback(
-    async (agentId: string, agentName: string, command: string, timeout: number) => {
+    async (agentId: string, agentName: string, command: string, timeout: number, type: CommandType = 'command') => {
       setSubmitting(true);
       try {
         setSubmitError(null);
         const res = await api.post<{ data: { command_id: string; status: string } }>(
           `/agents/${agentId}/commands`,
-          { command, timeout_seconds: timeout },
+          { command, timeout_seconds: timeout, type },
         );
 
         const newCmd: ActiveCommand = {
@@ -149,6 +152,7 @@ export function useCommands(): UseCommandsResult {
           agentName,
           status: 'running',
           output: '',
+          type,
         };
 
         setActiveCommands((prev) => [newCmd, ...prev]);
@@ -164,7 +168,7 @@ export function useCommands(): UseCommandsResult {
   );
 
   const submitBulk = useCallback(
-    async (agents: Array<{ id: string; name: string }>, command: string, timeout: number) => {
+    async (agents: Array<{ id: string; name: string }>, command: string, timeout: number, type: CommandType = 'command') => {
       setSubmitting(true);
       try {
         setSubmitError(null);
@@ -174,6 +178,7 @@ export function useCommands(): UseCommandsResult {
           agent_ids: agents.map((a) => a.id),
           command,
           timeout_seconds: timeout,
+          type,
         });
 
         for (const result of res.data) {
@@ -186,6 +191,7 @@ export function useCommands(): UseCommandsResult {
               agentName: agent?.name ?? 'Unknown',
               status: 'running',
               output: '',
+              type,
             };
             setActiveCommands((prev) => [newCmd, ...prev]);
             pollCommand(result.command_id);
@@ -218,6 +224,7 @@ export function useCommands(): UseCommandsResult {
             created_at: row.created_at,
             duration_ms: computeDurationMs(row),
             output: row.output ?? '',
+            type: row.type ?? 'command',
           })),
         );
       } catch {

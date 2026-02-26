@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { createTransport } from 'nodemailer';
 import type pg from 'pg';
 import type {
   NotificationPreferences,
@@ -140,24 +141,62 @@ async function resolveEmailProvider(pool: pg.Pool, tenantId: string): Promise<Em
   }
 
   if (config.provider_type === 'azure') {
-    if (!config.azure_from_address) {
+    if (!config.azure_from_address || !config.azure_connection_string) {
       throw new Error('EMAIL_CONFIG_INCOMPLETE');
     }
+    const connectionString = config.azure_connection_string;
+    const fromAddress = config.azure_from_address;
     return {
       type: 'azure',
-      from: config.azure_from_address,
-      send: async () => {},
+      from: fromAddress,
+      send: async (input) => {
+        // Azure Communication Services REST API
+        const url = new URL(connectionString);
+        const endpoint = `${url.protocol}//${url.host}`;
+        const accessKey = url.searchParams.get('accesskey') ?? '';
+        const response = await fetch(`${endpoint}/emails:send?api-version=2023-03-31`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${accessKey}`,
+          },
+          body: JSON.stringify({
+            senderAddress: fromAddress,
+            content: { subject: input.subject, html: input.html },
+            recipients: { to: [{ address: input.to }] },
+          }),
+        });
+        if (!response.ok) {
+          throw new Error(`Azure email failed: ${response.status} ${response.statusText}`);
+        }
+      },
     };
   }
 
-  if (!config.smtp_from_address) {
+  if (!config.smtp_from_address || !config.smtp_host) {
     throw new Error('EMAIL_CONFIG_INCOMPLETE');
   }
+
+  const transport = createTransport({
+    host: config.smtp_host,
+    port: config.smtp_port ?? 587,
+    secure: (config.smtp_port ?? 587) === 465,
+    ...(config.smtp_user && config.smtp_password
+      ? { auth: { user: config.smtp_user, pass: config.smtp_password } }
+      : {}),
+  });
 
   return {
     type: 'smtp',
     from: config.smtp_from_address,
-    send: async () => {},
+    send: async (input) => {
+      await transport.sendMail({
+        from: config.smtp_from_address!,
+        to: input.to,
+        subject: input.subject,
+        html: input.html,
+      });
+    },
   };
 }
 
